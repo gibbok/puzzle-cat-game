@@ -1,5 +1,6 @@
 # TODO
 
-- scaffold app
-- game loop and canvas
+x - scaffold app
+x - game loop and canvas
+
 - ecs setup

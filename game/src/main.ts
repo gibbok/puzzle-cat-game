@@ -20,26 +20,30 @@ const ball = {
 
 let t = new Date().getTime()
 
-window.addEventListener('load', () => {
-    const canvas = document.querySelector<HTMLCanvasElement>('#canvas')!
+function onEachStep(ctx: CanvasRenderingContext2D) {
+    const dt = (new Date().getTime() - t) / 1000
+    t = new Date().getTime()
+    ball.x += ball.vx * dt
+    ctx.fillStyle = 'black'
+    ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT)
+    ball.draw(ctx)
+}
+
+function animFrame(ctx: CanvasRenderingContext2D) {
+    window.requestAnimationFrame(() => animFrame(ctx))
+    onEachStep(ctx)
+}
+
+function init(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement) {
     canvas.width = CANVAS_WIDTH
     canvas.height = CANVAS_HEIGHT
+    animFrame(ctx)
+}
 
+window.addEventListener('load', () => {
+    const canvas = document.querySelector<HTMLCanvasElement>('#canvas')!
     const ctx = canvas.getContext('2d')
     if (ctx) {
-        animFrame()
-
-        function animFrame() {
-            window.requestAnimationFrame(animFrame)
-            onEachStep()
-        }
-        function onEachStep() {
-            const dt = (new Date().getTime() - t) / 1000
-            t = new Date().getTime()
-            ball.x += ball.vx * dt
-            ctx!.fillStyle = 'black'
-            ctx!.fillRect(0, 0, canvas.width, canvas.height)
-            ball.draw(ctx!)
-        }
+        init(ctx, canvas)
     }
 })

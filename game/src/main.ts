@@ -19,6 +19,7 @@ const ball = {
 
 let t = new Date().getTime()
 
+// Updates game state and redraws the canvas on each frame using delta time for frame-rate independent movement.
 function update(context: CanvasRenderingContext2D) {
     const dt = (new Date().getTime() - t) / 1000
     t = new Date().getTime()

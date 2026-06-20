@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "format:check": "prettier --check src",
+    "format:fix": "prettier --write src"
   },
   "devDependencies": {
     "typescript": "~6.0.2",

@@ -7,7 +7,7 @@ export const entitiesActive = new Set<Id>(['hero'])
 
 export const componentShapes = new Map<Id, CompoundShape>()
 componentShapes.set('hero', {
-    x: config.blockSize * 0,
+    x: config.blockSize * 3,
     y: config.blockSize * 6,
     width: config.blockSize,
     height: config.blockSize,
@@ -84,8 +84,29 @@ export const systemShapesCollisionsDetections = (entities: Set<Id>) => {
             if (componentShapes.has(entity)) {
                 const cShape = componentShapes.get(entity)
                 if (cShape) {
-                    const hasCollusion = detectCollision(shapeHero, cShape)
-                    console.log('hasCollusion', hasCollusion)
+                    const hasCollision = detectCollision(shapeHero, cShape)
+                    console.log('hasCollision', hasCollision)
+                    if (hasCollision) {
+                        // if it has collision, check for all inner shapes
+                        const innerShapes = cShape.shapes
+                        for (const innerShape of innerShapes) {
+                            const hasCollisionInner = detectCollision(
+                                shapeHero,
+                                {
+                                    x: cShape.x + innerShape.relX,
+                                    y: cShape.y + innerShape.relY,
+                                    width: innerShape.width,
+                                    height: innerShape.height,
+                                    shapes: [],
+                                }
+                            )
+                            console.log(
+                                'hasCollisionInner',
+                                entity,
+                                hasCollisionInner
+                            )
+                        }
+                    }
                 }
             }
         }

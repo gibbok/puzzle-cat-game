@@ -74,7 +74,6 @@ export const systemShapesRender = (
 }
 
 export const systemShapesCollisionsDetections = (entities: Set<Id>) => {
-    debugger
     const shapeHero = componentShapes.get('hero')
     if (shapeHero) {
         for (const entity of entities) {

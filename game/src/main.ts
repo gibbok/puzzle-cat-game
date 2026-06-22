@@ -25,6 +25,7 @@ function update(context: CanvasRenderingContext2D) {
     ball.x += ball.vx * dt
     context.fillStyle = 'black'
     context.fillRect(0, 0, config.canvasWidth, config.canvasHeight)
+    drawGrid(context)
     context.strokeStyle = 'orange'
 
     for (const entity of entities) {
@@ -50,6 +51,15 @@ function update(context: CanvasRenderingContext2D) {
 function gameLoop(context: CanvasRenderingContext2D) {
     window.requestAnimationFrame(() => gameLoop(context))
     update(context)
+}
+
+function drawGrid(context: CanvasRenderingContext2D) {
+    context.fillStyle = 'rgba(255, 255, 255, 0.8)'
+    for (let x = 0; x <= config.canvasWidth; x += config.blockSize) {
+        for (let y = 0; y <= config.canvasHeight; y += config.blockSize) {
+            context.fillRect(x, y, 2, 2)
+        }
+    }
 }
 
 function init(context: CanvasRenderingContext2D, canvas: HTMLCanvasElement) {

@@ -3,10 +3,12 @@ import type { CompoundShape, Id } from './types'
 
 export const entitiesShapes = new Set<Id>(['shape-t', 'hero'])
 
+export const entitiesActive = new Set<Id>(['hero'])
+
 export const componentShapes = new Map<Id, CompoundShape>()
 componentShapes.set('hero', {
-    x: config.blockSize,
-    y: config.blockSize * 1,
+    x: config.blockSize * 0,
+    y: config.blockSize * 6,
     width: config.blockSize,
     height: config.blockSize,
     shapes: [
@@ -43,9 +45,9 @@ componentShapes.set('shape-t', {
 
 export const systemShapesRender = (
     context: CanvasRenderingContext2D,
-    entitiesShapes: Set<Id>
+    entities: Set<Id>
 ) => {
-    for (const entity of entitiesShapes) {
+    for (const entity of entities) {
         if (componentShapes.has(entity)) {
             const cShape = componentShapes.get(entity)
             if (cShape) {
@@ -69,4 +71,38 @@ export const systemShapesRender = (
             }
         }
     }
+}
+
+export const systemShapesCollisionsDetections = (entities: Set<Id>) => {
+    debugger
+    const shapeHero = componentShapes.get('hero')
+    if (shapeHero) {
+        for (const entity of entities) {
+            if (entity === 'hero') {
+                continue
+            }
+            if (componentShapes.has(entity)) {
+                const cShape = componentShapes.get(entity)
+                if (cShape) {
+                    const hasCollusion = detectCollision(shapeHero, cShape)
+                    console.log('hasCollusion', hasCollusion)
+                }
+            }
+        }
+    }
+}
+
+export const detectCollision = (
+    shapeA: CompoundShape,
+    shapeB: CompoundShape
+) => {
+    if (
+        shapeA.x < shapeB.x + shapeB.width &&
+        shapeA.x + shapeA.width > shapeB.x &&
+        shapeA.y < shapeB.y + shapeB.height &&
+        shapeA.y + shapeA.height > shapeB.y
+    ) {
+        return true
+    }
+    return false
 }

@@ -1,5 +1,9 @@
 import { config } from './config'
-import { entitiesShapes, systemShapesRender } from './state'
+import {
+    entitiesShapes,
+    systemShapesCollisionsDetections,
+    systemShapesRender,
+} from './state'
 import './style.css'
 
 const ball = {
@@ -29,6 +33,8 @@ function update(context: CanvasRenderingContext2D) {
     context.strokeStyle = 'orange'
 
     systemShapesRender(context, entitiesShapes)
+
+    systemShapesCollisionsDetections(entitiesShapes)
 
     ball.draw(context)
 }

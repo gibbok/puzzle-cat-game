@@ -1,12 +1,10 @@
+import { config } from './config'
 import { componentShapes, entities } from './state'
 import './style.css'
 
-const CANVAS_WIDTH = 800
-const CANVAS_HEIGHT = 600
-
 const ball = {
-    x: CANVAS_WIDTH / 2,
-    y: CANVAS_HEIGHT / 2,
+    x: config.canvasWidth / 2,
+    y: config.canvasHeight / 2,
     vx: 150,
     radius: 10,
     draw(context: CanvasRenderingContext2D) {
@@ -26,7 +24,7 @@ function update(context: CanvasRenderingContext2D) {
     t = new Date().getTime()
     ball.x += ball.vx * dt
     context.fillStyle = 'black'
-    context.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT)
+    context.fillRect(0, 0, config.canvasWidth, config.canvasHeight)
     context.strokeStyle = 'orange'
 
     for (const entity of entities) {
@@ -55,8 +53,8 @@ function gameLoop(context: CanvasRenderingContext2D) {
 }
 
 function init(context: CanvasRenderingContext2D, canvas: HTMLCanvasElement) {
-    canvas.width = CANVAS_WIDTH
-    canvas.height = CANVAS_HEIGHT
+    canvas.width = config.canvasWidth
+    canvas.height = config.canvasHeight
     gameLoop(context)
 }
 

@@ -1,29 +1,28 @@
+import { config } from './config'
 import type { CompoundShape, Id } from './types'
 
 export const entities = new Set(['shape-t'])
 
-const BLOCK_SIZE = 50
-
 export const componentShapes = new Map<Id, CompoundShape>()
 componentShapes.set('shape-t', {
-    x: BLOCK_SIZE,
-    y: BLOCK_SIZE,
-    width: BLOCK_SIZE * 5,
-    height: BLOCK_SIZE * 5,
+    x: config.blockSize,
+    y: config.blockSize,
+    width: config.blockSize * 5,
+    height: config.blockSize * 5,
     shapes: [
         {
             // horizzontal
             relX: 0,
             relY: 0,
-            width: BLOCK_SIZE * 5,
-            height: BLOCK_SIZE,
+            width: config.blockSize * 5,
+            height: config.blockSize,
         },
         {
             // vertical
-            relX: BLOCK_SIZE * 2,
-            relY: BLOCK_SIZE,
-            width: BLOCK_SIZE,
-            height: BLOCK_SIZE * 3,
+            relX: config.blockSize * 2,
+            relY: config.blockSize,
+            width: config.blockSize,
+            height: config.blockSize * 3,
         },
     ],
 })

@@ -1,15 +1,16 @@
 import { config } from './config'
-import type { CompoundShape, Id } from './types'
+import type { CollisionData, CompoundShape, Id } from './types'
 
 // Tags (components with no fields, used to query specific entity types)
 export const playerTags = new Set<Id>([config.heroId])
 
 // Components
 export const shapeComponents = new Map<Id, CompoundShape>()
+export const collisionComponents = new Map<Id, CollisionData>()
 
 shapeComponents.set(config.heroId, {
-    x: config.blockSize * 12,
-    y: config.blockSize * 7,
+    x: config.blockSize * 3,
+    y: config.blockSize * 4,
     width: config.blockSize,
     height: config.blockSize,
     shapes: [
@@ -70,7 +71,8 @@ shapeComponents.set('shape-l', {
 
 // Systems
 export const shapeRenderSystem = (context: CanvasRenderingContext2D) => {
-    for (const [, compoundShape] of shapeComponents.entries()) {
+    for (const [entity, compoundShape] of shapeComponents.entries()) {
+        const isColliding = collisionComponents.has(entity)
         context.strokeStyle = 'green'
         context.strokeRect(
             compoundShape.x,
@@ -80,6 +82,15 @@ export const shapeRenderSystem = (context: CanvasRenderingContext2D) => {
         )
         const shapes = compoundShape.shapes
         for (const shape of shapes) {
+            if (isColliding) {
+                context.fillStyle = 'rgba(255, 0, 0, 0.4)'
+                context.fillRect(
+                    compoundShape.x + shape.relX,
+                    compoundShape.y + shape.relY,
+                    shape.width,
+                    shape.height
+                )
+            }
             context.strokeStyle = 'orange'
             context.strokeRect(
                 compoundShape.x + shape.relX,
@@ -92,6 +103,9 @@ export const shapeRenderSystem = (context: CanvasRenderingContext2D) => {
 }
 
 export const collisionSystem = () => {
+    // Clear previous frame's collisions
+    collisionComponents.clear()
+
     // Find player entity dynamically
     let playerEntity: Id | undefined = undefined
     for (const entity of playerTags) {
@@ -130,6 +144,14 @@ export const collisionSystem = () => {
                 })
                 if (hasCollisionInner) {
                     console.log('hasCollisionInner', entity, hasCollisionInner)
+
+                    // Register the collision in Option B component map for both entities!
+                    collisionComponents.set(playerEntity, {
+                        collidedWith: entity,
+                    })
+                    collisionComponents.set(entity, {
+                        collidedWith: playerEntity,
+                    })
                     break
                 }
             }

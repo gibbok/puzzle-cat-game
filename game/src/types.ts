@@ -14,3 +14,7 @@ export type CompoundShape = {
     height: number
     shapes: Shape[]
 }
+
+export type CollisionData = {
+    collidedWith: Id
+}

@@ -24,7 +24,7 @@ export const initShapeComponents = () => {
         height: config.blockSize * 4,
         shapes: [
             {
-                // horizzontal
+                // horizontal
                 relX: 0,
                 relY: 0,
                 width: config.blockSize * 5,
@@ -47,7 +47,7 @@ export const initShapeComponents = () => {
         height: config.blockSize * 4,
         shapes: [
             {
-                // horizzontal
+                // horizontal
                 relX: 0,
                 relY: 0,
                 width: config.blockSize * 5,

@@ -8,8 +8,8 @@ export const playerTags = new Set<Id>([config.heroId])
 export const shapeComponents = new Map<Id, CompoundShape>()
 
 shapeComponents.set(config.heroId, {
-    x: config.blockSize * 13,
-    y: config.blockSize * 4,
+    x: config.blockSize * 12,
+    y: config.blockSize * 7,
     width: config.blockSize,
     height: config.blockSize,
     shapes: [
@@ -60,7 +60,7 @@ shapeComponents.set('shape-l', {
         },
         {
             // vertical
-            relX: config.blockSize * 2,
+            relX: config.blockSize * 4,
             relY: config.blockSize,
             width: config.blockSize,
             height: config.blockSize * 3,

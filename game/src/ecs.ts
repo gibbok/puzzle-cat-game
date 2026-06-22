@@ -2,7 +2,7 @@ import { config } from './config'
 import { initShapeComponents } from './data'
 import type { CollisionData, CompoundShape, Id } from './types'
 
-// Tags (components with no fields, used to query specific entity types)
+// Tags (used to query specific entity types)
 export const playerTags = new Set<Id>([config.heroId])
 
 // Components

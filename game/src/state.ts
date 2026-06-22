@@ -22,7 +22,7 @@ componentShapes.set('shape-t', {
     x: config.blockSize,
     y: config.blockSize * 3,
     width: config.blockSize * 5,
-    height: config.blockSize * 5,
+    height: config.blockSize * 4,
     shapes: [
         {
             // horizzontal
@@ -49,9 +49,16 @@ export const systemShapesRender = (
         if (componentShapes.has(entity)) {
             const cShape = componentShapes.get(entity)
             if (cShape) {
+                context.strokeStyle = 'green'
+                context.strokeRect(
+                    cShape.x,
+                    cShape.y,
+                    cShape.width,
+                    cShape.height
+                )
                 const shapes = cShape?.shapes
                 for (const shape of shapes) {
-                    console.log(shape)
+                    context.strokeStyle = 'orange'
                     context.strokeRect(
                         cShape.x + shape.relX,
                         cShape.y + shape.relY,

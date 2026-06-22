@@ -55,7 +55,7 @@ function init(context: CanvasRenderingContext2D, canvas: HTMLCanvasElement) {
     gameLoop(context)
 }
 
-window.addEventListener('load', () => {
+window.addEventListener('load', function () {
     const canvas = document.querySelector<HTMLCanvasElement>('#canvas')!
     const context = canvas.getContext('2d')
     if (context) {

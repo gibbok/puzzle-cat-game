@@ -1,7 +1,7 @@
 import { config } from './config'
 import { shapeComponents } from './ecs'
 
-export const initShapeComponents = () => {
+export function initShapeComponents() {
     shapeComponents.set(config.heroId, {
         x: config.blockSize * 10,
         y: config.blockSize * 3,

@@ -11,7 +11,7 @@ export const collisionComponents = new Map<Id, CollisionData>()
 initShapeComponents()
 
 // Systems
-export const shapeRenderSystem = (context: CanvasRenderingContext2D) => {
+export function shapeRenderSystem(context: CanvasRenderingContext2D) {
     for (const [entity, compoundShape] of shapeComponents.entries()) {
         const isColliding = collisionComponents.has(entity)
         context.strokeStyle = 'green'
@@ -43,7 +43,7 @@ export const shapeRenderSystem = (context: CanvasRenderingContext2D) => {
     }
 }
 
-export const collisionSystem = () => {
+export function collisionSystem() {
     // Clear previous frame's collisions
     collisionComponents.clear()
 
@@ -109,7 +109,7 @@ export const collisionSystem = () => {
     }
 }
 
-export const detectAABBOverlap = (
+export function detectAABBOverlap(
     ax: number,
     ay: number,
     aw: number,
@@ -118,14 +118,11 @@ export const detectAABBOverlap = (
     by: number,
     bw: number,
     bh: number
-) => {
+) {
     return ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by
 }
 
-export const detectCollision = (
-    shapeA: CompoundShape,
-    shapeB: CompoundShape
-) => {
+export function detectCollision(shapeA: CompoundShape, shapeB: CompoundShape) {
     return detectAABBOverlap(
         shapeA.x,
         shapeA.y,

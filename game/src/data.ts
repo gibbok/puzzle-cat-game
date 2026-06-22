@@ -3,8 +3,8 @@ import { shapeComponents } from './ecs'
 
 export const initShapeComponents = () => {
     shapeComponents.set(config.heroId, {
-        x: config.blockSize * 3,
-        y: config.blockSize * 4,
+        x: config.blockSize * 17,
+        y: config.blockSize * 2,
         width: config.blockSize,
         height: config.blockSize,
         shapes: [

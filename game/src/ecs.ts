@@ -65,6 +65,7 @@ export const collisionSystem = () => {
         return
     }
 
+    let hasAnyCollision = false
     for (const [entity, otherShape] of shapeComponents.entries()) {
         if (entity === playerEntity) {
             continue
@@ -76,13 +77,16 @@ export const collisionSystem = () => {
             // If a collision is detected, check all inner shapes.
             const innerShapes = otherShape.shapes
             for (const innerShape of innerShapes) {
-                const hasCollisionInner = detectCollision(playerShape, {
-                    x: otherShape.x + innerShape.relX,
-                    y: otherShape.y + innerShape.relY,
-                    width: innerShape.width,
-                    height: innerShape.height,
-                    shapes: [],
-                })
+                const hasCollisionInner = detectAABBOverlap(
+                    playerShape.x,
+                    playerShape.y,
+                    playerShape.width,
+                    playerShape.height,
+                    otherShape.x + innerShape.relX,
+                    otherShape.y + innerShape.relY,
+                    innerShape.width,
+                    innerShape.height
+                )
                 if (hasCollisionInner) {
                     console.log('hasCollisionInner', entity, hasCollisionInner)
 
@@ -94,21 +98,42 @@ export const collisionSystem = () => {
                         collidedWith: playerEntity,
                     })
 
+                    hasAnyCollision = true
                     break
                 }
             }
         }
+        if (hasAnyCollision) {
+            break // Early exit outer loop once first collision is detected (Option 3)
+        }
     }
+}
+
+export const detectAABBOverlap = (
+    ax: number,
+    ay: number,
+    aw: number,
+    ah: number,
+    bx: number,
+    by: number,
+    bw: number,
+    bh: number
+) => {
+    return ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by
 }
 
 export const detectCollision = (
     shapeA: CompoundShape,
     shapeB: CompoundShape
 ) => {
-    return (
-        shapeA.x < shapeB.x + shapeB.width &&
-        shapeA.x + shapeA.width > shapeB.x &&
-        shapeA.y < shapeB.y + shapeB.height &&
-        shapeA.y + shapeA.height > shapeB.y
+    return detectAABBOverlap(
+        shapeA.x,
+        shapeA.y,
+        shapeA.width,
+        shapeA.height,
+        shapeB.x,
+        shapeB.y,
+        shapeB.width,
+        shapeB.height
     )
 }

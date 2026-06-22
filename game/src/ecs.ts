@@ -2,12 +2,12 @@ import { config } from './config'
 import type { CompoundShape, Id } from './types'
 
 // Tags (components with no fields, used to query specific entity types)
-export const playerTags = new Set<Id>(['hero'])
+export const playerTags = new Set<Id>([config.heroId])
 
 // Components
 export const shapeComponents = new Map<Id, CompoundShape>()
 
-shapeComponents.set('hero', {
+shapeComponents.set(config.heroId, {
     x: config.blockSize * 5,
     y: config.blockSize * 3,
     width: config.blockSize,

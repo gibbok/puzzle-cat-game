@@ -1,3 +1,4 @@
+import { componentShapes, entities } from './state'
 import './style.css'
 
 const CANVAS_WIDTH = 800
@@ -26,6 +27,26 @@ function update(context: CanvasRenderingContext2D) {
     ball.x += ball.vx * dt
     context.fillStyle = 'black'
     context.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT)
+    context.strokeStyle = 'orange'
+
+    for (const entity of entities) {
+        console.log(entity)
+        if (componentShapes.has(entity)) {
+            const cShape = componentShapes.get(entity)
+            if (cShape) {
+                const shapes = cShape?.shapes
+                for (const shape of shapes) {
+                    console.log(shape)
+                    context.strokeRect(
+                        cShape.x + shape.relX,
+                        cShape.y + shape.relY,
+                        shape.width,
+                        shape.height
+                    )
+                }
+            }
+        }
+    }
     ball.draw(context)
 }
 

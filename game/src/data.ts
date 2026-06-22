@@ -62,4 +62,34 @@ export const initShapeComponents = () => {
             },
         ],
     })
+
+    shapeComponents.set('shape-u', {
+        x: config.blockSize * 15,
+        y: config.blockSize * 2,
+        width: config.blockSize * 3,
+        height: config.blockSize * 3,
+        shapes: [
+            {
+                // horizontal
+                relX: 0,
+                relY: 0,
+                width: config.blockSize * 3,
+                height: config.blockSize,
+            },
+            {
+                // vertical
+                relX: config.blockSize * 0,
+                relY: config.blockSize,
+                width: config.blockSize,
+                height: config.blockSize * 2,
+            },
+            {
+                // vertical
+                relX: config.blockSize * 2,
+                relY: config.blockSize,
+                width: config.blockSize,
+                height: config.blockSize * 2,
+            },
+        ],
+    })
 }

@@ -1,7 +1,7 @@
 import { config } from './config'
 import type { CompoundShape, Id } from './types'
 
-export const entitiesShapes = new Set<Id>(['shape-t', 'hero'])
+export const entitiesShapes = new Set<Id>(['hero', 'shape-t'])
 
 export const entitiesActive = new Set<Id>(['hero'])
 

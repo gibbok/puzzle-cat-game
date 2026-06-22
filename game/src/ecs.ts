@@ -73,7 +73,7 @@ export const collisionSystem = () => {
         const hasCollision = detectCollision(playerShape, otherShape)
         console.log('hasCollision bounding box', hasCollision)
         if (hasCollision) {
-            // if it has collision, check for all inner shapes
+            // If a collision is detected, check all inner shapes.
             const innerShapes = otherShape.shapes
             for (const innerShape of innerShapes) {
                 const hasCollisionInner = detectCollision(playerShape, {
@@ -93,6 +93,7 @@ export const collisionSystem = () => {
                     collisionComponents.set(entity, {
                         collidedWith: playerEntity,
                     })
+
                     break
                 }
             }

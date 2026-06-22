@@ -1,5 +1,5 @@
 import { config } from './config'
-import { componentShapes, entities } from './state'
+import { entitiesShapes, systemShapesRender } from './state'
 import './style.css'
 
 const ball = {
@@ -28,23 +28,8 @@ function update(context: CanvasRenderingContext2D) {
     drawGrid(context)
     context.strokeStyle = 'orange'
 
-    for (const entity of entities) {
-        if (componentShapes.has(entity)) {
-            const cShape = componentShapes.get(entity)
-            if (cShape) {
-                const shapes = cShape?.shapes
-                for (const shape of shapes) {
-                    console.log(shape)
-                    context.strokeRect(
-                        cShape.x + shape.relX,
-                        cShape.y + shape.relY,
-                        shape.width,
-                        shape.height
-                    )
-                }
-            }
-        }
-    }
+    systemShapesRender(context, entitiesShapes)
+
     ball.draw(context)
 }
 

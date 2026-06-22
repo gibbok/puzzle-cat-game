@@ -1,7 +1,7 @@
 import { config } from './config'
 import type { CompoundShape, Id } from './types'
 
-export const entities = new Set(['shape-t', 'hero'])
+export const entitiesShapes = new Set<Id>(['shape-t', 'hero'])
 
 export const componentShapes = new Map<Id, CompoundShape>()
 componentShapes.set('hero', {
@@ -40,3 +40,26 @@ componentShapes.set('shape-t', {
         },
     ],
 })
+
+export const systemShapesRender = (
+    context: CanvasRenderingContext2D,
+    entitiesShapes: Set<Id>
+) => {
+    for (const entity of entitiesShapes) {
+        if (componentShapes.has(entity)) {
+            const cShape = componentShapes.get(entity)
+            if (cShape) {
+                const shapes = cShape?.shapes
+                for (const shape of shapes) {
+                    console.log(shape)
+                    context.strokeRect(
+                        cShape.x + shape.relX,
+                        cShape.y + shape.relY,
+                        shape.width,
+                        shape.height
+                    )
+                }
+            }
+        }
+    }
+}

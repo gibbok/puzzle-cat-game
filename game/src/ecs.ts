@@ -2,7 +2,7 @@ import { config } from './config'
 import type { CompoundShape, Id } from './types'
 
 // Tags (components with no fields, used to query specific entity types)
-export const tagPlayers = new Set<Id>(['hero'])
+export const playerTags = new Set<Id>(['hero'])
 
 // Components
 export const shapeComponents = new Map<Id, CompoundShape>()
@@ -47,15 +47,20 @@ shapeComponents.set('shape-t', {
 
 // Systems
 export const shapeRenderSystem = (context: CanvasRenderingContext2D) => {
-    for (const [, cShape] of shapeComponents.entries()) {
+    for (const [, compoundShape] of shapeComponents.entries()) {
         context.strokeStyle = 'green'
-        context.strokeRect(cShape.x, cShape.y, cShape.width, cShape.height)
-        const shapes = cShape.shapes
+        context.strokeRect(
+            compoundShape.x,
+            compoundShape.y,
+            compoundShape.width,
+            compoundShape.height
+        )
+        const shapes = compoundShape.shapes
         for (const shape of shapes) {
             context.strokeStyle = 'orange'
             context.strokeRect(
-                cShape.x + shape.relX,
-                cShape.y + shape.relY,
+                compoundShape.x + shape.relX,
+                compoundShape.y + shape.relY,
                 shape.width,
                 shape.height
             )
@@ -66,7 +71,7 @@ export const shapeRenderSystem = (context: CanvasRenderingContext2D) => {
 export const collisionSystem = () => {
     // Find player entity dynamically
     let playerEntity: Id | undefined = undefined
-    for (const entity of tagPlayers) {
+    for (const entity of playerTags) {
         if (shapeComponents.has(entity)) {
             playerEntity = entity
             break
@@ -77,25 +82,25 @@ export const collisionSystem = () => {
         return
     }
 
-    const shapeHero = shapeComponents.get(playerEntity)
-    if (!shapeHero) {
+    const playerShape = shapeComponents.get(playerEntity)
+    if (!playerShape) {
         return
     }
 
-    for (const [entity, cShape] of shapeComponents.entries()) {
+    for (const [entity, otherShape] of shapeComponents.entries()) {
         if (entity === playerEntity) {
             continue
         }
 
-        const hasCollision = detectCollision(shapeHero, cShape)
+        const hasCollision = detectCollision(playerShape, otherShape)
         console.log('hasCollision bounding box', hasCollision)
         if (hasCollision) {
             // if it has collision, check for all inner shapes
-            const innerShapes = cShape.shapes
+            const innerShapes = otherShape.shapes
             for (const innerShape of innerShapes) {
-                const hasCollisionInner = detectCollision(shapeHero, {
-                    x: cShape.x + innerShape.relX,
-                    y: cShape.y + innerShape.relY,
+                const hasCollisionInner = detectCollision(playerShape, {
+                    x: otherShape.x + innerShape.relX,
+                    y: otherShape.y + innerShape.relY,
                     width: innerShape.width,
                     height: innerShape.height,
                     shapes: [],

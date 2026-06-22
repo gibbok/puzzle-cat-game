@@ -30,7 +30,6 @@ function update(context: CanvasRenderingContext2D) {
     context.strokeStyle = 'orange'
 
     for (const entity of entities) {
-        console.log(entity)
         if (componentShapes.has(entity)) {
             const cShape = componentShapes.get(entity)
             if (cShape) {

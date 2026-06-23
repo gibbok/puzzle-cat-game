@@ -1,4 +1,5 @@
 import { config } from './config'
+import { drawBackground, drawGrid } from './draw'
 import {
     collisionSystem,
     shapeRenderSystem,
@@ -8,11 +9,6 @@ import {
 import './style.css'
 
 let t = new Date().getTime()
-
-function drawBackground(context: CanvasRenderingContext2D) {
-    context.fillStyle = 'black'
-    context.fillRect(0, 0, config.canvasWidth, config.canvasHeight)
-}
 
 // Updates game state and redraws the canvas on each frame using delta time for frame-rate independent movement.
 function update(context: CanvasRenderingContext2D) {
@@ -30,15 +26,6 @@ function update(context: CanvasRenderingContext2D) {
 function gameLoop(context: CanvasRenderingContext2D) {
     window.requestAnimationFrame(() => gameLoop(context))
     update(context)
-}
-
-function drawGrid(context: CanvasRenderingContext2D) {
-    context.fillStyle = 'rgba(255, 255, 255, 0.8)'
-    for (let x = 0; x <= config.canvasWidth; x += config.gridSize) {
-        for (let y = 0; y <= config.canvasHeight; y += config.gridSize) {
-            context.fillRect(x, y, 2, 2)
-        }
-    }
 }
 
 function init(context: CanvasRenderingContext2D, canvas: HTMLCanvasElement) {

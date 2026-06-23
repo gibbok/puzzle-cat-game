@@ -262,7 +262,7 @@ export function shapeRenderSystem(context: CanvasRenderingContext2D) {
     for (const [entity, compoundShape] of shapeComponents.entries()) {
         const pos = positionComponents.get(entity)
         if (!pos) {
-            continue // Completely skip draw executions if no spatial data exists
+            continue
         }
 
         const isColliding = collisionComponents.has(entity)

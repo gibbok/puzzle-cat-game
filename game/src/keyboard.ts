@@ -26,6 +26,9 @@ const keyMap: Record<string, string> = {
 }
 
 window.addEventListener('keydown', (e) => {
+    if (e.repeat) {
+        return
+    }
     const mappedKey = keyMap[e.key] || keyMap[e.code]
     if (mappedKey && mappedKey in keysPressed) {
         keysPressed[mappedKey] = true

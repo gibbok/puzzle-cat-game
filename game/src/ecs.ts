@@ -20,7 +20,7 @@ export const gridComponents = new Map<Id, Grid>()
 initShapeComponents()
 
 // ==========================================
-// 2. MOVEMENT SYSTEMS
+// MOVEMENT SYSTEMS
 // ==========================================
 
 export function gridInputSystem() {
@@ -158,8 +158,21 @@ export function gridMovementSystem() {
 }
 
 // ==========================================
-// 3. COLLISION MANAGEMENT SYSTEM
+// COLLISION MANAGEMENT SYSTEM
 // ==========================================
+
+export function detectAABBOverlap(
+    ax: number,
+    ay: number,
+    aw: number,
+    ah: number,
+    bx: number,
+    by: number,
+    bw: number,
+    bh: number
+) {
+    return ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by
+}
 
 export function collisionSystem() {
     // Clear previous frame's collisions
@@ -238,7 +251,7 @@ export function collisionSystem() {
 }
 
 // ==========================================
-// 4. RENDERING SYSTEM
+// RENDERING SYSTEM
 // ==========================================
 
 export function shapeRenderSystem(context: CanvasRenderingContext2D) {
@@ -276,21 +289,4 @@ export function shapeRenderSystem(context: CanvasRenderingContext2D) {
             )
         }
     }
-}
-
-// ==========================================
-// 5. MATH HELPERS
-// ==========================================
-
-export function detectAABBOverlap(
-    ax: number,
-    ay: number,
-    aw: number,
-    ah: number,
-    bx: number,
-    by: number,
-    bw: number,
-    bh: number
-) {
-    return ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by
 }

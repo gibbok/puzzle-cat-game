@@ -31,14 +31,14 @@ export function initShapeComponents() {
 
     // Geometry data map
     shapeComponents.set(config.heroId, {
-        width: config.blockSize,
-        height: config.blockSize,
+        width: config.gridSize,
+        height: config.gridSize,
         shapes: [
             {
                 relX: 0,
                 relY: 0,
-                width: config.blockSize,
-                height: config.blockSize,
+                width: config.gridSize,
+                height: config.gridSize,
             },
         ],
     })
@@ -49,85 +49,85 @@ export function initShapeComponents() {
 
     // --- Shape T ---
     positionComponents.set('shape-t', {
-        x: config.blockSize,
-        y: config.blockSize * 3,
+        x: config.gridSize,
+        y: config.gridSize * 3,
     })
     shapeComponents.set('shape-t', {
-        width: config.blockSize * 5,
-        height: config.blockSize * 4,
+        width: config.gridSize * 5,
+        height: config.gridSize * 4,
         shapes: [
             {
                 // horizontal
                 relX: 0,
                 relY: 0,
-                width: config.blockSize * 5,
-                height: config.blockSize,
+                width: config.gridSize * 5,
+                height: config.gridSize,
             },
             {
                 // vertical
-                relX: config.blockSize * 2,
-                relY: config.blockSize,
-                width: config.blockSize,
-                height: config.blockSize * 3,
+                relX: config.gridSize * 2,
+                relY: config.gridSize,
+                width: config.gridSize,
+                height: config.gridSize * 3,
             },
         ],
     })
 
     // --- Shape L ---
     positionComponents.set('shape-l', {
-        x: config.blockSize * 8,
-        y: config.blockSize * 3,
+        x: config.gridSize * 8,
+        y: config.gridSize * 3,
     })
     shapeComponents.set('shape-l', {
-        width: config.blockSize * 5,
-        height: config.blockSize * 4,
+        width: config.gridSize * 5,
+        height: config.gridSize * 4,
         shapes: [
             {
                 // horizontal
                 relX: 0,
                 relY: 0,
-                width: config.blockSize * 5,
-                height: config.blockSize,
+                width: config.gridSize * 5,
+                height: config.gridSize,
             },
             {
                 // vertical
-                relX: config.blockSize * 4,
-                relY: config.blockSize,
-                width: config.blockSize,
-                height: config.blockSize * 3,
+                relX: config.gridSize * 4,
+                relY: config.gridSize,
+                width: config.gridSize,
+                height: config.gridSize * 3,
             },
         ],
     })
 
     // --- Shape U ---
     positionComponents.set('shape-u', {
-        x: config.blockSize * 15,
-        y: config.blockSize * 2,
+        x: config.gridSize * 15,
+        y: config.gridSize * 2,
     })
     shapeComponents.set('shape-u', {
-        width: config.blockSize * 3,
-        height: config.blockSize * 3,
+        width: config.gridSize * 3,
+        height: config.gridSize * 3,
         shapes: [
             {
                 // horizontal
                 relX: 0,
                 relY: 0,
-                width: config.blockSize * 3,
-                height: config.blockSize,
+                width: config.gridSize * 3,
+                height: config.gridSize,
             },
             {
                 // vertical
-                relX: config.blockSize * 0,
-                relY: config.blockSize,
-                width: config.blockSize,
-                height: config.blockSize * 2,
+                relX: config.gridSize * 0,
+                relY: config.gridSize,
+                width: config.gridSize,
+                height: config.gridSize * 2,
             },
             {
                 // vertical
-                relX: config.blockSize * 2,
-                relY: config.blockSize,
-                width: config.blockSize,
-                height: config.blockSize * 2,
+                relX: config.gridSize * 2,
+                relY: config.gridSize,
+                width: config.gridSize,
+                height: config.gridSize * 2,
             },
         ],
     })

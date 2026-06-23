@@ -52,8 +52,8 @@ function gameLoop(context: CanvasRenderingContext2D) {
 
 function drawGrid(context: CanvasRenderingContext2D) {
     context.fillStyle = 'rgba(255, 255, 255, 0.8)'
-    for (let x = 0; x <= config.canvasWidth; x += config.blockSize) {
-        for (let y = 0; y <= config.canvasHeight; y += config.blockSize) {
+    for (let x = 0; x <= config.canvasWidth; x += config.gridSize) {
+        for (let y = 0; y <= config.canvasHeight; y += config.gridSize) {
             context.fillRect(x, y, 2, 2)
         }
     }

@@ -9,22 +9,22 @@ import './style.css'
 
 let t = new Date().getTime()
 
+function drawBackground(context: CanvasRenderingContext2D) {
+    context.fillStyle = 'black'
+    context.fillRect(0, 0, config.canvasWidth, config.canvasHeight)
+}
+
 // Updates game state and redraws the canvas on each frame using delta time for frame-rate independent movement.
 function update(context: CanvasRenderingContext2D) {
     t = new Date().getTime()
 
-    // Run ECS movement systems
     gridInputSystem()
     gridMovementSystem()
-
-    context.fillStyle = 'black'
-    context.fillRect(0, 0, config.canvasWidth, config.canvasHeight)
-    drawGrid(context)
-    context.strokeStyle = 'orange'
-
-    shapeRenderSystem(context)
-
     collisionSystem()
+
+    drawBackground(context)
+    drawGrid(context)
+    shapeRenderSystem(context)
 }
 
 function gameLoop(context: CanvasRenderingContext2D) {

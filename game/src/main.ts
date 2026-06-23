@@ -1,11 +1,10 @@
+import { config } from './config'
+import { collisionSystem, shapeRenderSystem } from './ecs'
 import './style.css'
 
-const CANVAS_WIDTH = 800
-const CANVAS_HEIGHT = 600
-
 const ball = {
-    x: CANVAS_WIDTH / 2,
-    y: CANVAS_HEIGHT / 2,
+    x: config.canvasWidth / 2,
+    y: config.canvasHeight / 2,
     vx: 150,
     radius: 10,
     draw(context: CanvasRenderingContext2D) {
@@ -25,7 +24,14 @@ function update(context: CanvasRenderingContext2D) {
     t = new Date().getTime()
     ball.x += ball.vx * dt
     context.fillStyle = 'black'
-    context.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT)
+    context.fillRect(0, 0, config.canvasWidth, config.canvasHeight)
+    drawGrid(context)
+    context.strokeStyle = 'orange'
+
+    shapeRenderSystem(context)
+
+    collisionSystem()
+
     ball.draw(context)
 }
 
@@ -34,13 +40,22 @@ function gameLoop(context: CanvasRenderingContext2D) {
     update(context)
 }
 
+function drawGrid(context: CanvasRenderingContext2D) {
+    context.fillStyle = 'rgba(255, 255, 255, 0.8)'
+    for (let x = 0; x <= config.canvasWidth; x += config.blockSize) {
+        for (let y = 0; y <= config.canvasHeight; y += config.blockSize) {
+            context.fillRect(x, y, 2, 2)
+        }
+    }
+}
+
 function init(context: CanvasRenderingContext2D, canvas: HTMLCanvasElement) {
-    canvas.width = CANVAS_WIDTH
-    canvas.height = CANVAS_HEIGHT
+    canvas.width = config.canvasWidth
+    canvas.height = config.canvasHeight
     gameLoop(context)
 }
 
-window.addEventListener('load', () => {
+window.addEventListener('load', function () {
     const canvas = document.querySelector<HTMLCanvasElement>('#canvas')!
     const context = canvas.getContext('2d')
     if (context) {

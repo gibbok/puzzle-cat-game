@@ -248,7 +248,9 @@ export function collisionSystem() {
                 }
             }
         }
-        if (hasAnyCollision) break
+        if (hasAnyCollision) {
+            break
+        }
     }
 }
 

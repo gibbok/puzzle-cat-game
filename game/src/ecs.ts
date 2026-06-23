@@ -306,13 +306,6 @@ export function shapeRenderSystem(context: CanvasRenderingContext2D) {
                     shape.height
                 )
             }
-            context.strokeStyle = 'orange'
-            context.strokeRect(
-                pos.x + shape.relX,
-                pos.y + shape.relY,
-                shape.width,
-                shape.height
-            )
         }
     }
 }

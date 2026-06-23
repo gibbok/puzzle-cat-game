@@ -105,7 +105,9 @@ export function gridInputSystem() {
                                 }
                             }
                         }
-                        if (isBlocked) break
+                        if (isBlocked) {
+                            break
+                        }
                     }
                 }
 

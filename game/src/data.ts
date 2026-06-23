@@ -10,8 +10,8 @@ export function initShapeComponents() {
     // ========================================================
     // 1. HERO / PLAYER ENTITY (Dynamic, Grid Movable)
     // ========================================================
-    const heroGridX = 10
-    const heroGridY = 3
+    const heroGridX = 0
+    const heroGridY = 0
 
     // Real world coordinate presence
     positionComponents.set(config.heroId, {

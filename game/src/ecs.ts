@@ -1,6 +1,6 @@
 import { config } from './config'
 import { initShapeComponents } from './data'
-import type { CollisionData, CompoundShape, Grid, Id } from './types'
+import type { CollisionData, CompoundShape, Grid, Id, Position } from './types'
 
 // Tags (used to query specific entity types)
 export const playerTags = new Set<Id>([config.heroId])
@@ -8,8 +8,8 @@ export const playerTags = new Set<Id>([config.heroId])
 // ==========================================
 // 1. COMPONENT STORAGE (Parallel Map System)
 // ==========================================
-export const positionComponents = new Map<Id, { x: number; y: number }>()
-export const shapeComponents = new Map<Id, Omit<CompoundShape, 'x' | 'y'>>() // Stripped x/y
+export const positionComponents = new Map<Id, Position>()
+export const shapeComponents = new Map<Id, CompoundShape>()
 export const collisionComponents = new Map<Id, CollisionData>()
 
 // Grid components handling destination and locking logic

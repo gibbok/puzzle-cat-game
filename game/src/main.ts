@@ -7,20 +7,6 @@ import {
 } from './ecs'
 import './style.css'
 
-const ball = {
-    x: config.canvasWidth / 2,
-    y: config.canvasHeight / 2,
-    vx: 150,
-    radius: 10,
-    draw(context: CanvasRenderingContext2D) {
-        context.beginPath()
-        context.arc(this.x, this.y, this.radius, 0, Math.PI * 2)
-        context.fillStyle = 'white'
-        context.fill()
-        context.closePath()
-    },
-}
-
 let t = new Date().getTime()
 
 // Updates game state and redraws the canvas on each frame using delta time for frame-rate independent movement.
@@ -32,7 +18,6 @@ function update(context: CanvasRenderingContext2D) {
     gridInputSystem()
     gridMovementSystem()
 
-    ball.x += ball.vx * dt
     context.fillStyle = 'black'
     context.fillRect(0, 0, config.canvasWidth, config.canvasHeight)
     drawGrid(context)
@@ -41,8 +26,6 @@ function update(context: CanvasRenderingContext2D) {
     shapeRenderSystem(context)
 
     collisionSystem()
-
-    ball.draw(context)
 }
 
 function gameLoop(context: CanvasRenderingContext2D) {

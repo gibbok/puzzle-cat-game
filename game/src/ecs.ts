@@ -64,6 +64,7 @@ window.addEventListener('keyup', (e) => {
 // ==========================================
 
 export function gridInputSystem() {
+    console.log(gridComponents.get('hero'))
     for (const [entity, grid] of gridComponents.entries()) {
         // Only drive entities tagged as players that aren't already sliding
         if (!playerTags.has(entity) || grid.isMoving) {
@@ -103,10 +104,14 @@ export function gridInputSystem() {
                         otherEntity,
                         otherShape,
                     ] of shapeComponents.entries()) {
-                        if (otherEntity === entity) continue
+                        if (otherEntity === entity) {
+                            continue
+                        }
 
                         const otherPos = positionComponents.get(otherEntity)
-                        if (!otherPos) continue
+                        if (!otherPos) {
+                            continue
+                        }
 
                         // Check AABB overlap of outer bounds
                         const hasCollision = detectAABBOverlap(

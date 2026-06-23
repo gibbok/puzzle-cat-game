@@ -202,10 +202,14 @@ export function collisionSystem() {
     let hasAnyCollision = false
 
     for (const [entity, otherShape] of shapeComponents.entries()) {
-        if (entity === playerEntity) continue
+        if (entity === playerEntity) {
+            continue
+        }
 
         const otherPos = positionComponents.get(entity)
-        if (!otherPos) continue
+        if (!otherPos) {
+            continue
+        }
 
         // Bounding Box overlap calculation matching spatial + geometry offsets
         const hasCollision = detectAABBOverlap(

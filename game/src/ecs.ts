@@ -281,6 +281,16 @@ export function shapeRenderSystem(context: CanvasRenderingContext2D) {
 
         const shapes = compoundShape.shapes
         for (const shape of shapes) {
+            if (entity === config.heroId) {
+                context.fillStyle = 'blue'
+                context.fillRect(
+                    pos.x + shape.relX,
+                    pos.y + shape.relY,
+                    shape.width,
+                    shape.height
+                )
+            }
+
             if (isColliding) {
                 context.fillStyle = 'rgba(255, 0, 0, 0.4)'
                 context.fillRect(

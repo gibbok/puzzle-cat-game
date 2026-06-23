@@ -282,6 +282,14 @@ export function shapeRenderSystem(context: CanvasRenderingContext2D) {
         const shapes = compoundShape.shapes
         for (const shape of shapes) {
             if (entity === config.heroId) {
+                context.fillStyle = 'peru'
+                context.fillRect(
+                    pos.x + shape.relX,
+                    pos.y + shape.relY,
+                    shape.width,
+                    shape.height
+                )
+            } else {
                 context.fillStyle = 'blue'
                 context.fillRect(
                     pos.x + shape.relX,

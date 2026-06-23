@@ -18,3 +18,12 @@ export type CompoundShape = {
 export type CollisionData = {
     collidedWith: Id
 }
+
+export type Grid = {
+    gridX: number
+    gridY: number
+    targetGridX: number
+    targetGridY: number
+    isMoving: boolean
+    speed: number
+}

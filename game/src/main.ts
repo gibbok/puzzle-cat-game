@@ -1,5 +1,10 @@
 import { config } from './config'
-import { collisionSystem, shapeRenderSystem } from './ecs'
+import {
+    collisionSystem,
+    shapeRenderSystem,
+    gridInputSystem,
+    gridMovementSystem,
+} from './ecs'
 import './style.css'
 
 const ball = {
@@ -22,6 +27,11 @@ let t = new Date().getTime()
 function update(context: CanvasRenderingContext2D) {
     const dt = (new Date().getTime() - t) / 1000
     t = new Date().getTime()
+
+    // Run ECS movement systems
+    gridInputSystem()
+    gridMovementSystem()
+
     ball.x += ball.vx * dt
     context.fillStyle = 'black'
     context.fillRect(0, 0, config.canvasWidth, config.canvasHeight)

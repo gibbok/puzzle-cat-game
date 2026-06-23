@@ -1,52 +1,31 @@
 import { config } from './config'
-import { collisionSystem, shapeRenderSystem } from './ecs'
+import { drawBackground, drawGrid } from './draw'
+import {
+    collisionSystem,
+    shapeRenderSystem,
+    gridInputSystem,
+    gridMovementSystem,
+} from './ecs'
 import './style.css'
-
-const ball = {
-    x: config.canvasWidth / 2,
-    y: config.canvasHeight / 2,
-    vx: 150,
-    radius: 10,
-    draw(context: CanvasRenderingContext2D) {
-        context.beginPath()
-        context.arc(this.x, this.y, this.radius, 0, Math.PI * 2)
-        context.fillStyle = 'white'
-        context.fill()
-        context.closePath()
-    },
-}
 
 let t = new Date().getTime()
 
 // Updates game state and redraws the canvas on each frame using delta time for frame-rate independent movement.
 function update(context: CanvasRenderingContext2D) {
-    const dt = (new Date().getTime() - t) / 1000
     t = new Date().getTime()
-    ball.x += ball.vx * dt
-    context.fillStyle = 'black'
-    context.fillRect(0, 0, config.canvasWidth, config.canvasHeight)
+
+    gridInputSystem()
+    gridMovementSystem()
+    // collisionSystem() // TODO: use maybe later, otherwise remove
+
+    drawBackground(context)
     drawGrid(context)
-    context.strokeStyle = 'orange'
-
     shapeRenderSystem(context)
-
-    collisionSystem()
-
-    ball.draw(context)
 }
 
 function gameLoop(context: CanvasRenderingContext2D) {
     window.requestAnimationFrame(() => gameLoop(context))
     update(context)
-}
-
-function drawGrid(context: CanvasRenderingContext2D) {
-    context.fillStyle = 'rgba(255, 255, 255, 0.8)'
-    for (let x = 0; x <= config.canvasWidth; x += config.blockSize) {
-        for (let y = 0; y <= config.canvasHeight; y += config.blockSize) {
-            context.fillRect(x, y, 2, 2)
-        }
-    }
 }
 
 function init(context: CanvasRenderingContext2D, canvas: HTMLCanvasElement) {

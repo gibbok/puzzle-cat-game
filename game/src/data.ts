@@ -1,94 +1,133 @@
 import { config } from './config'
-import { shapeComponents } from './ecs'
+import { shapeComponents, positionComponents, gridComponents } from './ecs'
 
 export function initShapeComponents() {
+    // Clear out maps to ensure hot-reloading doesn't stack memory
+    shapeComponents.clear()
+    positionComponents.clear()
+    gridComponents.clear()
+
+    // ========================================================
+    // 1. HERO / PLAYER ENTITY (Dynamic, Grid Movable)
+    // ========================================================
+    const heroGridX = 0
+    const heroGridY = 0
+
+    // Real world coordinate presence
+    positionComponents.set(config.heroId, {
+        x: heroGridX * config.gridSize,
+        y: heroGridY * config.gridSize,
+    })
+
+    // Grid locking system data
+    gridComponents.set(config.heroId, {
+        gridX: heroGridX,
+        gridY: heroGridY,
+        targetGridX: heroGridX,
+        targetGridY: heroGridY,
+        isMoving: false,
+        speed: 5, // Ensure speed divides evenly into config.gridSize
+    })
+
+    // Geometry data map
     shapeComponents.set(config.heroId, {
-        x: config.blockSize * 10,
-        y: config.blockSize * 3,
-        width: config.blockSize,
-        height: config.blockSize,
+        width: config.gridSize,
+        height: config.gridSize,
         shapes: [
             {
                 relX: 0,
                 relY: 0,
-                width: config.blockSize,
-                height: config.blockSize,
+                width: config.gridSize,
+                height: config.gridSize,
             },
         ],
     })
 
+    // ========================================================
+    // 2. STATIC ENVIRONMENT OBSTACLES (No Grid Data)
+    // ========================================================
+
+    // --- Shape T ---
+    positionComponents.set('shape-t', {
+        x: config.gridSize,
+        y: config.gridSize * 3,
+    })
     shapeComponents.set('shape-t', {
-        x: config.blockSize,
-        y: config.blockSize * 3,
-        width: config.blockSize * 5,
-        height: config.blockSize * 4,
+        width: config.gridSize * 5,
+        height: config.gridSize * 4,
         shapes: [
             {
                 // horizontal
                 relX: 0,
                 relY: 0,
-                width: config.blockSize * 5,
-                height: config.blockSize,
+                width: config.gridSize * 5,
+                height: config.gridSize,
             },
             {
                 // vertical
-                relX: config.blockSize * 2,
-                relY: config.blockSize,
-                width: config.blockSize,
-                height: config.blockSize * 3,
+                relX: config.gridSize * 2,
+                relY: config.gridSize,
+                width: config.gridSize,
+                height: config.gridSize * 3,
             },
         ],
     })
 
+    // --- Shape L ---
+    positionComponents.set('shape-l', {
+        x: config.gridSize * 8,
+        y: config.gridSize * 3,
+    })
     shapeComponents.set('shape-l', {
-        x: config.blockSize * 8,
-        y: config.blockSize * 3,
-        width: config.blockSize * 5,
-        height: config.blockSize * 4,
+        width: config.gridSize * 5,
+        height: config.gridSize * 4,
         shapes: [
             {
                 // horizontal
                 relX: 0,
                 relY: 0,
-                width: config.blockSize * 5,
-                height: config.blockSize,
+                width: config.gridSize * 5,
+                height: config.gridSize,
             },
             {
                 // vertical
-                relX: config.blockSize * 4,
-                relY: config.blockSize,
-                width: config.blockSize,
-                height: config.blockSize * 3,
+                relX: config.gridSize * 4,
+                relY: config.gridSize,
+                width: config.gridSize,
+                height: config.gridSize * 3,
             },
         ],
     })
 
+    // --- Shape U ---
+    positionComponents.set('shape-u', {
+        x: config.gridSize * 15,
+        y: config.gridSize * 2,
+    })
     shapeComponents.set('shape-u', {
-        x: config.blockSize * 15,
-        y: config.blockSize * 2,
-        width: config.blockSize * 3,
-        height: config.blockSize * 3,
+        width: config.gridSize * 3,
+        height: config.gridSize * 3,
         shapes: [
             {
                 // horizontal
                 relX: 0,
                 relY: 0,
-                width: config.blockSize * 3,
-                height: config.blockSize,
+                width: config.gridSize * 3,
+                height: config.gridSize,
             },
             {
                 // vertical
-                relX: config.blockSize * 0,
-                relY: config.blockSize,
-                width: config.blockSize,
-                height: config.blockSize * 2,
+                relX: config.gridSize * 0,
+                relY: config.gridSize,
+                width: config.gridSize,
+                height: config.gridSize * 2,
             },
             {
                 // vertical
-                relX: config.blockSize * 2,
-                relY: config.blockSize,
-                width: config.blockSize,
-                height: config.blockSize * 2,
+                relX: config.gridSize * 2,
+                relY: config.gridSize,
+                width: config.gridSize,
+                height: config.gridSize * 2,
             },
         ],
     })

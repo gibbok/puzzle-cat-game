@@ -44,8 +44,6 @@ export function gridInputSystem() {
         }
 
         // Hard bounds checks against configuration columns/rows
-        // (Assuming config exposes grid width/height constraints, or update dynamically)
-        console.log(config.canvasWidth / config.gridSize)
         if (
             nextGridX >= 0 &&
             nextGridX < config.canvasWidth / config.gridSize &&

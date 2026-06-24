@@ -33,6 +33,154 @@ initShapeComponents()
 // MOVEMENT SYSTEMS
 // ==========================================
 
+function isWithinBounds(gridX: number, gridY: number): boolean {
+    return (
+        gridX >= 0 &&
+        gridX < config.canvasWidth / config.gridSize &&
+        gridY >= 0 &&
+        gridY < config.canvasHeight / config.gridSize
+    )
+}
+
+function getOrCreateGridComponent(entity: Id, defaultSpeed: number): Grid {
+    let grid = gridComponents.get(entity)
+    if (!grid) {
+        const pos = positionComponents.get(entity)
+        const gridX = pos ? Math.round(pos.x / config.gridSize) : 0
+        const gridY = pos ? Math.round(pos.y / config.gridSize) : 0
+        grid = {
+            gridX,
+            gridY,
+            targetGridX: gridX,
+            targetGridY: gridY,
+            isMoving: false,
+            speed: defaultSpeed,
+        }
+        gridComponents.set(entity, grid)
+    }
+    return grid
+}
+
+function canPushMovableItem(
+    movableId: Id,
+    dx: number,
+    dy: number,
+    playerEntity: Id,
+    defaultSpeed: number
+): { success: boolean; targetGridX: number; targetGridY: number } {
+    const movableShape = compoundShapeComponents.get(movableId)
+    if (!movableShape) {
+        return { success: false, targetGridX: 0, targetGridY: 0 }
+    }
+
+    const movableGrid = getOrCreateGridComponent(movableId, defaultSpeed)
+    const targetGridX = movableGrid.gridX + dx
+    const targetGridY = movableGrid.gridY + dy
+
+    // 1. Boundary check
+    if (!isWithinBounds(targetGridX, targetGridY)) {
+        return { success: false, targetGridX: 0, targetGridY: 0 }
+    }
+
+    // 2. Obstacle collision check
+    const nextPos = {
+        x: targetGridX * config.gridSize,
+        y: targetGridY * config.gridSize,
+    }
+
+    for (const [otherId, otherShape] of compoundShapeComponents.entries()) {
+        if (otherId === movableId || otherId === playerEntity) {
+            continue
+        }
+
+        const otherPos = positionComponents.get(otherId)
+        if (!otherPos) {
+            continue
+        }
+
+        if (
+            detectTwoCompoundCollision(
+                nextPos,
+                movableShape,
+                otherPos,
+                otherShape
+            )
+        ) {
+            return { success: false, targetGridX: 0, targetGridY: 0 }
+        }
+    }
+
+    return { success: true, targetGridX, targetGridY }
+}
+
+function evaluateMovement(
+    entity: Id,
+    grid: Grid,
+    nextGridX: number,
+    nextGridY: number
+): {
+    isBlocked: boolean
+    pushedItems: Map<Id, { targetGridX: number; targetGridY: number }>
+} {
+    const pushedItems = new Map<
+        Id,
+        { targetGridX: number; targetGridY: number }
+    >()
+    const playerShape = compoundShapeComponents.get(entity)
+    if (!playerShape) {
+        return { isBlocked: true, pushedItems }
+    }
+
+    const playerNextPos = {
+        x: nextGridX * config.gridSize,
+        y: nextGridY * config.gridSize,
+    }
+    const dx = nextGridX - grid.gridX
+    const dy = nextGridY - grid.gridY
+
+    for (const [nextId, nextShape] of compoundShapeComponents.entries()) {
+        if (nextId === entity) {
+            continue
+        }
+
+        const position = positionComponents.get(nextId)
+        if (!position) {
+            continue
+        }
+
+        const hasCollision = detectTwoCompoundCollision(
+            playerNextPos,
+            playerShape,
+            position,
+            nextShape
+        )
+
+        if (hasCollision) {
+            if (nextShape.type !== 'movable') {
+                return { isBlocked: true, pushedItems }
+            }
+
+            const pushResult = canPushMovableItem(
+                nextId,
+                dx,
+                dy,
+                entity,
+                grid.speed
+            )
+            if (!pushResult.success) {
+                return { isBlocked: true, pushedItems }
+            }
+
+            pushedItems.set(nextId, {
+                targetGridX: pushResult.targetGridX,
+                targetGridY: pushResult.targetGridY,
+            })
+        }
+    }
+
+    return { isBlocked: false, pushedItems }
+}
+
 export function gridInputSystem() {
     for (const [entity, grid] of gridComponents.entries()) {
         // Only drive entities tagged as players that aren't already sliding
@@ -53,153 +201,29 @@ export function gridInputSystem() {
             nextGridX++
         }
 
-        // Hard bounds checks against configuration columns/rows
+        // Only handle valid shifts that are within canvas bounds
         if (
-            nextGridX >= 0 &&
-            nextGridX < config.canvasWidth / config.gridSize &&
-            nextGridY >= 0 &&
-            nextGridY < config.canvasHeight / config.gridSize
+            (nextGridX !== grid.gridX || nextGridY !== grid.gridY) &&
+            isWithinBounds(nextGridX, nextGridY)
         ) {
-            if (nextGridX !== grid.gridX || nextGridY !== grid.gridY) {
-                // Pre-check if next grid position results in a collision with obstacles
-                let isBlocked = false
-                const compoundShape = compoundShapeComponents.get(entity)
-                if (compoundShape) {
-                    const nextX = nextGridX * config.gridSize
-                    const nextY = nextGridY * config.gridSize
-                    const dx = nextGridX - grid.gridX
-                    const dy = nextGridY - grid.gridY
+            const { isBlocked, pushedItems } = evaluateMovement(
+                entity,
+                grid,
+                nextGridX,
+                nextGridY
+            )
 
-                    const playerNextPos = { x: nextX, y: nextY }
-                    const pushedMovableItems = new Map<
-                        Id,
-                        { targetGridX: number; targetGridY: number }
-                    >()
+            if (!isBlocked) {
+                grid.targetGridX = nextGridX
+                grid.targetGridY = nextGridY
+                grid.isMoving = true
 
-                    for (const [
-                        nextId,
-                        nextCompoundShape,
-                    ] of compoundShapeComponents.entries()) {
-                        if (nextId === entity) {
-                            continue
-                        }
-
-                        const position = positionComponents.get(nextId)
-                        if (!position) {
-                            continue
-                        }
-
-                        // Check collision of player at next position with the obstacle
-                        const hasCollision = detectTwoCompoundCollision(
-                            playerNextPos,
-                            compoundShape,
-                            position,
-                            nextCompoundShape
-                        )
-
-                        if (hasCollision) {
-                            if (nextCompoundShape.type !== 'movable') {
-                                isBlocked = true
-                                break
-                            }
-
-                            // Try to push the movable item
-                            let movableGrid = gridComponents.get(nextId)
-                            if (!movableGrid) {
-                                const gridX = Math.round(
-                                    position.x / config.gridSize
-                                )
-                                const gridY = Math.round(
-                                    position.y / config.gridSize
-                                )
-                                movableGrid = {
-                                    gridX,
-                                    gridY,
-                                    targetGridX: gridX,
-                                    targetGridY: gridY,
-                                    isMoving: false,
-                                    speed: grid.speed,
-                                }
-                                gridComponents.set(nextId, movableGrid)
-                            }
-
-                            const targetMovableGridX = movableGrid.gridX + dx
-                            const targetMovableGridY = movableGrid.gridY + dy
-
-                            // Check out of bounds for the movable item
-                            if (
-                                targetMovableGridX < 0 ||
-                                targetMovableGridX >=
-                                    config.canvasWidth / config.gridSize ||
-                                targetMovableGridY < 0 ||
-                                targetMovableGridY >=
-                                    config.canvasHeight / config.gridSize
-                            ) {
-                                isBlocked = true
-                                break
-                            }
-
-                            // Check collision of movable item at its next position with other obstacles
-                            let isMovableBlocked = false
-                            const movableNextPos = {
-                                x: targetMovableGridX * config.gridSize,
-                                y: targetMovableGridY * config.gridSize,
-                            }
-
-                            for (const [
-                                otherId,
-                                otherCompoundShape,
-                            ] of compoundShapeComponents.entries()) {
-                                if (otherId === nextId || otherId === entity) {
-                                    continue
-                                }
-
-                                const otherPos = positionComponents.get(otherId)
-                                if (!otherPos) {
-                                    continue
-                                }
-
-                                if (
-                                    detectTwoCompoundCollision(
-                                        movableNextPos,
-                                        nextCompoundShape,
-                                        otherPos,
-                                        otherCompoundShape
-                                    )
-                                ) {
-                                    isMovableBlocked = true
-                                    break
-                                }
-                            }
-
-                            if (isMovableBlocked) {
-                                isBlocked = true
-                                break
-                            } else {
-                                pushedMovableItems.set(nextId, {
-                                    targetGridX: targetMovableGridX,
-                                    targetGridY: targetMovableGridY,
-                                })
-                            }
-                        }
-                    }
-
-                    if (!isBlocked) {
-                        grid.targetGridX = nextGridX
-                        grid.targetGridY = nextGridY
-                        grid.isMoving = true
-
-                        // Apply movement to all successfully pushed movable items
-                        for (const [
-                            movableId,
-                            targetGrid,
-                        ] of pushedMovableItems.entries()) {
-                            const mGrid = gridComponents.get(movableId)!
-                            mGrid.targetGridX = targetGrid.targetGridX
-                            mGrid.targetGridY = targetGrid.targetGridY
-                            mGrid.isMoving = true
-                        }
-                    }
+                // Move all pushed blocks in lockstep
+                for (const [movableId, targetGrid] of pushedItems.entries()) {
+                    const mGrid = gridComponents.get(movableId)!
+                    mGrid.targetGridX = targetGrid.targetGridX
+                    mGrid.targetGridY = targetGrid.targetGridY
+                    mGrid.isMoving = true
                 }
             }
         }

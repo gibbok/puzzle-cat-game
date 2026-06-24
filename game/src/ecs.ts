@@ -67,43 +67,139 @@ export function gridInputSystem() {
                 if (compoundShape) {
                     const nextX = nextGridX * config.gridSize
                     const nextY = nextGridY * config.gridSize
+                    const dx = nextGridX - grid.gridX
+                    const dy = nextGridY - grid.gridY
+
+                    const playerNextPos = { x: nextX, y: nextY }
+                    const pushedMovableItems = new Map<
+                        Id,
+                        { targetGridX: number; targetGridY: number }
+                    >()
 
                     for (const [
                         nextId,
                         nextCompoundShape,
                     ] of compoundShapeComponents.entries()) {
-                        const isMovable = nextCompoundShape.type === 'movable'
-
-                        console.log('isMovable', nextId, isMovable)
+                        if (nextId === entity) {
+                            continue
+                        }
 
                         const position = positionComponents.get(nextId)
                         if (!position) {
                             continue
                         }
 
-                        // Check AABB and compound shape overlap of bounds
-                        if (
-                            detectCompoundCollision(
-                                nextX,
-                                nextY,
-                                compoundShape.width,
-                                compoundShape.height,
-                                position,
-                                nextCompoundShape
-                            )
-                        ) {
-                            isBlocked = true
-                        }
-                        if (isBlocked) {
-                            break
+                        // Check collision of player at next position with the obstacle
+                        const hasCollision = detectTwoCompoundCollision(
+                            playerNextPos,
+                            compoundShape,
+                            position,
+                            nextCompoundShape
+                        )
+
+                        if (hasCollision) {
+                            if (nextCompoundShape.type !== 'movable') {
+                                isBlocked = true
+                                break
+                            }
+
+                            // Try to push the movable item
+                            let movableGrid = gridComponents.get(nextId)
+                            if (!movableGrid) {
+                                const gridX = Math.round(
+                                    position.x / config.gridSize
+                                )
+                                const gridY = Math.round(
+                                    position.y / config.gridSize
+                                )
+                                movableGrid = {
+                                    gridX,
+                                    gridY,
+                                    targetGridX: gridX,
+                                    targetGridY: gridY,
+                                    isMoving: false,
+                                    speed: grid.speed,
+                                }
+                                gridComponents.set(nextId, movableGrid)
+                            }
+
+                            const targetMovableGridX = movableGrid.gridX + dx
+                            const targetMovableGridY = movableGrid.gridY + dy
+
+                            // Check out of bounds for the movable item
+                            if (
+                                targetMovableGridX < 0 ||
+                                targetMovableGridX >=
+                                    config.canvasWidth / config.gridSize ||
+                                targetMovableGridY < 0 ||
+                                targetMovableGridY >=
+                                    config.canvasHeight / config.gridSize
+                            ) {
+                                isBlocked = true
+                                break
+                            }
+
+                            // Check collision of movable item at its next position with other obstacles
+                            let isMovableBlocked = false
+                            const movableNextPos = {
+                                x: targetMovableGridX * config.gridSize,
+                                y: targetMovableGridY * config.gridSize,
+                            }
+
+                            for (const [
+                                otherId,
+                                otherCompoundShape,
+                            ] of compoundShapeComponents.entries()) {
+                                if (otherId === nextId || otherId === entity) {
+                                    continue
+                                }
+
+                                const otherPos = positionComponents.get(otherId)
+                                if (!otherPos) {
+                                    continue
+                                }
+
+                                if (
+                                    detectTwoCompoundCollision(
+                                        movableNextPos,
+                                        nextCompoundShape,
+                                        otherPos,
+                                        otherCompoundShape
+                                    )
+                                ) {
+                                    isMovableBlocked = true
+                                    break
+                                }
+                            }
+
+                            if (isMovableBlocked) {
+                                isBlocked = true
+                                break
+                            } else {
+                                pushedMovableItems.set(nextId, {
+                                    targetGridX: targetMovableGridX,
+                                    targetGridY: targetMovableGridY,
+                                })
+                            }
                         }
                     }
-                }
 
-                if (!isBlocked) {
-                    grid.targetGridX = nextGridX
-                    grid.targetGridY = nextGridY
-                    grid.isMoving = true
+                    if (!isBlocked) {
+                        grid.targetGridX = nextGridX
+                        grid.targetGridY = nextGridY
+                        grid.isMoving = true
+
+                        // Apply movement to all successfully pushed movable items
+                        for (const [
+                            movableId,
+                            targetGrid,
+                        ] of pushedMovableItems.entries()) {
+                            const mGrid = gridComponents.get(movableId)!
+                            mGrid.targetGridX = targetGrid.targetGridX
+                            mGrid.targetGridY = targetGrid.targetGridY
+                            mGrid.isMoving = true
+                        }
+                    }
                 }
             }
         }
@@ -202,6 +298,48 @@ export function detectCompoundCollision(
 
         if (hasCollisionInner) {
             return true
+        }
+    }
+
+    return false
+}
+
+export function detectTwoCompoundCollision(
+    posA: Position,
+    shapeA: StaticCompoundShape | MovableCompoundShape,
+    posB: Position,
+    shapeB: StaticCompoundShape | MovableCompoundShape
+): boolean {
+    const outerOverlap = detectAABBOverlap(
+        posA.x,
+        posA.y,
+        shapeA.width,
+        shapeA.height,
+        posB.x,
+        posB.y,
+        shapeB.width,
+        shapeB.height
+    )
+
+    if (!outerOverlap) {
+        return false
+    }
+
+    for (const innerA of shapeA.shapes) {
+        for (const innerB of shapeB.shapes) {
+            const innerOverlap = detectAABBOverlap(
+                posA.x + innerA.relX,
+                posA.y + innerA.relY,
+                innerA.width,
+                innerA.height,
+                posB.x + innerB.relX,
+                posB.y + innerB.relY,
+                innerB.width,
+                innerB.height
+            )
+            if (innerOverlap) {
+                return true
+            }
         }
     }
 

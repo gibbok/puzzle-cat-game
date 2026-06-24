@@ -5,17 +5,21 @@ export type Position = {
     y: number
 }
 
-export type Shape = {
+type Shape = {
     relX: number
     relY: number
     width: number
     height: number
 }
 
+type StaticShape = Shape & { type: 'static' }
+
+type MovableShape = Shape & { type: 'movable' }
+
 export type CompoundShape = {
     width: number
     height: number
-    shapes: Shape[]
+    shapes: StaticShape[] | MovableShape[]
 }
 
 export type CollisionData = {

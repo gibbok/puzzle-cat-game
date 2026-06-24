@@ -1,9 +1,13 @@
 import { config } from './config'
-import { shapeComponents, positionComponents, gridComponents } from './ecs'
+import {
+    compoundShapeComponents,
+    positionComponents,
+    gridComponents,
+} from './ecs'
 
 export function initShapeComponents() {
     // Clear out maps to ensure hot-reloading doesn't stack memory
-    shapeComponents.clear()
+    compoundShapeComponents.clear()
     positionComponents.clear()
     gridComponents.clear()
 
@@ -30,7 +34,7 @@ export function initShapeComponents() {
     })
 
     // Geometry data map
-    shapeComponents.set(config.heroId, {
+    compoundShapeComponents.set(config.heroId, {
         width: config.gridSize,
         height: config.gridSize,
         shapes: [
@@ -53,7 +57,7 @@ export function initShapeComponents() {
         x: config.gridSize,
         y: config.gridSize * 3,
     })
-    shapeComponents.set('shape-t', {
+    compoundShapeComponents.set('shape-t', {
         width: config.gridSize * 5,
         height: config.gridSize * 4,
         shapes: [
@@ -81,7 +85,7 @@ export function initShapeComponents() {
         x: config.gridSize * 8,
         y: config.gridSize * 3,
     })
-    shapeComponents.set('shape-l', {
+    compoundShapeComponents.set('shape-l', {
         width: config.gridSize * 5,
         height: config.gridSize * 4,
         shapes: [
@@ -109,7 +113,7 @@ export function initShapeComponents() {
         x: config.gridSize * 15,
         y: config.gridSize * 2,
     })
-    shapeComponents.set('shape-u', {
+    compoundShapeComponents.set('shape-u', {
         width: config.gridSize * 3,
         height: config.gridSize * 3,
         shapes: [
@@ -145,7 +149,7 @@ export function initShapeComponents() {
         x: config.gridSize * 1,
         y: config.gridSize * 8,
     })
-    shapeComponents.set('shape-l-movable', {
+    compoundShapeComponents.set('shape-l-movable', {
         width: config.gridSize * 3,
         height: config.gridSize * 3,
         shapes: [

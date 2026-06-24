@@ -10,7 +10,7 @@ export const playerTags = new Set<Id>([config.heroId])
 // 1. COMPONENT STORAGE (Parallel Map System)
 // ==========================================
 export const positionComponents = new Map<Id, Position>()
-export const shapeComponents = new Map<Id, CompoundShape>()
+export const compoundShapeComponents = new Map<Id, CompoundShape>()
 export const collisionComponents = new Map<Id, CollisionData>()
 
 // Grid components handling destination and locking logic
@@ -53,12 +53,15 @@ export function gridInputSystem() {
             if (nextGridX !== grid.gridX || nextGridY !== grid.gridY) {
                 // Pre-check if next grid position results in a collision with obstacles
                 let isBlocked = false
-                const playerShape = shapeComponents.get(entity)
+                const playerShape = compoundShapeComponents.get(entity)
                 if (playerShape) {
                     const nextX = nextGridX * config.gridSize
                     const nextY = nextGridY * config.gridSize
 
-                    for (const [id, shape] of shapeComponents.entries()) {
+                    for (const [
+                        id,
+                        shape,
+                    ] of compoundShapeComponents.entries()) {
                         console.log(id, shape)
                         console.log('xxxxx')
                         const position = positionComponents.get(id)
@@ -200,7 +203,10 @@ export function collisionSystem() {
     // Find player entity dynamically
     let playerEntity: Id | undefined = undefined
     for (const entity of playerTags) {
-        if (positionComponents.has(entity) && shapeComponents.has(entity)) {
+        if (
+            positionComponents.has(entity) &&
+            compoundShapeComponents.has(entity)
+        ) {
             playerEntity = entity
             break
         }
@@ -211,14 +217,14 @@ export function collisionSystem() {
     }
 
     const playerPos = positionComponents.get(playerEntity)
-    const playerShape = shapeComponents.get(playerEntity)
+    const playerShape = compoundShapeComponents.get(playerEntity)
     if (!playerPos || !playerShape) {
         return
     }
 
     let hasAnyCollision = false
 
-    for (const [entity, otherShape] of shapeComponents.entries()) {
+    for (const [entity, otherShape] of compoundShapeComponents.entries()) {
         if (entity === playerEntity) {
             continue
         }
@@ -260,7 +266,7 @@ export function collisionSystem() {
 // ==========================================
 
 export function shapeRenderSystem(context: CanvasRenderingContext2D) {
-    for (const [entity, compoundShape] of shapeComponents.entries()) {
+    for (const [entity, compoundShape] of compoundShapeComponents.entries()) {
         const pos = positionComponents.get(entity)
         if (!pos) {
             continue

@@ -96,14 +96,7 @@ function canPushMovableItem(
             continue
         }
 
-        if (
-            detectTwoCompoundCollision(
-                nextPos,
-                movableSpatial,
-                otherSpatial,
-                otherSpatial
-            )
-        ) {
+        if (detectCollision(nextPos, movableSpatial, otherSpatial)) {
             return { success: false, targetGridX: 0, targetGridY: 0 }
         }
     }
@@ -141,10 +134,9 @@ function evaluateMovement(
             continue
         }
 
-        const hasCollision = detectTwoCompoundCollision(
+        const hasCollision = detectCollision(
             playerNextPos,
             playerSpatial,
-            nextSpatial,
             nextSpatial
         )
 
@@ -285,52 +277,9 @@ export function detectAABBOverlap(
     return ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by
 }
 
-export function detectCompoundCollision(
-    rectX: number,
-    rectY: number,
-    rectW: number,
-    rectH: number,
-    other: SpatialComponent
-): boolean {
-    const hasOuterCollision = detectAABBOverlap(
-        rectX,
-        rectY,
-        rectW,
-        rectH,
-        other.x,
-        other.y,
-        other.width,
-        other.height
-    )
-
-    if (!hasOuterCollision) {
-        return false
-    }
-
-    for (const innerShape of other.shapes) {
-        const hasCollisionInner = detectAABBOverlap(
-            rectX,
-            rectY,
-            rectW,
-            rectH,
-            other.x + innerShape.relX,
-            other.y + innerShape.relY,
-            innerShape.width,
-            innerShape.height
-        )
-
-        if (hasCollisionInner) {
-            return true
-        }
-    }
-
-    return false
-}
-
-export function detectTwoCompoundCollision(
+export function detectCollision(
     posA: { x: number; y: number },
     shapeA: SpatialComponent,
-    posB: { x: number; y: number },
     shapeB: SpatialComponent
 ): boolean {
     const outerOverlap = detectAABBOverlap(
@@ -338,8 +287,8 @@ export function detectTwoCompoundCollision(
         posA.y,
         shapeA.width,
         shapeA.height,
-        posB.x,
-        posB.y,
+        shapeB.x,
+        shapeB.y,
         shapeB.width,
         shapeB.height
     )
@@ -355,8 +304,8 @@ export function detectTwoCompoundCollision(
                 posA.y + innerA.relY,
                 innerA.width,
                 innerA.height,
-                posB.x + innerB.relX,
-                posB.y + innerB.relY,
+                shapeB.x + innerB.relX,
+                shapeB.y + innerB.relY,
                 innerB.width,
                 innerB.height
             )
@@ -397,15 +346,7 @@ export function collisionSystem() {
         }
 
         // Bounding Box and compound shape overlap calculation matching spatial + geometry offsets
-        if (
-            detectCompoundCollision(
-                playerSpatial.x,
-                playerSpatial.y,
-                playerSpatial.width,
-                playerSpatial.height,
-                otherSpatial
-            )
-        ) {
+        if (detectCollision(playerSpatial, playerSpatial, otherSpatial)) {
             // Register the collision maps safely for evaluation layers
             collisionComponents.set(playerEntity, {
                 collidedWith: entity,

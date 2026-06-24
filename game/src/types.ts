@@ -1,10 +1,5 @@
 export type Id = string
 
-export type Position = {
-    x: number
-    y: number
-}
-
 export type Shape = {
     relX: number
     relY: number
@@ -12,10 +7,13 @@ export type Shape = {
     height: number
 }
 
-export type CompoundShape = {
+export type SpatialComponent = {
+    x: number
+    y: number
     width: number
     height: number
     shapes: Shape[]
+    type: 'static' | 'movable'
 }
 
 export type CollisionData = {

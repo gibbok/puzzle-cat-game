@@ -1,16 +1,15 @@
 import { config } from './config'
 import { initShapeComponents } from './data'
 import { keysPressed } from './keyboard'
-import type { CollisionData, CompoundShape, Grid, Id, Position } from './types'
+import type { CollisionData, Grid, Id, SpatialComponent } from './types'
 
 // Tags (used to query specific entity types)
 export const playerTags = new Set<Id>([config.heroId])
 
 // ==========================================
-// 1. COMPONENT STORAGE (Parallel Map System)
+// 1. COMPONENT STORAGE (Unified Spatial Map System)
 // ==========================================
-export const positionComponents = new Map<Id, Position>()
-export const shapeComponents = new Map<Id, CompoundShape>()
+export const spatialComponents = new Map<Id, SpatialComponent>()
 export const collisionComponents = new Map<Id, CollisionData>()
 
 // Grid components handling destination and locking logic
@@ -23,10 +22,154 @@ initShapeComponents()
 // MOVEMENT SYSTEMS
 // ==========================================
 
+function isWithinBounds(
+    gridX: number,
+    gridY: number,
+    width: number,
+    height: number
+): boolean {
+    const x = gridX * config.gridSize
+    const y = gridY * config.gridSize
+    return (
+        x >= 0 &&
+        x + width <= config.canvasWidth &&
+        y >= 0 &&
+        y + height <= config.canvasHeight
+    )
+}
+
+function getOrCreateGridComponent(entity: Id, defaultSpeed: number): Grid {
+    let grid = gridComponents.get(entity)
+    if (!grid) {
+        const spatial = spatialComponents.get(entity)
+        const gridX = spatial ? Math.round(spatial.x / config.gridSize) : 0
+        const gridY = spatial ? Math.round(spatial.y / config.gridSize) : 0
+        grid = {
+            gridX,
+            gridY,
+            targetGridX: gridX,
+            targetGridY: gridY,
+            isMoving: false,
+            speed: defaultSpeed,
+        }
+        gridComponents.set(entity, grid)
+    }
+    return grid
+}
+
+function canPushMovableItem(
+    movableId: Id,
+    dx: number,
+    dy: number,
+    playerEntity: Id,
+    defaultSpeed: number
+): { success: boolean; targetGridX: number; targetGridY: number } {
+    const movableSpatial = spatialComponents.get(movableId)
+    if (!movableSpatial) {
+        return { success: false, targetGridX: 0, targetGridY: 0 }
+    }
+
+    const movableGrid = getOrCreateGridComponent(movableId, defaultSpeed)
+    const targetGridX = movableGrid.gridX + dx
+    const targetGridY = movableGrid.gridY + dy
+
+    // 1. Boundary check using the width and height of the compound shape
+    if (
+        !isWithinBounds(
+            targetGridX,
+            targetGridY,
+            movableSpatial.width,
+            movableSpatial.height
+        )
+    ) {
+        return { success: false, targetGridX: 0, targetGridY: 0 }
+    }
+
+    // 2. Obstacle collision check
+    const nextPos = {
+        x: targetGridX * config.gridSize,
+        y: targetGridY * config.gridSize,
+    }
+
+    for (const [otherId, otherSpatial] of spatialComponents.entries()) {
+        if (otherId === movableId || otherId === playerEntity) {
+            continue
+        }
+
+        if (detectCollision(nextPos, movableSpatial, otherSpatial)) {
+            return { success: false, targetGridX: 0, targetGridY: 0 }
+        }
+    }
+
+    return { success: true, targetGridX, targetGridY }
+}
+
+function evaluateMovement(
+    entity: Id,
+    grid: Grid,
+    nextGridX: number,
+    nextGridY: number
+): {
+    isBlocked: boolean
+    pushedItems: Map<Id, { targetGridX: number; targetGridY: number }>
+} {
+    const pushedItems = new Map<
+        Id,
+        { targetGridX: number; targetGridY: number }
+    >()
+    const playerSpatial = spatialComponents.get(entity)
+    if (!playerSpatial) {
+        return { isBlocked: true, pushedItems }
+    }
+
+    const playerNextPos = {
+        x: nextGridX * config.gridSize,
+        y: nextGridY * config.gridSize,
+    }
+    const dx = nextGridX - grid.gridX
+    const dy = nextGridY - grid.gridY
+
+    for (const [nextId, nextSpatial] of spatialComponents.entries()) {
+        if (nextId === entity) {
+            continue
+        }
+
+        const hasCollision = detectCollision(
+            playerNextPos,
+            playerSpatial,
+            nextSpatial
+        )
+
+        if (hasCollision) {
+            if (nextSpatial.type !== 'movable') {
+                return { isBlocked: true, pushedItems }
+            }
+
+            const pushResult = canPushMovableItem(
+                nextId,
+                dx,
+                dy,
+                entity,
+                grid.speed
+            )
+            if (!pushResult.success) {
+                return { isBlocked: true, pushedItems }
+            }
+
+            pushedItems.set(nextId, {
+                targetGridX: pushResult.targetGridX,
+                targetGridY: pushResult.targetGridY,
+            })
+        }
+    }
+
+    return { isBlocked: false, pushedItems }
+}
+
 export function gridInputSystem() {
-    for (const [entity, grid] of gridComponents.entries()) {
-        // Only drive entities tagged as players that aren't already sliding
-        if (!playerTags.has(entity) || grid.isMoving) {
+    for (const entity of playerTags) {
+        const grid = gridComponents.get(entity)
+        if (!grid || grid.isMoving) {
             continue
         }
 
@@ -43,76 +186,36 @@ export function gridInputSystem() {
             nextGridX++
         }
 
-        // Hard bounds checks against configuration columns/rows
+        // Only handle valid shifts that are within canvas bounds
+        const playerSpatial = spatialComponents.get(entity)
         if (
-            nextGridX >= 0 &&
-            nextGridX < config.canvasWidth / config.gridSize &&
-            nextGridY >= 0 &&
-            nextGridY < config.canvasHeight / config.gridSize
+            playerSpatial &&
+            (nextGridX !== grid.gridX || nextGridY !== grid.gridY) &&
+            isWithinBounds(
+                nextGridX,
+                nextGridY,
+                playerSpatial.width,
+                playerSpatial.height
+            )
         ) {
-            if (nextGridX !== grid.gridX || nextGridY !== grid.gridY) {
-                // Pre-check if next grid position results in a collision with obstacles
-                let isBlocked = false
-                const playerShape = shapeComponents.get(entity)
-                if (playerShape) {
-                    const nextX = nextGridX * config.gridSize
-                    const nextY = nextGridY * config.gridSize
+            const { isBlocked, pushedItems } = evaluateMovement(
+                entity,
+                grid,
+                nextGridX,
+                nextGridY
+            )
 
-                    for (const [
-                        otherEntity,
-                        otherShape,
-                    ] of shapeComponents.entries()) {
-                        if (otherEntity === entity) {
-                            continue
-                        }
+            if (!isBlocked) {
+                grid.targetGridX = nextGridX
+                grid.targetGridY = nextGridY
+                grid.isMoving = true
 
-                        const otherPos = positionComponents.get(otherEntity)
-                        if (!otherPos) {
-                            continue
-                        }
-
-                        // Check AABB overlap of outer bounds
-                        const hasCollision = detectAABBOverlap(
-                            nextX,
-                            nextY,
-                            playerShape.width,
-                            playerShape.height,
-                            otherPos.x,
-                            otherPos.y,
-                            otherShape.width,
-                            otherShape.height
-                        )
-
-                        if (hasCollision) {
-                            // Check inner shapes for exact overlap resolution
-                            for (const innerShape of otherShape.shapes) {
-                                const hasCollisionInner = detectAABBOverlap(
-                                    nextX,
-                                    nextY,
-                                    playerShape.width,
-                                    playerShape.height,
-                                    otherPos.x + innerShape.relX,
-                                    otherPos.y + innerShape.relY,
-                                    innerShape.width,
-                                    innerShape.height
-                                )
-
-                                if (hasCollisionInner) {
-                                    isBlocked = true
-                                    break
-                                }
-                            }
-                        }
-                        if (isBlocked) {
-                            break
-                        }
-                    }
-                }
-
-                if (!isBlocked) {
-                    grid.targetGridX = nextGridX
-                    grid.targetGridY = nextGridY
-                    grid.isMoving = true
+                // Move all pushed blocks in lockstep
+                for (const [movableId, targetGrid] of pushedItems.entries()) {
+                    const mGrid = gridComponents.get(movableId)!
+                    mGrid.targetGridX = targetGrid.targetGridX
+                    mGrid.targetGridY = targetGrid.targetGridY
+                    mGrid.isMoving = true
                 }
             }
         }
@@ -125,8 +228,8 @@ export function gridMovementSystem() {
             continue
         }
 
-        const pos = positionComponents.get(entity)
-        if (!pos) {
+        const spatial = spatialComponents.get(entity)
+        if (!spatial) {
             continue
         }
 
@@ -135,21 +238,21 @@ export function gridMovementSystem() {
         const targetPixelY = grid.targetGridY * config.gridSize
 
         // Smoothly slide visual positions across the frame rate window
-        if (pos.x < targetPixelX) {
-            pos.x += grid.speed
+        if (spatial.x < targetPixelX) {
+            spatial.x += grid.speed
         }
-        if (pos.x > targetPixelX) {
-            pos.x -= grid.speed
+        if (spatial.x > targetPixelX) {
+            spatial.x -= grid.speed
         }
-        if (pos.y < targetPixelY) {
-            pos.y += grid.speed
+        if (spatial.y < targetPixelY) {
+            spatial.y += grid.speed
         }
-        if (pos.y > targetPixelY) {
-            pos.y -= grid.speed
+        if (spatial.y > targetPixelY) {
+            spatial.y -= grid.speed
         }
 
         // Snapping and lock resolution once alignment completes
-        if (pos.x === targetPixelX && pos.y === targetPixelY) {
+        if (spatial.x === targetPixelX && spatial.y === targetPixelY) {
             grid.gridX = grid.targetGridX
             grid.gridY = grid.targetGridY
             grid.isMoving = false
@@ -174,6 +277,47 @@ export function detectAABBOverlap(
     return ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by
 }
 
+export function detectCollision(
+    posA: { x: number; y: number },
+    shapeA: SpatialComponent,
+    shapeB: SpatialComponent
+): boolean {
+    const outerOverlap = detectAABBOverlap(
+        posA.x,
+        posA.y,
+        shapeA.width,
+        shapeA.height,
+        shapeB.x,
+        shapeB.y,
+        shapeB.width,
+        shapeB.height
+    )
+
+    if (!outerOverlap) {
+        return false
+    }
+
+    for (const innerA of shapeA.shapes) {
+        for (const innerB of shapeB.shapes) {
+            const innerOverlap = detectAABBOverlap(
+                posA.x + innerA.relX,
+                posA.y + innerA.relY,
+                innerA.width,
+                innerA.height,
+                shapeB.x + innerB.relX,
+                shapeB.y + innerB.relY,
+                innerB.width,
+                innerB.height
+            )
+            if (innerOverlap) {
+                return true
+            }
+        }
+    }
+
+    return false
+}
+
 export function collisionSystem() {
     // Clear previous frame's collisions
     collisionComponents.clear()
@@ -181,7 +325,7 @@ export function collisionSystem() {
     // Find player entity dynamically
     let playerEntity: Id | undefined = undefined
     for (const entity of playerTags) {
-        if (positionComponents.has(entity) && shapeComponents.has(entity)) {
+        if (spatialComponents.has(entity)) {
             playerEntity = entity
             break
         }
@@ -191,66 +335,26 @@ export function collisionSystem() {
         return
     }
 
-    const playerPos = positionComponents.get(playerEntity)
-    const playerShape = shapeComponents.get(playerEntity)
-    if (!playerPos || !playerShape) {
+    const playerSpatial = spatialComponents.get(playerEntity)
+    if (!playerSpatial) {
         return
     }
 
-    let hasAnyCollision = false
-
-    for (const [entity, otherShape] of shapeComponents.entries()) {
+    for (const [entity, otherSpatial] of spatialComponents.entries()) {
         if (entity === playerEntity) {
             continue
         }
 
-        const otherPos = positionComponents.get(entity)
-        if (!otherPos) {
-            continue
-        }
+        // Bounding Box and compound shape overlap calculation matching spatial + geometry offsets
+        if (detectCollision(playerSpatial, playerSpatial, otherSpatial)) {
+            // Register the collision maps safely for evaluation layers
+            collisionComponents.set(playerEntity, {
+                collidedWith: entity,
+            })
+            collisionComponents.set(entity, {
+                collidedWith: playerEntity,
+            })
 
-        // Bounding Box overlap calculation matching spatial + geometry offsets
-        const hasCollision = detectAABBOverlap(
-            playerPos.x,
-            playerPos.y,
-            playerShape.width,
-            playerShape.height,
-            otherPos.x,
-            otherPos.y,
-            otherShape.width,
-            otherShape.height
-        )
-
-        if (hasCollision) {
-            // Inner multi-shape precise bounds resolution
-            const innerShapes = otherShape.shapes
-            for (const innerShape of innerShapes) {
-                const hasCollisionInner = detectAABBOverlap(
-                    playerPos.x,
-                    playerPos.y,
-                    playerShape.width,
-                    playerShape.height,
-                    otherPos.x + innerShape.relX,
-                    otherPos.y + innerShape.relY,
-                    innerShape.width,
-                    innerShape.height
-                )
-
-                if (hasCollisionInner) {
-                    // Register the collision maps safely for evaluation layers
-                    collisionComponents.set(playerEntity, {
-                        collidedWith: entity,
-                    })
-                    collisionComponents.set(entity, {
-                        collidedWith: playerEntity,
-                    })
-
-                    hasAnyCollision = true
-                    break
-                }
-            }
-        }
-        if (hasAnyCollision) {
             break
         }
     }
@@ -261,47 +365,47 @@ export function collisionSystem() {
 // ==========================================
 
 export function shapeRenderSystem(context: CanvasRenderingContext2D) {
-    for (const [entity, compoundShape] of shapeComponents.entries()) {
-        const pos = positionComponents.get(entity)
-        if (!pos) {
-            continue
-        }
-
+    for (const [entity, spatial] of spatialComponents.entries()) {
         const isColliding = collisionComponents.has(entity)
 
         context.strokeStyle = 'green'
-        context.strokeRect(
-            pos.x,
-            pos.y,
-            compoundShape.width,
-            compoundShape.height
-        )
+        context.strokeRect(spatial.x, spatial.y, spatial.width, spatial.height)
 
-        const shapes = compoundShape.shapes
+        const shapes = spatial.shapes
         for (const shape of shapes) {
             if (entity === config.heroId) {
                 context.fillStyle = 'peru'
                 context.fillRect(
-                    pos.x + shape.relX,
-                    pos.y + shape.relY,
+                    spatial.x + shape.relX,
+                    spatial.y + shape.relY,
                     shape.width,
                     shape.height
                 )
             } else {
-                context.fillStyle = 'blue'
-                context.fillRect(
-                    pos.x + shape.relX,
-                    pos.y + shape.relY,
-                    shape.width,
-                    shape.height
-                )
+                if (spatial.type === 'movable') {
+                    context.fillStyle = 'rgba(0, 255, 255, 0.5)'
+                    context.fillRect(
+                        spatial.x + shape.relX,
+                        spatial.y + shape.relY,
+                        shape.width,
+                        shape.height
+                    )
+                } else {
+                    context.fillStyle = 'rgba(0, 0, 255, 0.5)'
+                    context.fillRect(
+                        spatial.x + shape.relX,
+                        spatial.y + shape.relY,
+                        shape.width,
+                        shape.height
+                    )
+                }
             }
 
             if (isColliding) {
                 context.fillStyle = 'rgba(255, 0, 0, 0.4)'
                 context.fillRect(
-                    pos.x + shape.relX,
-                    pos.y + shape.relY,
+                    spatial.x + shape.relX,
+                    spatial.y + shape.relY,
                     shape.width,
                     shape.height
                 )

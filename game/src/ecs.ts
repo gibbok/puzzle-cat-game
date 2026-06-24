@@ -196,9 +196,9 @@ function evaluateMovement(
 }
 
 export function gridInputSystem() {
-    for (const [entity, grid] of gridComponents.entries()) {
-        // Only drive entities tagged as players that aren't already sliding
-        if (!playerTags.has(entity) || grid.isMoving) {
+    for (const entity of playerTags) {
+        const grid = gridComponents.get(entity)
+        if (!grid || grid.isMoving) {
             continue
         }
 
@@ -417,8 +417,6 @@ export function collisionSystem() {
         return
     }
 
-    let hasAnyCollision = false
-
     for (const [entity, otherShape] of compoundShapeComponents.entries()) {
         if (entity === playerEntity) {
             continue
@@ -448,9 +446,6 @@ export function collisionSystem() {
                 collidedWith: playerEntity,
             })
 
-            hasAnyCollision = true
-        }
-        if (hasAnyCollision) {
             break
         }
     }

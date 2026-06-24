@@ -292,13 +292,23 @@ export function shapeRenderSystem(context: CanvasRenderingContext2D) {
                     shape.height
                 )
             } else {
-                context.fillStyle = 'rgba(0, 0, 255, 0.5)'
-                context.fillRect(
-                    pos.x + shape.relX,
-                    pos.y + shape.relY,
-                    shape.width,
-                    shape.height
-                )
+                if (shape.type === 'movable') {
+                    context.fillStyle = 'rgba(0, 255, 255, 0.5)'
+                    context.fillRect(
+                        pos.x + shape.relX,
+                        pos.y + shape.relY,
+                        shape.width,
+                        shape.height
+                    )
+                } else {
+                    context.fillStyle = 'rgba(0, 0, 255, 0.5)'
+                    context.fillRect(
+                        pos.x + shape.relX,
+                        pos.y + shape.relY,
+                        shape.width,
+                        shape.height
+                    )
+                }
             }
 
             if (isColliding) {

@@ -12,15 +12,15 @@ type Shape = {
     height: number
 }
 
-type StaticShape = Shape & { type: 'static' }
-
-type MovableShape = Shape & { type: 'movable' }
-
-export type CompoundShape = {
+type CompoundShape = {
     width: number
     height: number
-    shapes: StaticShape[] | MovableShape[]
+    shapes: Shape[]
 }
+
+export type StaticCompoundShape = CompoundShape & { type: 'static' }
+
+export type MovableCompoundShape = CompoundShape & { type: 'movable' }
 
 export type CollisionData = {
     collidedWith: Id

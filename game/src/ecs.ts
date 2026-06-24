@@ -1,7 +1,14 @@
 import { config } from './config'
 import { initShapeComponents } from './data'
 import { keysPressed } from './keyboard'
-import type { CollisionData, CompoundShape, Grid, Id, Position } from './types'
+import type {
+    CollisionData,
+    Grid,
+    Id,
+    MovableCompoundShape,
+    Position,
+    StaticCompoundShape,
+} from './types'
 
 // Tags (used to query specific entity types)
 export const playerTags = new Set<Id>([config.heroId])
@@ -10,7 +17,10 @@ export const playerTags = new Set<Id>([config.heroId])
 // 1. COMPONENT STORAGE (Parallel Map System)
 // ==========================================
 export const positionComponents = new Map<Id, Position>()
-export const compoundShapeComponents = new Map<Id, CompoundShape>()
+export const compoundShapeComponents = new Map<
+    Id,
+    StaticCompoundShape | MovableCompoundShape
+>()
 export const collisionComponents = new Map<Id, CollisionData>()
 
 // Grid components handling destination and locking logic
@@ -59,18 +69,14 @@ export function gridInputSystem() {
                     const nextY = nextGridY * config.gridSize
 
                     for (const [
-                        id,
+                        nextId,
                         nextCompoundShape,
                     ] of compoundShapeComponents.entries()) {
-                        const isMovable = nextCompoundShape.shapes.every(
-                            (x) => x.type === 'movable'
-                        )
+                        const isMovable = nextCompoundShape.type === 'movable'
 
-                        console.log('isMovable', isMovable)
+                        console.log('isMovable', nextId, isMovable)
 
-                        console.log(id, nextCompoundShape)
-                        console.log('xxxxx')
-                        const position = positionComponents.get(id)
+                        const position = positionComponents.get(nextId)
                         if (!position) {
                             continue
                         }
@@ -165,7 +171,7 @@ export function detectCompoundCollision(
     rectW: number,
     rectH: number,
     position: Position,
-    compoundShape: CompoundShape
+    compoundShape: StaticCompoundShape | MovableCompoundShape
 ): boolean {
     const hasOuterCollision = detectAABBOverlap(
         rectX,
@@ -299,7 +305,7 @@ export function shapeRenderSystem(context: CanvasRenderingContext2D) {
                     shape.height
                 )
             } else {
-                if (shape.type === 'movable') {
+                if (compoundShape.type === 'movable') {
                     context.fillStyle = 'rgba(0, 255, 255, 0.5)'
                     context.fillRect(
                         pos.x + shape.relX,

@@ -35,11 +35,11 @@ export function initShapeComponents() {
 
     // Geometry data map
     compoundShapeComponents.set(config.heroId, {
+        type: 'static',
         width: config.gridSize,
         height: config.gridSize,
         shapes: [
             {
-                type: 'static',
                 relX: 0,
                 relY: 0,
                 width: config.gridSize,
@@ -58,12 +58,12 @@ export function initShapeComponents() {
         y: config.gridSize * 3,
     })
     compoundShapeComponents.set('shape-t', {
+        type: 'static',
         width: config.gridSize * 5,
         height: config.gridSize * 4,
         shapes: [
             {
                 // horizontal
-                type: 'static',
                 relX: 0,
                 relY: 0,
                 width: config.gridSize * 5,
@@ -71,7 +71,6 @@ export function initShapeComponents() {
             },
             {
                 // vertical
-                type: 'static',
                 relX: config.gridSize * 2,
                 relY: config.gridSize,
                 width: config.gridSize,
@@ -86,12 +85,12 @@ export function initShapeComponents() {
         y: config.gridSize * 3,
     })
     compoundShapeComponents.set('shape-l', {
+        type: 'static',
         width: config.gridSize * 5,
         height: config.gridSize * 4,
         shapes: [
             {
                 // horizontal
-                type: 'static',
                 relX: 0,
                 relY: 0,
                 width: config.gridSize * 5,
@@ -99,7 +98,6 @@ export function initShapeComponents() {
             },
             {
                 // vertical
-                type: 'static',
                 relX: config.gridSize * 4,
                 relY: config.gridSize,
                 width: config.gridSize,
@@ -114,12 +112,12 @@ export function initShapeComponents() {
         y: config.gridSize * 2,
     })
     compoundShapeComponents.set('shape-u', {
+        type: 'static',
         width: config.gridSize * 3,
         height: config.gridSize * 3,
         shapes: [
             {
                 // horizontal
-                type: 'static',
                 relX: 0,
                 relY: 0,
                 width: config.gridSize * 3,
@@ -127,7 +125,6 @@ export function initShapeComponents() {
             },
             {
                 // vertical
-                type: 'static',
                 relX: config.gridSize * 0,
                 relY: config.gridSize,
                 width: config.gridSize,
@@ -135,7 +132,6 @@ export function initShapeComponents() {
             },
             {
                 // vertical
-                type: 'static',
                 relX: config.gridSize * 2,
                 relY: config.gridSize,
                 width: config.gridSize,
@@ -150,12 +146,12 @@ export function initShapeComponents() {
         y: config.gridSize * 8,
     })
     compoundShapeComponents.set('shape-l-movable', {
+        type: 'movable',
         width: config.gridSize * 3,
         height: config.gridSize * 3,
         shapes: [
             {
                 // horizontal
-                type: 'movable',
                 relX: 0,
                 relY: 0,
                 width: config.gridSize * 3,
@@ -163,7 +159,6 @@ export function initShapeComponents() {
             },
             {
                 // vertical
-                type: 'movable',
                 relX: config.gridSize * 0,
                 relY: config.gridSize * 1,
                 width: config.gridSize,

@@ -71,37 +71,18 @@ export function gridInputSystem() {
                             continue
                         }
 
-                        // Check AABB overlap of outer bounds
-                        const hasCollision = detectAABBOverlap(
-                            nextX,
-                            nextY,
-                            playerShape.width,
-                            playerShape.height,
-                            otherPos.x,
-                            otherPos.y,
-                            otherShape.width,
-                            otherShape.height
-                        )
-
-                        if (hasCollision) {
-                            // Check inner shapes for exact overlap resolution
-                            for (const innerShape of otherShape.shapes) {
-                                const hasCollisionInner = detectAABBOverlap(
-                                    nextX,
-                                    nextY,
-                                    playerShape.width,
-                                    playerShape.height,
-                                    otherPos.x + innerShape.relX,
-                                    otherPos.y + innerShape.relY,
-                                    innerShape.width,
-                                    innerShape.height
-                                )
-
-                                if (hasCollisionInner) {
-                                    isBlocked = true
-                                    break
-                                }
-                            }
+                        // Check AABB and compound shape overlap of bounds
+                        if (
+                            detectCompoundCollision(
+                                nextX,
+                                nextY,
+                                playerShape.width,
+                                playerShape.height,
+                                otherPos,
+                                otherShape
+                            )
+                        ) {
+                            isBlocked = true
                         }
                         if (isBlocked) {
                             break
@@ -174,6 +155,49 @@ export function detectAABBOverlap(
     return ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by
 }
 
+export function detectCompoundCollision(
+    rectX: number,
+    rectY: number,
+    rectW: number,
+    rectH: number,
+    otherPos: Position,
+    otherShape: CompoundShape
+): boolean {
+    const hasOuterCollision = detectAABBOverlap(
+        rectX,
+        rectY,
+        rectW,
+        rectH,
+        otherPos.x,
+        otherPos.y,
+        otherShape.width,
+        otherShape.height
+    )
+
+    if (!hasOuterCollision) {
+        return false
+    }
+
+    for (const innerShape of otherShape.shapes) {
+        const hasCollisionInner = detectAABBOverlap(
+            rectX,
+            rectY,
+            rectW,
+            rectH,
+            otherPos.x + innerShape.relX,
+            otherPos.y + innerShape.relY,
+            innerShape.width,
+            innerShape.height
+        )
+
+        if (hasCollisionInner) {
+            return true
+        }
+    }
+
+    return false
+}
+
 export function collisionSystem() {
     // Clear previous frame's collisions
     collisionComponents.clear()
@@ -209,46 +233,26 @@ export function collisionSystem() {
             continue
         }
 
-        // Bounding Box overlap calculation matching spatial + geometry offsets
-        const hasCollision = detectAABBOverlap(
-            playerPos.x,
-            playerPos.y,
-            playerShape.width,
-            playerShape.height,
-            otherPos.x,
-            otherPos.y,
-            otherShape.width,
-            otherShape.height
-        )
+        // Bounding Box and compound shape overlap calculation matching spatial + geometry offsets
+        if (
+            detectCompoundCollision(
+                playerPos.x,
+                playerPos.y,
+                playerShape.width,
+                playerShape.height,
+                otherPos,
+                otherShape
+            )
+        ) {
+            // Register the collision maps safely for evaluation layers
+            collisionComponents.set(playerEntity, {
+                collidedWith: entity,
+            })
+            collisionComponents.set(entity, {
+                collidedWith: playerEntity,
+            })
 
-        if (hasCollision) {
-            // Inner multi-shape precise bounds resolution
-            const innerShapes = otherShape.shapes
-            for (const innerShape of innerShapes) {
-                const hasCollisionInner = detectAABBOverlap(
-                    playerPos.x,
-                    playerPos.y,
-                    playerShape.width,
-                    playerShape.height,
-                    otherPos.x + innerShape.relX,
-                    otherPos.y + innerShape.relY,
-                    innerShape.width,
-                    innerShape.height
-                )
-
-                if (hasCollisionInner) {
-                    // Register the collision maps safely for evaluation layers
-                    collisionComponents.set(playerEntity, {
-                        collidedWith: entity,
-                    })
-                    collisionComponents.set(entity, {
-                        collidedWith: playerEntity,
-                    })
-
-                    hasAnyCollision = true
-                    break
-                }
-            }
+            hasAnyCollision = true
         }
         if (hasAnyCollision) {
             break
@@ -288,7 +292,7 @@ export function shapeRenderSystem(context: CanvasRenderingContext2D) {
                     shape.height
                 )
             } else {
-                context.fillStyle = 'blue'
+                context.fillStyle = 'rgba(0, 0, 255, 0.5)'
                 context.fillRect(
                     pos.x + shape.relX,
                     pos.y + shape.relY,

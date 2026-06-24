@@ -1,19 +1,10 @@
 import { config } from './config'
 import { drawBackground, drawGrid } from './draw'
-import {
-    collisionSystem,
-    shapeRenderSystem,
-    gridInputSystem,
-    gridMovementSystem,
-} from './ecs'
+import { shapeRenderSystem, gridInputSystem, gridMovementSystem } from './ecs'
 import './style.css'
-
-let t = new Date().getTime()
 
 // Updates game state and redraws the canvas on each frame using delta time for frame-rate independent movement.
 function update(context: CanvasRenderingContext2D) {
-    t = new Date().getTime()
-
     gridInputSystem()
     gridMovementSystem()
     // collisionSystem() // TODO: use maybe later, otherwise remove

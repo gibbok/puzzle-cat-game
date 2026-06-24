@@ -60,9 +60,9 @@ export function gridInputSystem() {
 
                     for (const [
                         id,
-                        shape,
+                        compoundShape,
                     ] of compoundShapeComponents.entries()) {
-                        console.log(id, shape)
+                        console.log(id, compoundShape)
                         console.log('xxxxx')
                         const position = positionComponents.get(id)
                         if (!position) {
@@ -77,7 +77,7 @@ export function gridInputSystem() {
                                 playerShape.width,
                                 playerShape.height,
                                 position,
-                                shape
+                                compoundShape
                             )
                         ) {
                             isBlocked = true

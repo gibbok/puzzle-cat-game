@@ -53,22 +53,22 @@ export function gridInputSystem() {
             if (nextGridX !== grid.gridX || nextGridY !== grid.gridY) {
                 // Pre-check if next grid position results in a collision with obstacles
                 let isBlocked = false
-                const activeCompoundShape = compoundShapeComponents.get(entity)
-                if (activeCompoundShape) {
+                const compoundShape = compoundShapeComponents.get(entity)
+                if (compoundShape) {
                     const nextX = nextGridX * config.gridSize
                     const nextY = nextGridY * config.gridSize
 
                     for (const [
                         id,
-                        compoundShape,
+                        nextCompoundShape,
                     ] of compoundShapeComponents.entries()) {
-                        const isMovable = compoundShape.shapes.every(
+                        const isMovable = nextCompoundShape.shapes.every(
                             (x) => x.type === 'movable'
                         )
 
                         console.log('isMovable', isMovable)
 
-                        console.log(id, compoundShape)
+                        console.log(id, nextCompoundShape)
                         console.log('xxxxx')
                         const position = positionComponents.get(id)
                         if (!position) {
@@ -80,10 +80,10 @@ export function gridInputSystem() {
                             detectCompoundCollision(
                                 nextX,
                                 nextY,
-                                activeCompoundShape.width,
-                                activeCompoundShape.height,
+                                compoundShape.width,
+                                compoundShape.height,
                                 position,
-                                compoundShape
+                                nextCompoundShape
                             )
                         ) {
                             isBlocked = true

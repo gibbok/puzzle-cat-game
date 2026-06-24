@@ -35,6 +35,7 @@ export function initShapeComponents() {
         height: config.gridSize,
         shapes: [
             {
+                type: 'static',
                 relX: 0,
                 relY: 0,
                 width: config.gridSize,
@@ -58,6 +59,7 @@ export function initShapeComponents() {
         shapes: [
             {
                 // horizontal
+                type: 'static',
                 relX: 0,
                 relY: 0,
                 width: config.gridSize * 5,
@@ -65,6 +67,7 @@ export function initShapeComponents() {
             },
             {
                 // vertical
+                type: 'static',
                 relX: config.gridSize * 2,
                 relY: config.gridSize,
                 width: config.gridSize,
@@ -84,6 +87,7 @@ export function initShapeComponents() {
         shapes: [
             {
                 // horizontal
+                type: 'static',
                 relX: 0,
                 relY: 0,
                 width: config.gridSize * 5,
@@ -91,6 +95,7 @@ export function initShapeComponents() {
             },
             {
                 // vertical
+                type: 'static',
                 relX: config.gridSize * 4,
                 relY: config.gridSize,
                 width: config.gridSize,
@@ -110,6 +115,7 @@ export function initShapeComponents() {
         shapes: [
             {
                 // horizontal
+                type: 'static',
                 relX: 0,
                 relY: 0,
                 width: config.gridSize * 3,
@@ -117,6 +123,7 @@ export function initShapeComponents() {
             },
             {
                 // vertical
+                type: 'static',
                 relX: config.gridSize * 0,
                 relY: config.gridSize,
                 width: config.gridSize,
@@ -124,6 +131,7 @@ export function initShapeComponents() {
             },
             {
                 // vertical
+                type: 'static',
                 relX: config.gridSize * 2,
                 relY: config.gridSize,
                 width: config.gridSize,

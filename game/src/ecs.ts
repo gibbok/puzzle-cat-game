@@ -62,6 +62,12 @@ export function gridInputSystem() {
                         id,
                         compoundShape,
                     ] of compoundShapeComponents.entries()) {
+                        const isMovable = compoundShape.shapes.every(
+                            (x) => x.type === 'movable'
+                        )
+
+                        console.log('isMovable', isMovable)
+
                         console.log(id, compoundShape)
                         console.log('xxxxx')
                         const position = positionComponents.get(id)

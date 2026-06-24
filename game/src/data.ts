@@ -1,14 +1,9 @@
 import { config } from './config'
-import {
-    compoundShapeComponents,
-    positionComponents,
-    gridComponents,
-} from './ecs'
+import { spatialComponents, gridComponents } from './ecs'
 
 export function initShapeComponents() {
     // Clear out maps to ensure hot-reloading doesn't stack memory
-    compoundShapeComponents.clear()
-    positionComponents.clear()
+    spatialComponents.clear()
     gridComponents.clear()
 
     // ========================================================
@@ -16,12 +11,6 @@ export function initShapeComponents() {
     // ========================================================
     const heroGridX = 0
     const heroGridY = 0
-
-    // Real world coordinate presence
-    positionComponents.set(config.heroId, {
-        x: heroGridX * config.gridSize,
-        y: heroGridY * config.gridSize,
-    })
 
     // Grid locking system data
     gridComponents.set(config.heroId, {
@@ -33,8 +22,10 @@ export function initShapeComponents() {
         speed: 5, // Ensure speed divides evenly into config.gridSize
     })
 
-    // Geometry data map
-    compoundShapeComponents.set(config.heroId, {
+    // Unified spatial and geometry data
+    spatialComponents.set(config.heroId, {
+        x: heroGridX * config.gridSize,
+        y: heroGridY * config.gridSize,
         type: 'static',
         width: config.gridSize,
         height: config.gridSize,
@@ -53,11 +44,9 @@ export function initShapeComponents() {
     // ========================================================
 
     // --- Shape T ---
-    positionComponents.set('shape-t', {
+    spatialComponents.set('shape-t', {
         x: config.gridSize,
         y: config.gridSize * 3,
-    })
-    compoundShapeComponents.set('shape-t', {
         type: 'static',
         width: config.gridSize * 5,
         height: config.gridSize * 4,
@@ -80,11 +69,9 @@ export function initShapeComponents() {
     })
 
     // --- Shape L ---
-    positionComponents.set('shape-l', {
+    spatialComponents.set('shape-l', {
         x: config.gridSize * 8,
         y: config.gridSize * 3,
-    })
-    compoundShapeComponents.set('shape-l', {
         type: 'static',
         width: config.gridSize * 5,
         height: config.gridSize * 4,
@@ -107,11 +94,9 @@ export function initShapeComponents() {
     })
 
     // --- Shape U ---
-    positionComponents.set('shape-u', {
+    spatialComponents.set('shape-u', {
         x: config.gridSize * 15,
         y: config.gridSize * 2,
-    })
-    compoundShapeComponents.set('shape-u', {
         type: 'static',
         width: config.gridSize * 3,
         height: config.gridSize * 3,
@@ -141,11 +126,9 @@ export function initShapeComponents() {
     })
 
     // --- Shape L Movable ---
-    positionComponents.set('shape-l-movable', {
+    spatialComponents.set('shape-l-movable', {
         x: config.gridSize * 1,
         y: config.gridSize * 8,
-    })
-    compoundShapeComponents.set('shape-l-movable', {
         type: 'movable',
         width: config.gridSize * 3,
         height: config.gridSize * 3,
@@ -168,11 +151,9 @@ export function initShapeComponents() {
     })
 
     // --- Shape T Movable ---
-    positionComponents.set('shape-t-movable', {
+    spatialComponents.set('shape-t-movable', {
         x: config.gridSize * 8,
         y: config.gridSize * 8,
-    })
-    compoundShapeComponents.set('shape-t-movable', {
         type: 'movable',
         width: config.gridSize * 3,
         height: config.gridSize * 3,

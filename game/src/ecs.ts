@@ -159,7 +159,7 @@ export function detectCompoundCollision(
     rectW: number,
     rectH: number,
     position: Position,
-    shape: CompoundShape
+    compoundShape: CompoundShape
 ): boolean {
     const hasOuterCollision = detectAABBOverlap(
         rectX,
@@ -168,15 +168,15 @@ export function detectCompoundCollision(
         rectH,
         position.x,
         position.y,
-        shape.width,
-        shape.height
+        compoundShape.width,
+        compoundShape.height
     )
 
     if (!hasOuterCollision) {
         return false
     }
 
-    for (const innerShape of shape.shapes) {
+    for (const innerShape of compoundShape.shapes) {
         const hasCollisionInner = detectAABBOverlap(
             rectX,
             rectY,

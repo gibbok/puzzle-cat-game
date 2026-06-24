@@ -33,12 +33,19 @@ initShapeComponents()
 // MOVEMENT SYSTEMS
 // ==========================================
 
-function isWithinBounds(gridX: number, gridY: number): boolean {
+function isWithinBounds(
+    gridX: number,
+    gridY: number,
+    width: number,
+    height: number
+): boolean {
+    const x = gridX * config.gridSize
+    const y = gridY * config.gridSize
     return (
-        gridX >= 0 &&
-        gridX < config.canvasWidth / config.gridSize &&
-        gridY >= 0 &&
-        gridY < config.canvasHeight / config.gridSize
+        x >= 0 &&
+        x + width <= config.canvasWidth &&
+        y >= 0 &&
+        y + height <= config.canvasHeight
     )
 }
 
@@ -77,8 +84,15 @@ function canPushMovableItem(
     const targetGridX = movableGrid.gridX + dx
     const targetGridY = movableGrid.gridY + dy
 
-    // 1. Boundary check
-    if (!isWithinBounds(targetGridX, targetGridY)) {
+    // 1. Boundary check using the width and height of the compound shape
+    if (
+        !isWithinBounds(
+            targetGridX,
+            targetGridY,
+            movableShape.width,
+            movableShape.height
+        )
+    ) {
         return { success: false, targetGridX: 0, targetGridY: 0 }
     }
 
@@ -202,9 +216,16 @@ export function gridInputSystem() {
         }
 
         // Only handle valid shifts that are within canvas bounds
+        const playerShape = compoundShapeComponents.get(entity)
         if (
+            playerShape &&
             (nextGridX !== grid.gridX || nextGridY !== grid.gridY) &&
-            isWithinBounds(nextGridX, nextGridY)
+            isWithinBounds(
+                nextGridX,
+                nextGridY,
+                playerShape.width,
+                playerShape.height
+            )
         ) {
             const { isBlocked, pushedItems } = evaluateMovement(
                 entity,

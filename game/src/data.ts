@@ -139,4 +139,32 @@ export function initShapeComponents() {
             },
         ],
     })
+
+    // --- Shape L Movable ---
+    positionComponents.set('shape-l-movable', {
+        x: config.gridSize * 1,
+        y: config.gridSize * 8,
+    })
+    shapeComponents.set('shape-l-movable', {
+        width: config.gridSize * 3,
+        height: config.gridSize * 3,
+        shapes: [
+            {
+                // horizontal
+                type: 'movable',
+                relX: 0,
+                relY: 0,
+                width: config.gridSize * 3,
+                height: config.gridSize,
+            },
+            {
+                // vertical
+                type: 'movable',
+                relX: config.gridSize * 0,
+                relY: config.gridSize * 1,
+                width: config.gridSize,
+                height: config.gridSize * 2,
+            },
+        ],
+    })
 }

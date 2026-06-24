@@ -58,16 +58,11 @@ export function gridInputSystem() {
                     const nextX = nextGridX * config.gridSize
                     const nextY = nextGridY * config.gridSize
 
-                    for (const [
-                        otherEntity,
-                        otherShape,
-                    ] of shapeComponents.entries()) {
-                        if (otherEntity === entity) {
-                            continue
-                        }
-
-                        const otherPos = positionComponents.get(otherEntity)
-                        if (!otherPos) {
+                    for (const [id, shape] of shapeComponents.entries()) {
+                        console.log(id, shape)
+                        console.log('xxxxx')
+                        const position = positionComponents.get(id)
+                        if (!position) {
                             continue
                         }
 
@@ -78,8 +73,8 @@ export function gridInputSystem() {
                                 nextY,
                                 playerShape.width,
                                 playerShape.height,
-                                otherPos,
-                                otherShape
+                                position,
+                                shape
                             )
                         ) {
                             isBlocked = true
@@ -160,32 +155,32 @@ export function detectCompoundCollision(
     rectY: number,
     rectW: number,
     rectH: number,
-    otherPos: Position,
-    otherShape: CompoundShape
+    position: Position,
+    shape: CompoundShape
 ): boolean {
     const hasOuterCollision = detectAABBOverlap(
         rectX,
         rectY,
         rectW,
         rectH,
-        otherPos.x,
-        otherPos.y,
-        otherShape.width,
-        otherShape.height
+        position.x,
+        position.y,
+        shape.width,
+        shape.height
     )
 
     if (!hasOuterCollision) {
         return false
     }
 
-    for (const innerShape of otherShape.shapes) {
+    for (const innerShape of shape.shapes) {
         const hasCollisionInner = detectAABBOverlap(
             rectX,
             rectY,
             rectW,
             rectH,
-            otherPos.x + innerShape.relX,
-            otherPos.y + innerShape.relY,
+            position.x + innerShape.relX,
+            position.y + innerShape.relY,
             innerShape.width,
             innerShape.height
         )

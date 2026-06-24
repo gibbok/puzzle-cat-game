@@ -53,8 +53,8 @@ export function gridInputSystem() {
             if (nextGridX !== grid.gridX || nextGridY !== grid.gridY) {
                 // Pre-check if next grid position results in a collision with obstacles
                 let isBlocked = false
-                const playerShape = compoundShapeComponents.get(entity)
-                if (playerShape) {
+                const activeCompoundShape = compoundShapeComponents.get(entity)
+                if (activeCompoundShape) {
                     const nextX = nextGridX * config.gridSize
                     const nextY = nextGridY * config.gridSize
 
@@ -74,8 +74,8 @@ export function gridInputSystem() {
                             detectCompoundCollision(
                                 nextX,
                                 nextY,
-                                playerShape.width,
-                                playerShape.height,
+                                activeCompoundShape.width,
+                                activeCompoundShape.height,
                                 position,
                                 compoundShape
                             )

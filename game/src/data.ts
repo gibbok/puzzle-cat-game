@@ -7,7 +7,7 @@ export function initShapeComponents() {
     gridComponents.clear()
     gameStateComponents.clear()
 
-    gameStateComponents.set('game-state', {
+    gameStateComponents.set(config.gameStateId, {
         status: 'play',
     })
 

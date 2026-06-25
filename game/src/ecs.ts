@@ -241,7 +241,7 @@ export function gridInputSystem() {
                 grid.targetGridY = nextGridY
                 grid.isMoving = true
 
-                const gameState = gameStateComponents.get('game-state')
+                const gameState = gameStateComponents.get(config.gameStateId)
                 if (gameState) {
                     gameState.status = 'end'
                 }
@@ -304,7 +304,7 @@ export function gameStateSystem() {
     for (const [entity, gameState] of gameStateComponents.entries()) {
         console.log('entity x', entity, gameState)
         if (
-            entity === 'game-state' &&
+            entity === config.gameStateId &&
             gameState.status === 'end' &&
             keysPressed.Space
         ) {
@@ -478,7 +478,7 @@ export function shapeRenderSystem(context: CanvasRenderingContext2D) {
 
 export function gameStateRenderSystem(context: CanvasRenderingContext2D) {
     for (const [entity, gameState] of gameStateComponents.entries()) {
-        if (entity === 'game-state' && gameState.status === 'end') {
+        if (entity === config.gameStateId && gameState.status === 'end') {
             context.clearRect(0, 0, config.canvasWidth, config.canvasHeight)
             context.fillStyle = '#000000'
             context.fillRect(0, 0, config.canvasWidth, config.canvasHeight)

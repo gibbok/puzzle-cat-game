@@ -480,18 +480,19 @@ export function gameStateRenderSystem(context: CanvasRenderingContext2D) {
     for (const [entity, gameState] of gameStateComponents.entries()) {
         if (entity === 'game-state' && gameState.status === 'end') {
             context.clearRect(0, 0, config.canvasWidth, config.canvasHeight)
-            context.fillStyle = 'black'
+            context.fillStyle = '#000000'
             context.fillRect(0, 0, config.canvasWidth, config.canvasHeight)
 
-            context.fillStyle = 'white'
-            context.font = '48px serif'
             context.textAlign = 'center'
-            context.textBaseline = 'middle'
-            context.fillText(
-                'Game Over, press space to restart',
-                config.canvasWidth / 2,
-                config.canvasHeight / 2
-            )
+            const centerX = config.canvasWidth / 2
+            // Line 1: Game Over
+            context.fillStyle = '#ffffff'
+            context.font = '48px serif'
+            context.fillText('Game Over', centerX, 200)
+            // Line 2: Press to Restart
+            context.fillStyle = '#aaaaaa'
+            context.font = '24px serif'
+            context.fillText('Press to Restart', centerX, 260)
         }
     }
 }

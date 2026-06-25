@@ -1,7 +1,13 @@
 import { config } from './config'
 import { initShapeComponents } from './data'
 import { keysPressed } from './keyboard'
-import type { CollisionData, Grid, Id, SpatialComponent } from './types'
+import type {
+    CollisionData,
+    GameStatus,
+    Grid,
+    Id,
+    SpatialComponent,
+} from './types'
 
 // Tags (used to query specific entity types)
 export const playerTags = new Set<Id>([config.heroId])
@@ -11,6 +17,7 @@ export const playerTags = new Set<Id>([config.heroId])
 // ==========================================
 export const spatialComponents = new Map<Id, SpatialComponent>()
 export const collisionComponents = new Map<Id, CollisionData>()
+export const gameStateComponents = new Map<Id, GameStatus>()
 
 // Grid components handling destination and locking logic
 export const gridComponents = new Map<Id, Grid>()

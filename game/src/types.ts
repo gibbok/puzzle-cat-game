@@ -28,3 +28,7 @@ export type Grid = {
     isMoving: boolean
     speed: number
 }
+
+export type GameStatus = {
+    status: 'play' | 'end'
+}

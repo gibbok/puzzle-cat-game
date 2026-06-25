@@ -1,10 +1,15 @@
 import { config } from './config'
-import { spatialComponents, gridComponents } from './ecs'
+import { spatialComponents, gridComponents, gameStateComponents } from './ecs'
 
 export function initShapeComponents() {
     // Clear out maps to ensure hot-reloading doesn't stack memory
     spatialComponents.clear()
     gridComponents.clear()
+    gameStateComponents.clear()
+
+    gameStateComponents.set('game-state', {
+        status: 'play',
+    })
 
     // ========================================================
     // 1. HERO / PLAYER ENTITY (Dynamic, Grid Movable)

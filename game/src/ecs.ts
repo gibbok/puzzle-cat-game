@@ -246,7 +246,11 @@ export function gridInputSystem() {
                 grid.targetGridY = nextGridY
                 grid.isMoving = true
 
-                console.log('game over here')
+                const gameState = gameStateComponents.get('game-state')
+                if (gameState) {
+                    gameState.status === 'end'
+                    console.log('game over')
+                }
             } else if (!isBlocked) {
                 grid.targetGridX = nextGridX
                 grid.targetGridY = nextGridY

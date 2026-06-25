@@ -174,4 +174,22 @@ export function initShapeComponents() {
             },
         ],
     })
+
+    // --- Shape L Hole ---
+    spatialComponents.set('shape-l-hole', {
+        x: config.gridSize * 12,
+        y: config.gridSize * 8,
+        type: 'hole',
+        width: config.gridSize * 3,
+        height: config.gridSize * 1,
+        shapes: [
+            {
+                // horizontal
+                relX: 0,
+                relY: 0,
+                width: config.gridSize * 3,
+                height: config.gridSize,
+            },
+        ],
+    })
 }

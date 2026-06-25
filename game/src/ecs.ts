@@ -111,6 +111,7 @@ function evaluateMovement(
     nextGridY: number
 ): {
     isBlocked: boolean
+    isHole: boolean
     pushedItems: Map<Id, { targetGridX: number; targetGridY: number }>
 } {
     const pushedItems = new Map<
@@ -119,7 +120,11 @@ function evaluateMovement(
     >()
     const playerSpatial = spatialComponents.get(entity)
     if (!playerSpatial) {
-        return { isBlocked: true, pushedItems }
+        return {
+            isBlocked: true,
+            isHole: false,
+            pushedItems,
+        }
     }
 
     const playerNextPos = {
@@ -141,8 +146,20 @@ function evaluateMovement(
         )
 
         if (hasCollision) {
-            if (nextSpatial.type !== 'movable') {
-                return { isBlocked: true, pushedItems }
+            if (nextSpatial.type !== 'movable' && nextSpatial.type !== 'hole') {
+                return {
+                    isBlocked: true,
+                    isHole: false,
+                    pushedItems,
+                }
+            }
+            if (nextSpatial.type !== 'movable' && nextSpatial.type == 'hole') {
+                console.log('isHole', true)
+                return {
+                    isBlocked: true,
+                    isHole: true,
+                    pushedItems,
+                }
             }
 
             const pushResult = canPushMovableItem(
@@ -153,7 +170,11 @@ function evaluateMovement(
                 grid.speed
             )
             if (!pushResult.success) {
-                return { isBlocked: true, pushedItems }
+                return {
+                    isBlocked: true,
+                    isHole: false,
+                    pushedItems,
+                }
             }
 
             pushedItems.set(nextId, {
@@ -163,7 +184,11 @@ function evaluateMovement(
         }
     }
 
-    return { isBlocked: false, pushedItems }
+    return {
+        isBlocked: false,
+        isHole: false,
+        pushedItems,
+    }
 }
 
 export function gridInputSystem() {
@@ -384,6 +409,14 @@ export function shapeRenderSystem(context: CanvasRenderingContext2D) {
             } else {
                 if (spatial.type === 'movable') {
                     context.fillStyle = 'rgba(0, 255, 255, 0.5)'
+                    context.fillRect(
+                        spatial.x + shape.relX,
+                        spatial.y + shape.relY,
+                        shape.width,
+                        shape.height
+                    )
+                } else if (spatial.type === 'hole') {
+                    context.fillStyle = 'rgba(255, 255, 255, 0.5)'
                     context.fillRect(
                         spatial.x + shape.relX,
                         spatial.y + shape.relY,

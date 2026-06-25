@@ -302,7 +302,6 @@ export function gridMovementSystem() {
 
 export function gameStateSystem() {
     for (const [entity, gameState] of gameStateComponents.entries()) {
-        console.log('entity x', entity, gameState)
         if (
             entity === config.gameStateId &&
             gameState.status === 'end' &&

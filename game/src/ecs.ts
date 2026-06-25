@@ -1,7 +1,13 @@
 import { config } from './config'
 import { initShapeComponents } from './data'
 import { keysPressed } from './keyboard'
-import type { CollisionData, Grid, Id, SpatialComponent } from './types'
+import type {
+    CollisionData,
+    GameStatus,
+    Grid,
+    Id,
+    SpatialComponent,
+} from './types'
 
 // Tags (used to query specific entity types)
 export const playerTags = new Set<Id>([config.heroId])
@@ -11,6 +17,7 @@ export const playerTags = new Set<Id>([config.heroId])
 // ==========================================
 export const spatialComponents = new Map<Id, SpatialComponent>()
 export const collisionComponents = new Map<Id, CollisionData>()
+export const gameStateComponents = new Map<Id, GameStatus>()
 
 // Grid components handling destination and locking logic
 export const gridComponents = new Map<Id, Grid>()
@@ -111,6 +118,7 @@ function evaluateMovement(
     nextGridY: number
 ): {
     isBlocked: boolean
+    isHole: boolean
     pushedItems: Map<Id, { targetGridX: number; targetGridY: number }>
 } {
     const pushedItems = new Map<
@@ -119,7 +127,11 @@ function evaluateMovement(
     >()
     const playerSpatial = spatialComponents.get(entity)
     if (!playerSpatial) {
-        return { isBlocked: true, pushedItems }
+        return {
+            isBlocked: true,
+            isHole: false,
+            pushedItems,
+        }
     }
 
     const playerNextPos = {
@@ -141,8 +153,19 @@ function evaluateMovement(
         )
 
         if (hasCollision) {
-            if (nextSpatial.type !== 'movable') {
-                return { isBlocked: true, pushedItems }
+            if (nextSpatial.type !== 'movable' && nextSpatial.type !== 'hole') {
+                return {
+                    isBlocked: true,
+                    isHole: false,
+                    pushedItems,
+                }
+            }
+            if (nextSpatial.type !== 'movable' && nextSpatial.type == 'hole') {
+                return {
+                    isBlocked: true,
+                    isHole: true,
+                    pushedItems,
+                }
             }
 
             const pushResult = canPushMovableItem(
@@ -153,7 +176,11 @@ function evaluateMovement(
                 grid.speed
             )
             if (!pushResult.success) {
-                return { isBlocked: true, pushedItems }
+                return {
+                    isBlocked: true,
+                    isHole: false,
+                    pushedItems,
+                }
             }
 
             pushedItems.set(nextId, {
@@ -163,7 +190,11 @@ function evaluateMovement(
         }
     }
 
-    return { isBlocked: false, pushedItems }
+    return {
+        isBlocked: false,
+        isHole: false,
+        pushedItems,
+    }
 }
 
 export function gridInputSystem() {
@@ -198,14 +229,23 @@ export function gridInputSystem() {
                 playerSpatial.height
             )
         ) {
-            const { isBlocked, pushedItems } = evaluateMovement(
+            const { isBlocked, isHole, pushedItems } = evaluateMovement(
                 entity,
                 grid,
                 nextGridX,
                 nextGridY
             )
 
-            if (!isBlocked) {
+            if (isHole) {
+                grid.targetGridX = nextGridX
+                grid.targetGridY = nextGridY
+                grid.isMoving = true
+
+                const gameState = gameStateComponents.get(config.gameStateId)
+                if (gameState) {
+                    gameState.status = 'end'
+                }
+            } else if (!isBlocked) {
                 grid.targetGridX = nextGridX
                 grid.targetGridY = nextGridY
                 grid.isMoving = true
@@ -260,6 +300,19 @@ export function gridMovementSystem() {
     }
 }
 
+export function gameStateSystem() {
+    for (const [entity, gameState] of gameStateComponents.entries()) {
+        if (
+            entity === config.gameStateId &&
+            gameState.status === 'end' &&
+            keysPressed.Space
+        ) {
+            console.log('Start game agan')
+            gameState.status = 'play'
+            initShapeComponents()
+        }
+    }
+}
 // ==========================================
 // COLLISION MANAGEMENT SYSTEM
 // ==========================================
@@ -390,6 +443,14 @@ export function shapeRenderSystem(context: CanvasRenderingContext2D) {
                         shape.width,
                         shape.height
                     )
+                } else if (spatial.type === 'hole') {
+                    context.fillStyle = 'rgba(255, 255, 255, 0.5)'
+                    context.fillRect(
+                        spatial.x + shape.relX,
+                        spatial.y + shape.relY,
+                        shape.width,
+                        shape.height
+                    )
                 } else {
                     context.fillStyle = 'rgba(0, 0, 255, 0.5)'
                     context.fillRect(
@@ -410,6 +471,27 @@ export function shapeRenderSystem(context: CanvasRenderingContext2D) {
                     shape.height
                 )
             }
+        }
+    }
+}
+
+export function gameStateRenderSystem(context: CanvasRenderingContext2D) {
+    for (const [entity, gameState] of gameStateComponents.entries()) {
+        if (entity === config.gameStateId && gameState.status === 'end') {
+            context.clearRect(0, 0, config.canvasWidth, config.canvasHeight)
+            context.fillStyle = '#000000'
+            context.fillRect(0, 0, config.canvasWidth, config.canvasHeight)
+
+            context.textAlign = 'center'
+            const centerX = config.canvasWidth / 2
+            // Line 1: Game Over
+            context.fillStyle = '#ffffff'
+            context.font = '48px serif'
+            context.fillText('Game Over', centerX, 200)
+            // Line 2: Press to Restart
+            context.fillStyle = '#aaaaaa'
+            context.font = '24px serif'
+            context.fillText('Press to Restart', centerX, 260)
         }
     }
 }

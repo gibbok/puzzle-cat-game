@@ -1,17 +1,25 @@
 import { config } from './config'
 import { drawBackground, drawGrid } from './draw'
-import { shapeRenderSystem, gridInputSystem, gridMovementSystem } from './ecs'
+import {
+    shapeRenderSystem,
+    gridInputSystem,
+    gridMovementSystem,
+    gameStateRenderSystem,
+    gameStateSystem,
+} from './ecs'
 import './style.css'
 
 // Updates game state and redraws the canvas on each frame using delta time for frame-rate independent movement.
 function update(context: CanvasRenderingContext2D) {
     gridInputSystem()
     gridMovementSystem()
+    gameStateSystem()
     // collisionSystem() // TODO: use maybe later, otherwise remove
 
     drawBackground(context)
     drawGrid(context)
     shapeRenderSystem(context)
+    gameStateRenderSystem(context)
 }
 
 function gameLoop(context: CanvasRenderingContext2D) {

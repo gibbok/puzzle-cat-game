@@ -1,10 +1,15 @@
 import { config } from './config'
-import { spatialComponents, gridComponents } from './ecs'
+import { spatialComponents, gridComponents, gameStateComponents } from './ecs'
 
 export function initShapeComponents() {
     // Clear out maps to ensure hot-reloading doesn't stack memory
     spatialComponents.clear()
     gridComponents.clear()
+    gameStateComponents.clear()
+
+    gameStateComponents.set(config.gameStateId, {
+        status: 'play',
+    })
 
     // ========================================================
     // 1. HERO / PLAYER ENTITY (Dynamic, Grid Movable)
@@ -171,6 +176,24 @@ export function initShapeComponents() {
                 relY: config.gridSize * 1,
                 width: config.gridSize,
                 height: config.gridSize * 2,
+            },
+        ],
+    })
+
+    // --- Shape L Hole ---
+    spatialComponents.set('shape-l-hole', {
+        x: config.gridSize * 12,
+        y: config.gridSize * 8,
+        type: 'hole',
+        width: config.gridSize * 3,
+        height: config.gridSize * 1,
+        shapes: [
+            {
+                // horizontal
+                relX: 0,
+                relY: 0,
+                width: config.gridSize * 3,
+                height: config.gridSize,
             },
         ],
     })

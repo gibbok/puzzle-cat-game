@@ -237,10 +237,6 @@ export function gridInputSystem() {
                 nextGridY
             )
 
-            console.clear()
-            console.log('xxx isBlocked', isBlocked)
-            console.log('xxx isHole', isHole)
-
             if (isHole) {
                 grid.targetGridX = nextGridX
                 grid.targetGridY = nextGridY
@@ -248,7 +244,8 @@ export function gridInputSystem() {
 
                 const gameState = gameStateComponents.get('game-state')
                 if (gameState) {
-                    gameState.status === 'end'
+                    gameState.status = 'end'
+                    console.log(gameState.status)
                     console.log('game over')
                 }
             } else if (!isBlocked) {
@@ -464,6 +461,17 @@ export function shapeRenderSystem(context: CanvasRenderingContext2D) {
                     shape.height
                 )
             }
+        }
+    }
+}
+
+export function gameStateRenderSystem(context: CanvasRenderingContext2D) {
+    for (const [entity, gameState] of gameStateComponents.entries()) {
+        console.log('entity', entity, gameState)
+        if (entity === 'game-state' && gameState.status === 'end') {
+            context.fillStyle = 'rgba(0, 0, 0, 0.8)'
+            context.font = '48px serif'
+            context.fillText('Game Over', 300, 200)
         }
     }
 }

@@ -246,7 +246,6 @@ export function gridInputSystem() {
                 if (gameState) {
                     gameState.status = 'end'
                     console.log(gameState.status)
-                    console.log('game over')
                 }
             } else if (!isBlocked) {
                 grid.targetGridX = nextGridX
@@ -469,9 +468,16 @@ export function gameStateRenderSystem(context: CanvasRenderingContext2D) {
     for (const [entity, gameState] of gameStateComponents.entries()) {
         console.log('entity', entity, gameState)
         if (entity === 'game-state' && gameState.status === 'end') {
-            context.fillStyle = 'rgba(0, 0, 0, 0.8)'
+            context.clearRect(0, 0, config.canvasWidth, config.canvasHeight)
+            context.fillStyle = 'black' // Black
+            context.fillRect(0, 0, config.canvasWidth, config.canvasHeight)
+            context.fillStyle = '#ffffff' // White
             context.font = '48px serif'
-            context.fillText('Game Over', 300, 200)
+            context.fillText(
+                'Game Over',
+                config.canvasWidth / 2,
+                config.canvasHeight / 2
+            )
         }
     }
 }

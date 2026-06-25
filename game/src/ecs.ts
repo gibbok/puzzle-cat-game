@@ -480,10 +480,13 @@ export function gameStateRenderSystem(context: CanvasRenderingContext2D) {
     for (const [entity, gameState] of gameStateComponents.entries()) {
         if (entity === 'game-state' && gameState.status === 'end') {
             context.clearRect(0, 0, config.canvasWidth, config.canvasHeight)
-            context.fillStyle = 'black' // Black
+            context.fillStyle = 'black'
             context.fillRect(0, 0, config.canvasWidth, config.canvasHeight)
-            context.fillStyle = '#ffffff' // White
+
+            context.fillStyle = 'white'
             context.font = '48px serif'
+            context.textAlign = 'center'
+            context.textBaseline = 'middle'
             context.fillText(
                 'Game Over, press space to restart',
                 config.canvasWidth / 2,

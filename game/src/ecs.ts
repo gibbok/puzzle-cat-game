@@ -223,14 +223,24 @@ export function gridInputSystem() {
                 playerSpatial.height
             )
         ) {
-            const { isBlocked, pushedItems } = evaluateMovement(
+            const { isBlocked, isHole, pushedItems } = evaluateMovement(
                 entity,
                 grid,
                 nextGridX,
                 nextGridY
             )
 
-            if (!isBlocked) {
+            console.clear()
+            console.log('xxx isBlocked', isBlocked)
+            console.log('xxx isHole', isHole)
+
+            if (isHole) {
+                grid.targetGridX = nextGridX
+                grid.targetGridY = nextGridY
+                grid.isMoving = true
+
+                console.log('game over here')
+            } else if (!isBlocked) {
                 grid.targetGridX = nextGridX
                 grid.targetGridY = nextGridY
                 grid.isMoving = true

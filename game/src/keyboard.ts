@@ -4,6 +4,7 @@ export const keysPressed: Record<string, boolean> = {
     ArrowDown: false,
     ArrowLeft: false,
     ArrowRight: false,
+    Space: false,
 }
 
 const keyMap: Record<string, string> = {
@@ -23,6 +24,8 @@ const keyMap: Record<string, string> = {
     S: 'ArrowDown',
     A: 'ArrowLeft',
     D: 'ArrowRight',
+    Space: 'Space',
+    ' ': 'Space',
 }
 
 window.addEventListener('keydown', (e) => {

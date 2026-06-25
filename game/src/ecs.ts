@@ -161,7 +161,6 @@ function evaluateMovement(
                 }
             }
             if (nextSpatial.type !== 'movable' && nextSpatial.type == 'hole') {
-                console.log('isHole', true)
                 return {
                     isBlocked: true,
                     isHole: true,
@@ -245,7 +244,6 @@ export function gridInputSystem() {
                 const gameState = gameStateComponents.get('game-state')
                 if (gameState) {
                     gameState.status = 'end'
-                    console.log(gameState.status)
                 }
             } else if (!isBlocked) {
                 grid.targetGridX = nextGridX
@@ -302,6 +300,20 @@ export function gridMovementSystem() {
     }
 }
 
+export function gameStateSystem() {
+    for (const [entity, gameState] of gameStateComponents.entries()) {
+        console.log('entity x', entity, gameState)
+        if (
+            entity === 'game-state' &&
+            gameState.status === 'end' &&
+            keysPressed.Space
+        ) {
+            console.log('Start game agan')
+            gameState.status = 'play'
+            initShapeComponents()
+        }
+    }
+}
 // ==========================================
 // COLLISION MANAGEMENT SYSTEM
 // ==========================================
@@ -466,7 +478,6 @@ export function shapeRenderSystem(context: CanvasRenderingContext2D) {
 
 export function gameStateRenderSystem(context: CanvasRenderingContext2D) {
     for (const [entity, gameState] of gameStateComponents.entries()) {
-        console.log('entity', entity, gameState)
         if (entity === 'game-state' && gameState.status === 'end') {
             context.clearRect(0, 0, config.canvasWidth, config.canvasHeight)
             context.fillStyle = 'black' // Black
@@ -474,7 +485,7 @@ export function gameStateRenderSystem(context: CanvasRenderingContext2D) {
             context.fillStyle = '#ffffff' // White
             context.font = '48px serif'
             context.fillText(
-                'Game Over',
+                'Game Over, press space to restart',
                 config.canvasWidth / 2,
                 config.canvasHeight / 2
             )

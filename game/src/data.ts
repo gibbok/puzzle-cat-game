@@ -186,7 +186,7 @@ export function initShapeComponents() {
         y: config.gridSize * 8,
         type: 'hole',
         width: config.gridSize * 3,
-        height: config.gridSize * 1,
+        height: config.gridSize * 3,
         shapes: [
             {
                 // horizontal

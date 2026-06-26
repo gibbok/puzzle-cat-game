@@ -153,6 +153,7 @@ function evaluateMovement(
         )
 
         if (hasCollision) {
+            console.log('hasCollision')
             if (nextSpatial.type !== 'movable' && nextSpatial.type !== 'hole') {
                 return {
                     isBlocked: true,

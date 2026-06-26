@@ -168,26 +168,28 @@ function evaluateMovement(
                     pushedItems,
                 }
             }
+            if (nextSpatial.type === 'movable') {
+                const pushResult = canPushMovableItem(
+                    nextId,
+                    dx,
+                    dy,
+                    entity,
+                    grid.speed
+                )
 
-            const pushResult = canPushMovableItem(
-                nextId,
-                dx,
-                dy,
-                entity,
-                grid.speed
-            )
-            if (!pushResult.success) {
-                return {
-                    isBlocked: true,
-                    isHole: false,
-                    pushedItems,
+                if (!pushResult.success) {
+                    return {
+                        isBlocked: true,
+                        isHole: false,
+                        pushedItems,
+                    }
                 }
-            }
 
-            pushedItems.set(nextId, {
-                targetGridX: pushResult.targetGridX,
-                targetGridY: pushResult.targetGridY,
-            })
+                pushedItems.set(nextId, {
+                    targetGridX: pushResult.targetGridX,
+                    targetGridY: pushResult.targetGridY,
+                })
+            }
         }
     }
 

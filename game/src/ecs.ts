@@ -73,7 +73,11 @@ function canPushMovableItem(
 ): { success: boolean; targetGridX: number; targetGridY: number } {
     const movableSpatial = spatialComponents.get(movableId)
     if (!movableSpatial) {
-        return { success: false, targetGridX: 0, targetGridY: 0 }
+        return {
+            success: false,
+            targetGridX: 0,
+            targetGridY: 0,
+        }
     }
 
     const movableGrid = getOrCreateGridComponent(movableId, defaultSpeed)
@@ -89,7 +93,11 @@ function canPushMovableItem(
             movableSpatial.height
         )
     ) {
-        return { success: false, targetGridX: 0, targetGridY: 0 }
+        return {
+            success: false,
+            targetGridX: 0,
+            targetGridY: 0,
+        }
     }
 
     // 2. Obstacle collision check
@@ -104,11 +112,19 @@ function canPushMovableItem(
         }
 
         if (detectCollision(nextPos, movableSpatial, otherSpatial)) {
-            return { success: false, targetGridX: 0, targetGridY: 0 }
+            return {
+                success: false,
+                targetGridX: 0,
+                targetGridY: 0,
+            }
         }
     }
 
-    return { success: true, targetGridX, targetGridY }
+    return {
+        success: true,
+        targetGridX,
+        targetGridY,
+    }
 }
 
 function evaluateMovement(
@@ -153,40 +169,42 @@ function evaluateMovement(
         )
 
         if (hasCollision) {
-            if (nextSpatial.type !== 'movable' && nextSpatial.type !== 'hole') {
+            if (nextSpatial.type === 'static') {
                 return {
                     isBlocked: true,
                     isHole: false,
                     pushedItems,
                 }
             }
-            if (nextSpatial.type !== 'movable' && nextSpatial.type == 'hole') {
+            if (nextSpatial.type === 'hole') {
                 return {
                     isBlocked: true,
                     isHole: true,
                     pushedItems,
                 }
             }
+            if (nextSpatial.type === 'movable') {
+                const pushResult = canPushMovableItem(
+                    nextId,
+                    dx,
+                    dy,
+                    entity,
+                    grid.speed
+                )
 
-            const pushResult = canPushMovableItem(
-                nextId,
-                dx,
-                dy,
-                entity,
-                grid.speed
-            )
-            if (!pushResult.success) {
-                return {
-                    isBlocked: true,
-                    isHole: false,
-                    pushedItems,
+                if (!pushResult.success) {
+                    return {
+                        isBlocked: true,
+                        isHole: false,
+                        pushedItems,
+                    }
                 }
-            }
 
-            pushedItems.set(nextId, {
-                targetGridX: pushResult.targetGridX,
-                targetGridY: pushResult.targetGridY,
-            })
+                pushedItems.set(nextId, {
+                    targetGridX: pushResult.targetGridX,
+                    targetGridY: pushResult.targetGridY,
+                })
+            }
         }
     }
 
@@ -307,7 +325,6 @@ export function gameStateSystem() {
             gameState.status === 'end' &&
             keysPressed.Space
         ) {
-            console.log('Start game agan')
             gameState.status = 'play'
             initShapeComponents()
         }
@@ -491,7 +508,7 @@ export function gameStateRenderSystem(context: CanvasRenderingContext2D) {
             // Line 2: Press to Restart
             context.fillStyle = '#aaaaaa'
             context.font = '24px serif'
-            context.fillText('Press to Restart', centerX, 260)
+            context.fillText('Press Spacebar to Re-start', centerX, 260)
         }
     }
 }

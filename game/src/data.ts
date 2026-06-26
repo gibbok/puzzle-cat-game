@@ -181,12 +181,12 @@ export function initShapeComponents() {
     })
 
     // --- Shape L Hole ---
-    spatialComponents.set('shape-l-hole', {
+    spatialComponents.set('shape-t-hole', {
         x: config.gridSize * 12,
         y: config.gridSize * 8,
         type: 'hole',
         width: config.gridSize * 3,
-        height: config.gridSize * 1,
+        height: config.gridSize * 3,
         shapes: [
             {
                 // horizontal
@@ -194,6 +194,13 @@ export function initShapeComponents() {
                 relY: 0,
                 width: config.gridSize * 3,
                 height: config.gridSize,
+            },
+            {
+                // vertical
+                relX: config.gridSize * 1,
+                relY: config.gridSize * 1,
+                width: config.gridSize,
+                height: config.gridSize * 2,
             },
         ],
     })

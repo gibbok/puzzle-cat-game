@@ -326,7 +326,6 @@ export function gameStateSystem() {
             gameState.status === 'end' &&
             keysPressed.Space
         ) {
-            console.log('Start game agan')
             gameState.status = 'play'
             initShapeComponents()
         }

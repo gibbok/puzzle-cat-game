@@ -73,7 +73,11 @@ function canPushMovableItem(
 ): { success: boolean; targetGridX: number; targetGridY: number } {
     const movableSpatial = spatialComponents.get(movableId)
     if (!movableSpatial) {
-        return { success: false, targetGridX: 0, targetGridY: 0 }
+        return {
+            success: false,
+            targetGridX: 0,
+            targetGridY: 0,
+        }
     }
 
     const movableGrid = getOrCreateGridComponent(movableId, defaultSpeed)
@@ -89,7 +93,11 @@ function canPushMovableItem(
             movableSpatial.height
         )
     ) {
-        return { success: false, targetGridX: 0, targetGridY: 0 }
+        return {
+            success: false,
+            targetGridX: 0,
+            targetGridY: 0,
+        }
     }
 
     // 2. Obstacle collision check
@@ -104,11 +112,19 @@ function canPushMovableItem(
         }
 
         if (detectCollision(nextPos, movableSpatial, otherSpatial)) {
-            return { success: false, targetGridX: 0, targetGridY: 0 }
+            return {
+                success: false,
+                targetGridX: 0,
+                targetGridY: 0,
+            }
         }
     }
 
-    return { success: true, targetGridX, targetGridY }
+    return {
+        success: true,
+        targetGridX,
+        targetGridY,
+    }
 }
 
 function evaluateMovement(

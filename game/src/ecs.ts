@@ -169,7 +169,6 @@ function evaluateMovement(
         )
 
         if (hasCollision) {
-            console.log('hasCollision')
             if (nextSpatial.type === 'static') {
                 return {
                     isBlocked: true,
@@ -509,7 +508,7 @@ export function gameStateRenderSystem(context: CanvasRenderingContext2D) {
             // Line 2: Press to Restart
             context.fillStyle = '#aaaaaa'
             context.font = '24px serif'
-            context.fillText('Press Spacebar to Restart', centerX, 260)
+            context.fillText('Press Spacebar to Re-start', centerX, 260)
         }
     }
 }

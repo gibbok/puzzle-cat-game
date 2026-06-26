@@ -492,7 +492,7 @@ export function gameStateRenderSystem(context: CanvasRenderingContext2D) {
             // Line 2: Press to Restart
             context.fillStyle = '#aaaaaa'
             context.font = '24px serif'
-            context.fillText('Press to Restart', centerX, 260)
+            context.fillText('Press Spacebar to Restart', centerX, 260)
         }
     }
 }

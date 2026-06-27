@@ -268,23 +268,27 @@ export function gridInputSystem() {
                 evaluateMovement(entity, grid, nextGridX, nextGridY)
 
             if (isTarget) {
-                if (gameState.level > gameState.finalLevel) {
-                    console.log('player win game!!')
-                    gameState.status = 'win'
-                }
-                if (gameState.collectedTarget < gameState.totalTarget) {
-                    gameState.collectedTarget++
-                }
-                if (gameState.collectedTarget === gameState.totalTarget) {
-                    console.log('player win level!!')
-                    gameState.level++
-                    const propsName = `level${gameState.level}`
-
-                    if (propsName in levels) {
-                        levels[propsName]()
-                    }
-                }
+                gameState.collectedTarget++
             }
+
+            // if (isTarget) {
+            //     if (gameState.level > gameState.finalLevel) {
+            //         console.log('player win game!!')
+            //         gameState.status = 'win'
+            //     }
+            //     if (gameState.collectedTarget < gameState.totalTarget) {
+            //         gameState.collectedTarget++
+            //     }
+            //     if (gameState.collectedTarget === gameState.totalTarget) {
+            //         console.log('player win level!!')
+            //         gameState.level++
+            //         const propsName = `level${gameState.level}`
+
+            //         if (propsName in levels) {
+            //             levels[propsName]()
+            //         }
+            //     }
+            // }
 
             if (isHole) {
                 grid.targetGridX = nextGridX
@@ -351,13 +355,21 @@ export function gridMovementSystem() {
 
 export function gameStateSystem() {
     for (const [entity, gameState] of gameStateComponents.entries()) {
-        if (
-            entity === config.gameStateId &&
-            gameState.status === 'end' &&
-            keysPressed.Space
-        ) {
+        if (entity !== config.gameStateId) {
+            continue
+        }
+        if (gameState.status === 'end' && keysPressed.Space) {
             gameState.status = 'play'
             levels.level1()
+        }
+        if (gameState.collectedTarget === gameState.totalTarget) {
+            const levelNumber = gameState.level + 1
+            const key = `level${levelNumber}`
+            if (key in levels) {
+                levels[key]()
+            } else {
+                gameState.status = 'win'
+            }
         }
     }
 }
@@ -536,7 +548,6 @@ export function gameStateRenderSystem(context: CanvasRenderingContext2D) {
         if (entity !== config.gameStateId) {
             continue
         }
-        console.log('gameState.status', gameState.status)
         if (gameState.status === 'end') {
             context.clearRect(0, 0, config.canvasWidth, config.canvasHeight)
             context.fillStyle = '#000000'

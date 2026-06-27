@@ -37,13 +37,17 @@ function hasActiveTransition(): boolean {
     return false
 }
 
-function loadLevelWithFade(levelLoader: () => void) {
-    levelLoader()
+function startFadeInTransition() {
     transitionComponents.set(config.transitionId, {
         type: 'fade-in',
         alpha: 1,
         speed: config.levelFadeSpeed,
     })
+}
+
+function loadLevelWithFade(levelLoader: () => void) {
+    levelLoader()
+    startFadeInTransition()
 }
 
 // ==========================================
@@ -308,6 +312,7 @@ export function gridInputSystem() {
 
                 if (gameState) {
                     gameState.status = 'end'
+                    startFadeInTransition()
                 }
             } else if (!isBlocked) {
                 grid.targetGridX = nextGridX
@@ -383,7 +388,10 @@ export function gameStateSystem() {
             break
         }
 
-        if (gameState.collectedTarget === gameState.totalTarget) {
+        if (
+            gameState.status === 'play' &&
+            gameState.collectedTarget === gameState.totalTarget
+        ) {
             const levelNumber = gameState.level + 1
             const nextLevelKey = `level${levelNumber}`
             if (nextLevelKey in levels) {
@@ -391,6 +399,7 @@ export function gameStateSystem() {
                 break
             } else {
                 gameState.status = 'win'
+                startFadeInTransition()
             }
         }
     }

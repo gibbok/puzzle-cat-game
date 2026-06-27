@@ -313,22 +313,24 @@ export function gridMovementSystem() {
         const targetPixelX = grid.targetGridX * config.gridSize
         const targetPixelY = grid.targetGridY * config.gridSize
 
-        // Smoothly slide visual positions across the frame rate window
+        // Move towards the target without overshooting
         if (spatial.x < targetPixelX) {
-            spatial.x += grid.speed
+            spatial.x = Math.min(spatial.x + grid.speed, targetPixelX)
+        } else if (spatial.x > targetPixelX) {
+            spatial.x = Math.max(spatial.x - grid.speed, targetPixelX)
         }
-        if (spatial.x > targetPixelX) {
-            spatial.x -= grid.speed
-        }
+
         if (spatial.y < targetPixelY) {
-            spatial.y += grid.speed
-        }
-        if (spatial.y > targetPixelY) {
-            spatial.y -= grid.speed
+            spatial.y = Math.min(spatial.y + grid.speed, targetPixelY)
+        } else if (spatial.y > targetPixelY) {
+            spatial.y = Math.max(spatial.y - grid.speed, targetPixelY)
         }
 
         // Snapping and lock resolution once alignment completes
         if (spatial.x === targetPixelX && spatial.y === targetPixelY) {
+            spatial.x = targetPixelX
+            spatial.y = targetPixelY
+
             grid.gridX = grid.targetGridX
             grid.gridY = grid.targetGridY
             grid.isMoving = false

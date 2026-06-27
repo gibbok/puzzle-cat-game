@@ -1,4 +1,4 @@
-const gridSize = 50
+const gridSize = 64
 
 export const config = {
     heroId: 'hero',

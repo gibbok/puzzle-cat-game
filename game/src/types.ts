@@ -13,7 +13,7 @@ export type SpatialComponent = {
     width: number
     height: number
     shapes: Shape[]
-    type: 'static' | 'movable' | 'hole'
+    type: 'static' | 'movable' | 'hole' | 'target'
 }
 
 export type CollisionData = {

@@ -204,4 +204,29 @@ export function initShapeComponents() {
             },
         ],
     })
+
+    // --- Shape Rectangle Target ---
+    spatialComponents.set('shape-rect-target', {
+        x: config.gridSize * 15,
+        y: config.gridSize * 8,
+        type: 'target',
+        width: config.gridSize * 3,
+        height: config.gridSize * 3,
+        shapes: [
+            {
+                // horizontal
+                relX: 0,
+                relY: 0,
+                width: config.gridSize * 3,
+                height: config.gridSize,
+            },
+            {
+                // vertical
+                relX: config.gridSize * 1,
+                relY: config.gridSize * 1,
+                width: config.gridSize,
+                height: config.gridSize * 2,
+            },
+        ],
+    })
 }

@@ -133,6 +133,7 @@ function evaluateMovement(
     nextGridX: number,
     nextGridY: number
 ): {
+    isTarget: boolean
     isBlocked: boolean
     isHole: boolean
     pushedItems: Map<Id, { targetGridX: number; targetGridY: number }>
@@ -144,6 +145,7 @@ function evaluateMovement(
     const playerSpatial = spatialComponents.get(entity)
     if (!playerSpatial) {
         return {
+            isTarget: false,
             isBlocked: true,
             isHole: false,
             pushedItems,
@@ -171,6 +173,7 @@ function evaluateMovement(
         if (hasCollision) {
             if (nextSpatial.type === 'static') {
                 return {
+                    isTarget: false,
                     isBlocked: true,
                     isHole: false,
                     pushedItems,
@@ -178,8 +181,17 @@ function evaluateMovement(
             }
             if (nextSpatial.type === 'hole') {
                 return {
+                    isTarget: false,
                     isBlocked: true,
                     isHole: true,
+                    pushedItems,
+                }
+            }
+            if (nextSpatial.type === 'target') {
+                return {
+                    isTarget: true,
+                    isBlocked: false,
+                    isHole: false,
                     pushedItems,
                 }
             }
@@ -194,6 +206,7 @@ function evaluateMovement(
 
                 if (!pushResult.success) {
                     return {
+                        isTarget: false,
                         isBlocked: true,
                         isHole: false,
                         pushedItems,
@@ -209,6 +222,7 @@ function evaluateMovement(
     }
 
     return {
+        isTarget: false,
         isBlocked: false,
         isHole: false,
         pushedItems,
@@ -468,8 +482,16 @@ export function shapeRenderSystem(context: CanvasRenderingContext2D) {
                         shape.width,
                         shape.height
                     )
-                } else {
+                } else if (spatial.type === 'static') {
                     context.fillStyle = 'rgba(0, 0, 255, 0.5)'
+                    context.fillRect(
+                        spatial.x + shape.relX,
+                        spatial.y + shape.relY,
+                        shape.width,
+                        shape.height
+                    )
+                } else if (spatial.type === 'target') {
+                    context.fillStyle = 'yellow'
                     context.fillRect(
                         spatial.x + shape.relX,
                         spatial.y + shape.relY,

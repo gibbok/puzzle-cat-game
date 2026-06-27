@@ -280,6 +280,7 @@ export function gridInputSystem() {
                 }
                 if (gameState.level > gameState.finalLevel) {
                     console.log('player win game!!')
+                    gameState.status = 'win'
                 }
             }
 

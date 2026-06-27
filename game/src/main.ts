@@ -14,7 +14,6 @@ function update(context: CanvasRenderingContext2D) {
     gridInputSystem()
     gridMovementSystem()
     gameStateSystem()
-    // collisionSystem() // TODO: use maybe later, otherwise remove
 
     drawBackground(context)
     drawGrid(context)

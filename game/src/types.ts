@@ -16,7 +16,7 @@ export type SpatialComponent = {
     type: 'static' | 'movable' | 'hole' | 'target'
 }
 
-export type CollisionData = {
+export type CollisionInfo = {
     collidedWith: Id
 }
 

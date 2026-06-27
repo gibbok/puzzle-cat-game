@@ -2,7 +2,7 @@ import { config } from './config'
 import { levels } from './data'
 import { keysPressed } from './keyboard'
 import type {
-    CollisionData,
+    CollisionInfo,
     GameStatus,
     Grid,
     Id,
@@ -16,7 +16,7 @@ export const playerTags = new Set<Id>([config.heroId])
 // 1. COMPONENT STORAGE (Unified Spatial Map System)
 // ==========================================
 export const spatialComponents = new Map<Id, SpatialComponent>()
-export const collisionComponents = new Map<Id, CollisionData>()
+export const collisionComponents = new Map<Id, CollisionInfo>()
 export const gameStateComponents = new Map<Id, GameStatus>()
 
 // Grid components handling destination and locking logic
@@ -133,8 +133,7 @@ function evaluateMovement(
     nextGridX: number,
     nextGridY: number
 ): {
-    target: string | null
-    isTarget: boolean
+    targetEntity: string | null
     isBlocked: boolean
     isHole: boolean
     pushedItems: Map<Id, { targetGridX: number; targetGridY: number }>
@@ -147,8 +146,7 @@ function evaluateMovement(
 
     if (!playerSpatial) {
         return {
-            target: null,
-            isTarget: false,
+            targetEntity: null,
             isBlocked: true,
             isHole: false,
             pushedItems,
@@ -176,8 +174,7 @@ function evaluateMovement(
         if (hasCollision) {
             if (nextSpatial.type === 'static') {
                 return {
-                    target: null,
-                    isTarget: false,
+                    targetEntity: null,
                     isBlocked: true,
                     isHole: false,
                     pushedItems,
@@ -185,8 +182,7 @@ function evaluateMovement(
             }
             if (nextSpatial.type === 'hole') {
                 return {
-                    target: null,
-                    isTarget: false,
+                    targetEntity: null,
                     isBlocked: true,
                     isHole: true,
                     pushedItems,
@@ -194,8 +190,7 @@ function evaluateMovement(
             }
             if (nextSpatial.type === 'target') {
                 return {
-                    target: nextId,
-                    isTarget: true,
+                    targetEntity: nextId,
                     isBlocked: false,
                     isHole: false,
                     pushedItems,
@@ -212,8 +207,7 @@ function evaluateMovement(
 
                 if (!pushResult.success) {
                     return {
-                        target: null,
-                        isTarget: false,
+                        targetEntity: null,
                         isBlocked: true,
                         isHole: false,
                         pushedItems,
@@ -229,8 +223,7 @@ function evaluateMovement(
     }
 
     return {
-        target: null,
-        isTarget: false,
+        targetEntity: null,
         isBlocked: false,
         isHole: false,
         pushedItems,
@@ -241,11 +234,9 @@ export function gridInputSystem() {
     for (const entity of playerTags) {
         const gameState = gameStateComponents.get(config.gameStateId)
         const playerSpatial = spatialComponents.get(entity)
-        if (!gameState || !playerSpatial) {
-            continue
-        }
         const grid = gridComponents.get(entity)
-        if (!grid || grid.isMoving) {
+
+        if (!gameState || !playerSpatial || !grid || grid.isMoving) {
             continue
         }
 
@@ -272,12 +263,16 @@ export function gridInputSystem() {
                 playerSpatial.height
             )
         ) {
-            const { target, isTarget, isBlocked, isHole, pushedItems } =
-                evaluateMovement(entity, grid, nextGridX, nextGridY)
+            const {
+                targetEntity: target,
+                isBlocked,
+                isHole,
+                pushedItems,
+            } = evaluateMovement(entity, grid, nextGridX, nextGridY)
 
-            if (isTarget && target) {
+            // Remove target when hero get it
+            if (target) {
                 gameState.collectedTarget++
-                console.log('xxx tareget', target)
                 spatialComponents.delete(target)
             }
 
@@ -308,12 +303,9 @@ export function gridInputSystem() {
 
 export function gridMovementSystem() {
     for (const [entity, grid] of gridComponents.entries()) {
-        if (!grid.isMoving) {
-            continue
-        }
-
         const spatial = spatialComponents.get(entity)
-        if (!spatial) {
+
+        if (!spatial || !grid.isMoving) {
             continue
         }
 
@@ -321,22 +313,24 @@ export function gridMovementSystem() {
         const targetPixelX = grid.targetGridX * config.gridSize
         const targetPixelY = grid.targetGridY * config.gridSize
 
-        // Smoothly slide visual positions across the frame rate window
+        // Move towards the target without overshooting
         if (spatial.x < targetPixelX) {
-            spatial.x += grid.speed
+            spatial.x = Math.min(spatial.x + grid.speed, targetPixelX)
+        } else if (spatial.x > targetPixelX) {
+            spatial.x = Math.max(spatial.x - grid.speed, targetPixelX)
         }
-        if (spatial.x > targetPixelX) {
-            spatial.x -= grid.speed
-        }
+
         if (spatial.y < targetPixelY) {
-            spatial.y += grid.speed
-        }
-        if (spatial.y > targetPixelY) {
-            spatial.y -= grid.speed
+            spatial.y = Math.min(spatial.y + grid.speed, targetPixelY)
+        } else if (spatial.y > targetPixelY) {
+            spatial.y = Math.max(spatial.y - grid.speed, targetPixelY)
         }
 
         // Snapping and lock resolution once alignment completes
         if (spatial.x === targetPixelX && spatial.y === targetPixelY) {
+            spatial.x = targetPixelX
+            spatial.y = targetPixelY
+
             grid.gridX = grid.targetGridX
             grid.gridY = grid.targetGridY
             grid.isMoving = false
@@ -349,15 +343,19 @@ export function gameStateSystem() {
         if (entity !== config.gameStateId) {
             continue
         }
+        // Interaction Game Over screen
         if (gameState.status === 'end' && keysPressed.Space) {
             gameState.status = 'play'
             levels.level1()
         }
 
+        // Interaction win Game
         if (gameState.status === 'win' && keysPressed.Space) {
             gameState.status = 'play'
             levels.level1()
         }
+
+        // Interaction win Level
         if (gameState.collectedTarget === gameState.totalTarget) {
             const levelNumber = gameState.level + 1
             const key = `level${levelNumber}`
@@ -427,48 +425,6 @@ export function detectCollision(
     return false
 }
 
-export function collisionSystem() {
-    // Clear previous frame's collisions
-    collisionComponents.clear()
-
-    // Find player entity dynamically
-    let playerEntity: Id | undefined = undefined
-    for (const entity of playerTags) {
-        if (spatialComponents.has(entity)) {
-            playerEntity = entity
-            break
-        }
-    }
-
-    if (!playerEntity) {
-        return
-    }
-
-    const playerSpatial = spatialComponents.get(playerEntity)
-    if (!playerSpatial) {
-        return
-    }
-
-    for (const [entity, otherSpatial] of spatialComponents.entries()) {
-        if (entity === playerEntity) {
-            continue
-        }
-
-        // Bounding Box and compound shape overlap calculation matching spatial + geometry offsets
-        if (detectCollision(playerSpatial, playerSpatial, otherSpatial)) {
-            // Register the collision maps safely for evaluation layers
-            collisionComponents.set(playerEntity, {
-                collidedWith: entity,
-            })
-            collisionComponents.set(entity, {
-                collidedWith: playerEntity,
-            })
-
-            break
-        }
-    }
-}
-
 // ==========================================
 // RENDERING SYSTEM
 // ==========================================
@@ -477,11 +433,13 @@ export function shapeRenderSystem(context: CanvasRenderingContext2D) {
     for (const [entity, spatial] of spatialComponents.entries()) {
         const isColliding = collisionComponents.has(entity)
 
+        // Render bounding boxes.
         context.strokeStyle = 'green'
         context.strokeRect(spatial.x, spatial.y, spatial.width, spatial.height)
 
         const shapes = spatial.shapes
         for (const shape of shapes) {
+            // Render hero
             if (entity === config.heroId) {
                 context.fillStyle = 'peru'
                 context.fillRect(
@@ -499,7 +457,8 @@ export function shapeRenderSystem(context: CanvasRenderingContext2D) {
                         shape.width,
                         shape.height
                     )
-                } else if (spatial.type === 'hole') {
+                }
+                if (spatial.type === 'hole') {
                     context.fillStyle = 'rgba(255, 255, 255, 0.5)'
                     context.fillRect(
                         spatial.x + shape.relX,
@@ -507,7 +466,8 @@ export function shapeRenderSystem(context: CanvasRenderingContext2D) {
                         shape.width,
                         shape.height
                     )
-                } else if (spatial.type === 'static') {
+                }
+                if (spatial.type === 'static') {
                     context.fillStyle = 'rgba(0, 0, 255, 0.5)'
                     context.fillRect(
                         spatial.x + shape.relX,
@@ -515,7 +475,8 @@ export function shapeRenderSystem(context: CanvasRenderingContext2D) {
                         shape.width,
                         shape.height
                     )
-                } else if (spatial.type === 'target') {
+                }
+                if (spatial.type === 'target') {
                     context.fillStyle = 'yellow'
                     context.fillRect(
                         spatial.x + shape.relX,
@@ -544,6 +505,7 @@ export function gameStateRenderSystem(context: CanvasRenderingContext2D) {
         if (entity !== config.gameStateId) {
             continue
         }
+        // Render Game Over
         if (gameState.status === 'end') {
             context.clearRect(0, 0, config.canvasWidth, config.canvasHeight)
             context.fillStyle = '#000000'
@@ -551,16 +513,17 @@ export function gameStateRenderSystem(context: CanvasRenderingContext2D) {
 
             context.textAlign = 'center'
             const centerX = config.canvasWidth / 2
-            // Line 1: Game Over
+
             context.fillStyle = '#ffffff'
             context.font = '48px serif'
             context.fillText('Game Over', centerX, 200)
-            // Line 2: Press to Restart
+
             context.fillStyle = '#aaaaaa'
             context.font = '24px serif'
             context.fillText('Press Spacebar to Re-start', centerX, 260)
         }
 
+        // Render Win Game
         if (gameState.status === 'win') {
             context.clearRect(0, 0, config.canvasWidth, config.canvasHeight)
             context.fillStyle = '#000000'
@@ -568,11 +531,11 @@ export function gameStateRenderSystem(context: CanvasRenderingContext2D) {
 
             context.textAlign = 'center'
             const centerX = config.canvasWidth / 2
-            // Line 1: Game Over
+
             context.fillStyle = '#ffffff'
             context.font = '48px serif'
             context.fillText('You win the game!!!', centerX, 200)
-            // Line 2: Press to Restart
+
             context.fillStyle = '#aaaaaa'
             context.font = '24px serif'
             context.fillText('Press Spacebar to Re-start', centerX, 260)

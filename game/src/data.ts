@@ -2,7 +2,6 @@ import { config } from './config'
 import { spatialComponents, gridComponents, gameStateComponents } from './ecs'
 
 function initLevel1() {
-    // Clear out maps to ensure hot-reloading doesn't stack memory
     spatialComponents.clear()
     gridComponents.clear()
     gameStateComponents.clear()
@@ -15,7 +14,7 @@ function initLevel1() {
     })
 
     // ========================================================
-    // 1. HERO / PLAYER ENTITY (Dynamic, Grid Movable)
+    // 1. HERO / PLAYER ENTITY
     // ========================================================
     const heroGridX = 0
     const heroGridY = 0

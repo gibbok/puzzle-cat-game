@@ -275,7 +275,6 @@ export function gridInputSystem() {
                     console.log('player win level!!')
                     gameState.level++
                 }
-
                 if (gameState.level > gameState.finalLevel) {
                     console.log('player win game!!')
                 }

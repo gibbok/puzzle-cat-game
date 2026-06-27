@@ -265,8 +265,8 @@ function initLevel2() {
     // ========================================================
     // 1. HERO / PLAYER ENTITY (Dynamic, Grid Movable)
     // ========================================================
-    const heroGridX = 11
-    const heroGridY = 9
+    const heroGridX = 5
+    const heroGridY = 2
 
     // Grid locking system data
     gridComponents.set(config.heroId, {
@@ -329,13 +329,30 @@ function initLevel2() {
         orientation: 0,
         pivotGridX: 10,
         pivotGridY: 10,
-        armLength: 2,
+        armLength: 3,
     })
     syncRotatableLSpatial('shape-l-rotatable')
 
     // --- Rotation Blocker ---
-    spatialComponents.set('rotation-blocker', {
-        x: config.gridSize * 9,
+    spatialComponents.set('rotation-blocker-1', {
+        x: config.gridSize * 11,
+        y: config.gridSize * 9,
+        type: 'static',
+        width: config.gridSize,
+        height: config.gridSize,
+        shapes: [
+            {
+                relX: 0,
+                relY: 0,
+                width: config.gridSize,
+                height: config.gridSize,
+            },
+        ],
+    })
+
+    // --- Rotation Blocker ---
+    spatialComponents.set('rotation-blocker-2', {
+        x: config.gridSize * 10,
         y: config.gridSize * 9,
         type: 'static',
         width: config.gridSize,

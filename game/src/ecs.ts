@@ -154,6 +154,8 @@ function getRotationDirection(
         return null
     }
 
+    // Use the 2D cross product as a torque sign: pivot-to-contact vector
+    // crossed with push vector gives clockwise vs counterclockwise rotation.
     const torque = relativeGridX * deltaGridY - relativeGridY * deltaGridX
 
     if (torque === 0) {

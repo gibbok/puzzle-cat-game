@@ -9,7 +9,7 @@ export function initShapeComponents() {
 
     gameStateComponents.set(config.gameStateId, {
         status: 'play',
-        totalTarget: 1,
+        totalTarget: 2,
         collectedTarget: 0,
         level: 1,
         finalLevel: 2,
@@ -209,27 +209,35 @@ export function initShapeComponents() {
         ],
     })
 
-    // --- Shape Rectangle Target ---
-    spatialComponents.set('shape-rect-target', {
-        x: config.gridSize * 15,
+    // --- Shape Target ---
+    spatialComponents.set('shape-target-1', {
+        x: config.gridSize * 16,
         y: config.gridSize * 8,
         type: 'target',
-        width: config.gridSize * 3,
-        height: config.gridSize * 3,
+        width: config.gridSize,
+        height: config.gridSize,
         shapes: [
             {
-                // horizontal
                 relX: 0,
                 relY: 0,
-                width: config.gridSize * 3,
+                width: config.gridSize,
                 height: config.gridSize,
             },
+        ],
+    })
+
+    spatialComponents.set('shape-target-2', {
+        x: config.gridSize * 18,
+        y: config.gridSize * 6,
+        type: 'target',
+        width: config.gridSize,
+        height: config.gridSize,
+        shapes: [
             {
-                // vertical
-                relX: config.gridSize * 1,
-                relY: config.gridSize * 1,
+                relX: 0,
+                relY: 0,
                 width: config.gridSize,
-                height: config.gridSize * 2,
+                height: config.gridSize,
             },
         ],
     })

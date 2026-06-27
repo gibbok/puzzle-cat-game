@@ -267,7 +267,9 @@ export function gridInputSystem() {
             const { isTarget, isBlocked, isHole, pushedItems } =
                 evaluateMovement(entity, grid, nextGridX, nextGridY)
 
+            console.log('gameState', gameState)
             if (isTarget) {
+                debugger
                 if (gameState.collectedTarget < gameState.totalTarget) {
                     gameState.collectedTarget++
                 }

@@ -241,11 +241,9 @@ export function gridInputSystem() {
     for (const entity of playerTags) {
         const gameState = gameStateComponents.get(config.gameStateId)
         const playerSpatial = spatialComponents.get(entity)
-        if (!gameState || !playerSpatial) {
-            continue
-        }
         const grid = gridComponents.get(entity)
-        if (!grid || grid.isMoving) {
+
+        if (!gameState || !playerSpatial || !grid || grid.isMoving) {
             continue
         }
 
@@ -277,7 +275,6 @@ export function gridInputSystem() {
 
             if (isTarget && target) {
                 gameState.collectedTarget++
-                console.log('xxx tareget', target)
                 spatialComponents.delete(target)
             }
 

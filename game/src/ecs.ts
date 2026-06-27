@@ -362,6 +362,11 @@ export function gameStateSystem() {
             gameState.status = 'play'
             levels.level1()
         }
+
+        if (gameState.status === 'win' && keysPressed.Space) {
+            gameState.status = 'play'
+            levels.level1()
+        }
         if (gameState.collectedTarget === gameState.totalTarget) {
             const levelNumber = gameState.level + 1
             const key = `level${levelNumber}`

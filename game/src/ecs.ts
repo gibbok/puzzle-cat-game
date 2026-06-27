@@ -6,7 +6,9 @@ import type {
     GameStatus,
     Grid,
     Id,
+    Rotation,
     SpatialComponent,
+    Transition,
 } from './types'
 
 // Tags used by systems to query specific entity groups.
@@ -18,12 +20,231 @@ export const playerTags = new Set<Id>([config.heroId])
 export const spatialComponents = new Map<Id, SpatialComponent>()
 export const collisionComponents = new Map<Id, CollisionInfo>()
 export const gameStateComponents = new Map<Id, GameStatus>()
+export const transitionComponents = new Map<Id, Transition>()
+export const rotationComponents = new Map<Id, Rotation>()
 
 // Grid components track tile positions plus in-flight movement targets.
 export const gridComponents = new Map<Id, Grid>()
 
 // Load the first level after component stores exist.
 levels.level1()
+
+function hasActiveTransition(): boolean {
+    for (const transition of transitionComponents.values()) {
+        if (transition.type === 'fade-in') {
+            return true
+        }
+    }
+
+    return false
+}
+
+function startFadeInTransition() {
+    transitionComponents.set(config.transitionId, {
+        type: 'fade-in',
+        alpha: 1,
+        speed: config.levelFadeSpeed,
+    })
+}
+
+function loadLevelWithFade(levelLoader: () => void) {
+    levelLoader()
+    startFadeInTransition()
+}
+
+type GridCell = {
+    gridX: number
+    gridY: number
+}
+
+function getRotatableLCells(rotation: Rotation): GridCell[] {
+    const cells: GridCell[] = [
+        {
+            gridX: rotation.pivotGridX,
+            gridY: rotation.pivotGridY,
+        },
+    ]
+
+    const armDirections = {
+        0: [
+            { gridX: 1, gridY: 0 },
+            { gridX: 0, gridY: 1 },
+        ],
+        1: [
+            { gridX: 0, gridY: 1 },
+            { gridX: -1, gridY: 0 },
+        ],
+        2: [
+            { gridX: -1, gridY: 0 },
+            { gridX: 0, gridY: -1 },
+        ],
+        3: [
+            { gridX: 0, gridY: -1 },
+            { gridX: 1, gridY: 0 },
+        ],
+    }[rotation.orientation]
+
+    for (const direction of armDirections) {
+        for (let distance = 1; distance < rotation.armLength; distance++) {
+            cells.push({
+                gridX: rotation.pivotGridX + direction.gridX * distance,
+                gridY: rotation.pivotGridY + direction.gridY * distance,
+            })
+        }
+    }
+
+    return cells
+}
+
+function createSpatialFromCells(cells: GridCell[]): SpatialComponent {
+    const minGridX = Math.min(...cells.map((cell) => cell.gridX))
+    const maxGridX = Math.max(...cells.map((cell) => cell.gridX))
+    const minGridY = Math.min(...cells.map((cell) => cell.gridY))
+    const maxGridY = Math.max(...cells.map((cell) => cell.gridY))
+
+    return {
+        x: minGridX * config.gridSize,
+        y: minGridY * config.gridSize,
+        type: 'movable',
+        width: (maxGridX - minGridX + 1) * config.gridSize,
+        height: (maxGridY - minGridY + 1) * config.gridSize,
+        shapes: cells.map((cell) => ({
+            relX: (cell.gridX - minGridX) * config.gridSize,
+            relY: (cell.gridY - minGridY) * config.gridSize,
+            width: config.gridSize,
+            height: config.gridSize,
+        })),
+    }
+}
+
+export function syncRotatableLSpatial(entity: Id) {
+    const rotation = rotationComponents.get(entity)
+
+    if (!rotation) {
+        return
+    }
+
+    spatialComponents.set(
+        entity,
+        createSpatialFromCells(getRotatableLCells(rotation))
+    )
+}
+
+function getRotationDirection(
+    rotation: Rotation,
+    contactGridX: number,
+    contactGridY: number,
+    deltaGridX: number,
+    deltaGridY: number
+): -1 | 1 | null {
+    const relativeGridX = contactGridX - rotation.pivotGridX
+    const relativeGridY = contactGridY - rotation.pivotGridY
+
+    if (relativeGridX === 0 && relativeGridY === 0) {
+        return null
+    }
+
+    const isHorizontalArm = relativeGridY === 0
+    const isVerticalArm = relativeGridX === 0
+    const isTangentPush =
+        (isHorizontalArm && deltaGridY !== 0) ||
+        (isVerticalArm && deltaGridX !== 0)
+
+    if (!isTangentPush) {
+        return null
+    }
+
+    // Use the 2D cross product as a torque sign: pivot-to-contact vector
+    // crossed with push vector gives clockwise vs counterclockwise rotation.
+    const torque = relativeGridX * deltaGridY - relativeGridY * deltaGridX
+
+    if (torque === 0) {
+        return null
+    }
+
+    return torque > 0 ? 1 : -1
+}
+
+function isWithinCanvas(spatial: SpatialComponent): boolean {
+    return (
+        spatial.x >= 0 &&
+        spatial.x + spatial.width <= config.canvasWidth &&
+        spatial.y >= 0 &&
+        spatial.y + spatial.height <= config.canvasHeight
+    )
+}
+
+function canPlaceSpatial(
+    entity: Id,
+    playerEntity: Id,
+    proposedSpatial: SpatialComponent
+): boolean {
+    if (!isWithinCanvas(proposedSpatial)) {
+        return false
+    }
+
+    for (const [otherId, otherSpatial] of spatialComponents.entries()) {
+        if (otherId === entity || otherId === playerEntity) {
+            continue
+        }
+
+        if (
+            detectCollision(
+                { x: proposedSpatial.x, y: proposedSpatial.y },
+                proposedSpatial,
+                otherSpatial
+            )
+        ) {
+            return false
+        }
+    }
+
+    return true
+}
+
+function tryRotateMovableItem(
+    entity: Id,
+    playerEntity: Id,
+    contactGridX: number,
+    contactGridY: number,
+    deltaGridX: number,
+    deltaGridY: number
+): boolean {
+    const rotation = rotationComponents.get(entity)
+
+    if (!rotation) {
+        return false
+    }
+
+    const rotationDirection = getRotationDirection(
+        rotation,
+        contactGridX,
+        contactGridY,
+        deltaGridX,
+        deltaGridY
+    )
+
+    if (!rotationDirection) {
+        return false
+    }
+
+    const nextOrientation = ((rotation.orientation + rotationDirection + 4) %
+        4) as Rotation['orientation']
+    const nextRotation = {
+        ...rotation,
+        orientation: nextOrientation,
+    }
+    const nextSpatial = createSpatialFromCells(getRotatableLCells(nextRotation))
+
+    if (!canPlaceSpatial(entity, playerEntity, nextSpatial)) {
+        return false
+    }
+
+    rotation.orientation = nextOrientation
+    spatialComponents.set(entity, nextSpatial)
+
+    return true
+}
 
 // ==========================================
 // MOVEMENT SYSTEMS
@@ -198,6 +419,24 @@ function evaluateMovement(
                 }
             }
             if (otherSpatial.type === 'movable') {
+                if (rotationComponents.has(otherEntityId)) {
+                    tryRotateMovableItem(
+                        otherEntityId,
+                        entity,
+                        nextGridX,
+                        nextGridY,
+                        deltaGridX,
+                        deltaGridY
+                    )
+
+                    return {
+                        collectedTargetId: null,
+                        isBlocked: true,
+                        enteredHole: false,
+                        pushedMovables,
+                    }
+                }
+
                 const pushResult = canPushMovableItem(
                     otherEntityId,
                     deltaGridX,
@@ -232,6 +471,10 @@ function evaluateMovement(
 }
 
 export function gridInputSystem() {
+    if (hasActiveTransition()) {
+        return
+    }
+
     for (const entity of playerTags) {
         const gameState = gameStateComponents.get(config.gameStateId)
         const playerSpatial = spatialComponents.get(entity)
@@ -283,6 +526,7 @@ export function gridInputSystem() {
 
                 if (gameState) {
                     gameState.status = 'end'
+                    startFadeInTransition()
                 }
             } else if (!isBlocked) {
                 grid.targetGridX = nextGridX
@@ -348,25 +592,47 @@ export function gameStateSystem() {
         }
         if (gameState.status === 'end' && keysPressed.Space) {
             gameState.status = 'play'
-            levels.level1()
+            loadLevelWithFade(levels.level1)
+            break
         }
 
         if (gameState.status === 'win' && keysPressed.Space) {
             gameState.status = 'play'
-            levels.level1()
+            loadLevelWithFade(levels.level1)
+            break
         }
 
-        if (gameState.collectedTarget === gameState.totalTarget) {
+        if (
+            gameState.status === 'play' &&
+            gameState.collectedTarget === gameState.totalTarget
+        ) {
             const levelNumber = gameState.level + 1
             const nextLevelKey = `level${levelNumber}`
             if (nextLevelKey in levels) {
-                levels[nextLevelKey]()
+                loadLevelWithFade(levels[nextLevelKey])
+                break
             } else {
                 gameState.status = 'win'
+                startFadeInTransition()
             }
         }
     }
 }
+
+export function transitionSystem() {
+    for (const [entity, transition] of transitionComponents.entries()) {
+        if (transition.type !== 'fade-in') {
+            continue
+        }
+
+        transition.alpha -= transition.speed
+
+        if (transition.alpha <= 0) {
+            transitionComponents.delete(entity)
+        }
+    }
+}
+
 // ==========================================
 // COLLISION MANAGEMENT SYSTEM
 // ==========================================
@@ -535,5 +801,16 @@ export function gameStateRenderSystem(context: CanvasRenderingContext2D) {
             context.font = '24px serif'
             context.fillText('Press Spacebar to Re-start', centerX, 260)
         }
+    }
+}
+
+export function transitionRenderSystem(context: CanvasRenderingContext2D) {
+    for (const transition of transitionComponents.values()) {
+        if (transition.type !== 'fade-in') {
+            continue
+        }
+
+        context.fillStyle = `rgba(0, 0, 0, ${Math.max(0, transition.alpha)})`
+        context.fillRect(0, 0, config.canvasWidth, config.canvasHeight)
     }
 }

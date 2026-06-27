@@ -1,10 +1,17 @@
 import { config } from './config'
-import { spatialComponents, gridComponents, gameStateComponents } from './ecs'
+import {
+    spatialComponents,
+    gridComponents,
+    gameStateComponents,
+    rotationComponents,
+    syncRotatableLSpatial,
+} from './ecs'
 
 function initLevel1() {
     spatialComponents.clear()
     gridComponents.clear()
     gameStateComponents.clear()
+    rotationComponents.clear()
 
     gameStateComponents.set(config.gameStateId, {
         status: 'play',
@@ -246,6 +253,7 @@ function initLevel2() {
     spatialComponents.clear()
     gridComponents.clear()
     gameStateComponents.clear()
+    rotationComponents.clear()
 
     gameStateComponents.set(config.gameStateId, {
         status: 'play',
@@ -257,8 +265,8 @@ function initLevel2() {
     // ========================================================
     // 1. HERO / PLAYER ENTITY (Dynamic, Grid Movable)
     // ========================================================
-    const heroGridX = 0
-    const heroGridY = 0
+    const heroGridX = 5
+    const heroGridY = 2
 
     // Grid locking system data
     gridComponents.set(config.heroId, {
@@ -312,6 +320,49 @@ function initLevel2() {
                 relY: config.gridSize,
                 width: config.gridSize,
                 height: config.gridSize * 3,
+            },
+        ],
+    })
+
+    // --- Rotatable Shape L ---
+    rotationComponents.set('shape-l-rotatable', {
+        orientation: 0,
+        pivotGridX: 10,
+        pivotGridY: 10,
+        armLength: 3,
+    })
+    syncRotatableLSpatial('shape-l-rotatable')
+
+    // --- Rotation Blocker ---
+    spatialComponents.set('rotation-blocker-1', {
+        x: config.gridSize * 11,
+        y: config.gridSize * 9,
+        type: 'static',
+        width: config.gridSize,
+        height: config.gridSize,
+        shapes: [
+            {
+                relX: 0,
+                relY: 0,
+                width: config.gridSize,
+                height: config.gridSize,
+            },
+        ],
+    })
+
+    // --- Rotation Blocker ---
+    spatialComponents.set('rotation-blocker-2', {
+        x: config.gridSize * 10,
+        y: config.gridSize * 9,
+        type: 'static',
+        width: config.gridSize,
+        height: config.gridSize,
+        shapes: [
+            {
+                relX: 0,
+                relY: 0,
+                width: config.gridSize,
+                height: config.gridSize,
             },
         ],
     })

@@ -35,3 +35,16 @@ export type GameStatus = {
     totalTarget: number
     level: number
 }
+
+export type Transition = {
+    type: 'fade-in'
+    alpha: number
+    speed: number
+}
+
+export type Rotation = {
+    orientation: 0 | 1 | 2 | 3
+    pivotGridX: number
+    pivotGridY: number
+    armLength: number
+}

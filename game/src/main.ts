@@ -6,6 +6,8 @@ import {
     gridMovementSystem,
     gameStateRenderSystem,
     gameStateSystem,
+    transitionRenderSystem,
+    transitionSystem,
 } from './ecs'
 import './style.css'
 
@@ -14,11 +16,13 @@ function update(context: CanvasRenderingContext2D) {
     gridInputSystem()
     gridMovementSystem()
     gameStateSystem()
+    transitionSystem()
 
     drawBackground(context)
     drawGrid(context)
     shapeRenderSystem(context)
     gameStateRenderSystem(context)
+    transitionRenderSystem(context)
 }
 
 function gameLoop(context: CanvasRenderingContext2D) {

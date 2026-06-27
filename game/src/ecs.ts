@@ -261,19 +261,26 @@ export function gridInputSystem() {
                 playerSpatial.height
             )
         ) {
-            const { isBlocked, isHole, pushedItems } = evaluateMovement(
-                entity,
-                grid,
-                nextGridX,
-                nextGridY
-            )
+            const { isTarget, isBlocked, isHole, pushedItems } =
+                evaluateMovement(entity, grid, nextGridX, nextGridY)
+
+            const gameState = gameStateComponents.get(config.gameStateId)
+            if (gameState && isTarget) {
+                gameState.collectedTarget++
+                console.log(
+                    'gameState.collectedTarget',
+                    gameState.collectedTarget
+                )
+                if (gameState.collectedTarget === gameState.totalTarget) {
+                    console.log('player win!!')
+                }
+            }
 
             if (isHole) {
                 grid.targetGridX = nextGridX
                 grid.targetGridY = nextGridY
                 grid.isMoving = true
 
-                const gameState = gameStateComponents.get(config.gameStateId)
                 if (gameState) {
                     gameState.status = 'end'
                 }

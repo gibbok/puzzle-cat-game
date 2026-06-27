@@ -9,6 +9,8 @@ export function initShapeComponents() {
 
     gameStateComponents.set(config.gameStateId, {
         status: 'play',
+        totalTarget: 1,
+        collectedTarget: 0,
     })
 
     // ========================================================

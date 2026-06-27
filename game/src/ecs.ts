@@ -341,15 +341,19 @@ export function gameStateSystem() {
         if (entity !== config.gameStateId) {
             continue
         }
+        // Interaction Game Over screen.
         if (gameState.status === 'end' && keysPressed.Space) {
             gameState.status = 'play'
             levels.level1()
         }
 
+        // Interaction win Game.
         if (gameState.status === 'win' && keysPressed.Space) {
             gameState.status = 'play'
             levels.level1()
         }
+
+        // Interaction win Level.
         if (gameState.collectedTarget === gameState.totalTarget) {
             const levelNumber = gameState.level + 1
             const key = `level${levelNumber}`

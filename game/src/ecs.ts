@@ -343,19 +343,19 @@ export function gameStateSystem() {
         if (entity !== config.gameStateId) {
             continue
         }
-        // Interaction Game Over screen.
+        // Interaction Game Over screen
         if (gameState.status === 'end' && keysPressed.Space) {
             gameState.status = 'play'
             levels.level1()
         }
 
-        // Interaction win Game.
+        // Interaction win Game
         if (gameState.status === 'win' && keysPressed.Space) {
             gameState.status = 'play'
             levels.level1()
         }
 
-        // Interaction win Level.
+        // Interaction win Level
         if (gameState.collectedTarget === gameState.totalTarget) {
             const levelNumber = gameState.level + 1
             const key = `level${levelNumber}`
@@ -439,7 +439,7 @@ export function shapeRenderSystem(context: CanvasRenderingContext2D) {
 
         const shapes = spatial.shapes
         for (const shape of shapes) {
-            // Render hero.
+            // Render hero
             if (entity === config.heroId) {
                 context.fillStyle = 'peru'
                 context.fillRect(
@@ -505,7 +505,7 @@ export function gameStateRenderSystem(context: CanvasRenderingContext2D) {
         if (entity !== config.gameStateId) {
             continue
         }
-        // Render Game Over.
+        // Render Game Over
         if (gameState.status === 'end') {
             context.clearRect(0, 0, config.canvasWidth, config.canvasHeight)
             context.fillStyle = '#000000'
@@ -513,17 +513,17 @@ export function gameStateRenderSystem(context: CanvasRenderingContext2D) {
 
             context.textAlign = 'center'
             const centerX = config.canvasWidth / 2
-            // Line 1: Game Over
+
             context.fillStyle = '#ffffff'
             context.font = '48px serif'
             context.fillText('Game Over', centerX, 200)
-            // Line 2: Press to Restart
+
             context.fillStyle = '#aaaaaa'
             context.font = '24px serif'
             context.fillText('Press Spacebar to Re-start', centerX, 260)
         }
 
-        // Render Win Game.
+        // Render Win Game
         if (gameState.status === 'win') {
             context.clearRect(0, 0, config.canvasWidth, config.canvasHeight)
             context.fillStyle = '#000000'
@@ -531,11 +531,11 @@ export function gameStateRenderSystem(context: CanvasRenderingContext2D) {
 
             context.textAlign = 'center'
             const centerX = config.canvasWidth / 2
-            // Line 1: Game Over
+
             context.fillStyle = '#ffffff'
             context.font = '48px serif'
             context.fillText('You win the game!!!', centerX, 200)
-            // Line 2: Press to Restart
+
             context.fillStyle = '#aaaaaa'
             context.font = '24px serif'
             context.fillText('Press Spacebar to Re-start', centerX, 260)

@@ -473,11 +473,13 @@ export function shapeRenderSystem(context: CanvasRenderingContext2D) {
     for (const [entity, spatial] of spatialComponents.entries()) {
         const isColliding = collisionComponents.has(entity)
 
+        // Render bounding boxes.
         context.strokeStyle = 'green'
         context.strokeRect(spatial.x, spatial.y, spatial.width, spatial.height)
 
         const shapes = spatial.shapes
         for (const shape of shapes) {
+            // Render hero.
             if (entity === config.heroId) {
                 context.fillStyle = 'peru'
                 context.fillRect(
@@ -495,7 +497,8 @@ export function shapeRenderSystem(context: CanvasRenderingContext2D) {
                         shape.width,
                         shape.height
                     )
-                } else if (spatial.type === 'hole') {
+                }
+                if (spatial.type === 'hole') {
                     context.fillStyle = 'rgba(255, 255, 255, 0.5)'
                     context.fillRect(
                         spatial.x + shape.relX,
@@ -503,7 +506,8 @@ export function shapeRenderSystem(context: CanvasRenderingContext2D) {
                         shape.width,
                         shape.height
                     )
-                } else if (spatial.type === 'static') {
+                }
+                if (spatial.type === 'static') {
                     context.fillStyle = 'rgba(0, 0, 255, 0.5)'
                     context.fillRect(
                         spatial.x + shape.relX,
@@ -511,7 +515,8 @@ export function shapeRenderSystem(context: CanvasRenderingContext2D) {
                         shape.width,
                         shape.height
                     )
-                } else if (spatial.type === 'target') {
+                }
+                if (spatial.type === 'target') {
                     context.fillStyle = 'yellow'
                     context.fillRect(
                         spatial.x + shape.relX,

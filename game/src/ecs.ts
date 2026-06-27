@@ -232,7 +232,8 @@ function evaluateMovement(
 export function gridInputSystem() {
     for (const entity of playerTags) {
         const gameState = gameStateComponents.get(config.gameStateId)
-        if (!gameState) {
+        const playerSpatial = spatialComponents.get(entity)
+        if (!gameState || !playerSpatial) {
             continue
         }
         const grid = gridComponents.get(entity)
@@ -254,9 +255,7 @@ export function gridInputSystem() {
         }
 
         // Only handle valid shifts that are within canvas bounds
-        const playerSpatial = spatialComponents.get(entity)
         if (
-            playerSpatial &&
             (nextGridX !== grid.gridX || nextGridY !== grid.gridY) &&
             isWithinBounds(
                 nextGridX,

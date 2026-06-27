@@ -231,6 +231,10 @@ function evaluateMovement(
 
 export function gridInputSystem() {
     for (const entity of playerTags) {
+        const gameState = gameStateComponents.get(config.gameStateId)
+        if (!gameState) {
+            continue
+        }
         const grid = gridComponents.get(entity)
         if (!grid || grid.isMoving) {
             continue
@@ -264,15 +268,17 @@ export function gridInputSystem() {
             const { isTarget, isBlocked, isHole, pushedItems } =
                 evaluateMovement(entity, grid, nextGridX, nextGridY)
 
-            const gameState = gameStateComponents.get(config.gameStateId)
-            if (gameState && isTarget) {
-                gameState.collectedTarget++
-                console.log(
-                    'gameState.collectedTarget',
-                    gameState.collectedTarget
-                )
+            if (isTarget) {
+                if (gameState.collectedTarget < gameState.totalTarget) {
+                    gameState.collectedTarget++
+                }
                 if (gameState.collectedTarget === gameState.totalTarget) {
-                    console.log('player win!!')
+                    console.log('player win level!!')
+                    gameState.level++
+                }
+
+                if (gameState.level > gameState.finalLevel) {
+                    console.log('player win game!!')
                 }
             }
 

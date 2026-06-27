@@ -33,4 +33,6 @@ export type GameStatus = {
     status: 'play' | 'end'
     totalTarget: number
     collectedTarget: number
+    level: number
+    finalLevel: number
 }

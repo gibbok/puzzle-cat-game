@@ -11,6 +11,8 @@ export function initShapeComponents() {
         status: 'play',
         totalTarget: 1,
         collectedTarget: 0,
+        level: 1,
+        finalLevel: 2,
     })
 
     // ========================================================

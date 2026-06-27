@@ -270,6 +270,7 @@ export function gridInputSystem() {
                 pushedItems,
             } = evaluateMovement(entity, grid, nextGridX, nextGridY)
 
+            // Remove target when hero get it
             if (target) {
                 gameState.collectedTarget++
                 spatialComponents.delete(target)
@@ -302,12 +303,9 @@ export function gridInputSystem() {
 
 export function gridMovementSystem() {
     for (const [entity, grid] of gridComponents.entries()) {
-        if (!grid.isMoving) {
-            continue
-        }
-
         const spatial = spatialComponents.get(entity)
-        if (!spatial) {
+
+        if (!spatial || !grid.isMoving) {
             continue
         }
 

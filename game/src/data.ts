@@ -182,7 +182,7 @@ function initLevel1() {
         ],
     })
 
-    // --- Shape L Hole ---
+    // --- Shape T Hole ---
     spatialComponents.set('shape-t-hole', {
         x: config.gridSize * 12,
         y: config.gridSize * 8,
@@ -242,7 +242,7 @@ function initLevel1() {
 }
 
 function initLevel2() {
-    // Clear out maps to ensure hot-reloading doesn't stack memory
+    // Clear maps before rebuilding the level so hot reloads do not duplicate entities.
     spatialComponents.clear()
     gridComponents.clear()
     gameStateComponents.clear()

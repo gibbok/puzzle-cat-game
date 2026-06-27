@@ -4,6 +4,6 @@ export const config = {
     heroId: 'hero',
     gameStateId: 'game-state',
     gridSize: gridSize,
-    canvasWidth: gridSize * 30, // 1920
+    canvasWidth: gridSize * 30, // 960
     canvasHeight: gridSize * 20, // 640
 }

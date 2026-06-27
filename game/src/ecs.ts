@@ -9,7 +9,7 @@ import type {
     SpatialComponent,
 } from './types'
 
-// Tags (used to query specific entity types)
+// Tags used by systems to query specific entity groups.
 export const playerTags = new Set<Id>([config.heroId])
 
 // ==========================================
@@ -19,10 +19,10 @@ export const spatialComponents = new Map<Id, SpatialComponent>()
 export const collisionComponents = new Map<Id, CollisionInfo>()
 export const gameStateComponents = new Map<Id, GameStatus>()
 
-// Grid components handling destination and locking logic
+// Grid components track tile positions plus in-flight movement targets.
 export const gridComponents = new Map<Id, Grid>()
 
-// Initialize your basic shapes map data
+// Load the first level after component stores exist.
 levels.level1()
 
 // ==========================================
@@ -66,8 +66,8 @@ function getOrCreateGridComponent(entity: Id, defaultSpeed: number): Grid {
 
 function canPushMovableItem(
     movableId: Id,
-    dx: number,
-    dy: number,
+    deltaGridX: number,
+    deltaGridY: number,
     playerEntity: Id,
     defaultSpeed: number
 ): { success: boolean; targetGridX: number; targetGridY: number } {
@@ -81,10 +81,10 @@ function canPushMovableItem(
     }
 
     const movableGrid = getOrCreateGridComponent(movableId, defaultSpeed)
-    const targetGridX = movableGrid.gridX + dx
-    const targetGridY = movableGrid.gridY + dy
+    const targetGridX = movableGrid.gridX + deltaGridX
+    const targetGridY = movableGrid.gridY + deltaGridY
 
-    // 1. Boundary check using the width and height of the compound shape
+    // The movable's full bounding box must stay inside the canvas.
     if (
         !isWithinBounds(
             targetGridX,
@@ -100,8 +100,7 @@ function canPushMovableItem(
         }
     }
 
-    // 2. Obstacle collision check
-    const nextPos = {
+    const targetPixelPosition = {
         x: targetGridX * config.gridSize,
         y: targetGridY * config.gridSize,
     }
@@ -111,7 +110,9 @@ function canPushMovableItem(
             continue
         }
 
-        if (detectCollision(nextPos, movableSpatial, otherSpatial)) {
+        if (
+            detectCollision(targetPixelPosition, movableSpatial, otherSpatial)
+        ) {
             return {
                 success: false,
                 targetGridX: 0,
@@ -133,12 +134,12 @@ function evaluateMovement(
     nextGridX: number,
     nextGridY: number
 ): {
-    targetEntity: string | null
+    collectedTargetId: string | null
     isBlocked: boolean
-    isHole: boolean
-    pushedItems: Map<Id, { targetGridX: number; targetGridY: number }>
+    enteredHole: boolean
+    pushedMovables: Map<Id, { targetGridX: number; targetGridY: number }>
 } {
-    const pushedItems = new Map<
+    const pushedMovables = new Map<
         Id,
         { targetGridX: number; targetGridY: number }
     >()
@@ -146,10 +147,10 @@ function evaluateMovement(
 
     if (!playerSpatial) {
         return {
-            targetEntity: null,
+            collectedTargetId: null,
             isBlocked: true,
-            isHole: false,
-            pushedItems,
+            enteredHole: false,
+            pushedMovables,
         }
     }
 
@@ -157,64 +158,64 @@ function evaluateMovement(
         x: nextGridX * config.gridSize,
         y: nextGridY * config.gridSize,
     }
-    const dx = nextGridX - grid.gridX
-    const dy = nextGridY - grid.gridY
+    const deltaGridX = nextGridX - grid.gridX
+    const deltaGridY = nextGridY - grid.gridY
 
-    for (const [nextId, nextSpatial] of spatialComponents.entries()) {
-        if (nextId === entity) {
+    for (const [otherEntityId, otherSpatial] of spatialComponents.entries()) {
+        if (otherEntityId === entity) {
             continue
         }
 
         const hasCollision = detectCollision(
             playerNextPos,
             playerSpatial,
-            nextSpatial
+            otherSpatial
         )
 
         if (hasCollision) {
-            if (nextSpatial.type === 'static') {
+            if (otherSpatial.type === 'static') {
                 return {
-                    targetEntity: null,
+                    collectedTargetId: null,
                     isBlocked: true,
-                    isHole: false,
-                    pushedItems,
+                    enteredHole: false,
+                    pushedMovables,
                 }
             }
-            if (nextSpatial.type === 'hole') {
+            if (otherSpatial.type === 'hole') {
                 return {
-                    targetEntity: null,
+                    collectedTargetId: null,
                     isBlocked: true,
-                    isHole: true,
-                    pushedItems,
+                    enteredHole: true,
+                    pushedMovables,
                 }
             }
-            if (nextSpatial.type === 'target') {
+            if (otherSpatial.type === 'target') {
                 return {
-                    targetEntity: nextId,
+                    collectedTargetId: otherEntityId,
                     isBlocked: false,
-                    isHole: false,
-                    pushedItems,
+                    enteredHole: false,
+                    pushedMovables,
                 }
             }
-            if (nextSpatial.type === 'movable') {
+            if (otherSpatial.type === 'movable') {
                 const pushResult = canPushMovableItem(
-                    nextId,
-                    dx,
-                    dy,
+                    otherEntityId,
+                    deltaGridX,
+                    deltaGridY,
                     entity,
                     grid.speed
                 )
 
                 if (!pushResult.success) {
                     return {
-                        targetEntity: null,
+                        collectedTargetId: null,
                         isBlocked: true,
-                        isHole: false,
-                        pushedItems,
+                        enteredHole: false,
+                        pushedMovables,
                     }
                 }
 
-                pushedItems.set(nextId, {
+                pushedMovables.set(otherEntityId, {
                     targetGridX: pushResult.targetGridX,
                     targetGridY: pushResult.targetGridY,
                 })
@@ -223,10 +224,10 @@ function evaluateMovement(
     }
 
     return {
-        targetEntity: null,
+        collectedTargetId: null,
         isBlocked: false,
-        isHole: false,
-        pushedItems,
+        enteredHole: false,
+        pushedMovables,
     }
 }
 
@@ -264,19 +265,18 @@ export function gridInputSystem() {
             )
         ) {
             const {
-                targetEntity: target,
+                collectedTargetId,
                 isBlocked,
-                isHole,
-                pushedItems,
+                enteredHole,
+                pushedMovables,
             } = evaluateMovement(entity, grid, nextGridX, nextGridY)
 
-            // Remove target when hero get it
-            if (target) {
+            if (collectedTargetId) {
                 gameState.collectedTarget++
-                spatialComponents.delete(target)
+                spatialComponents.delete(collectedTargetId)
             }
 
-            if (isHole) {
+            if (enteredHole) {
                 grid.targetGridX = nextGridX
                 grid.targetGridY = nextGridY
                 grid.isMoving = true
@@ -290,11 +290,14 @@ export function gridInputSystem() {
                 grid.isMoving = true
 
                 // Move all pushed blocks in lockstep
-                for (const [movableId, targetGrid] of pushedItems.entries()) {
-                    const mGrid = gridComponents.get(movableId)!
-                    mGrid.targetGridX = targetGrid.targetGridX
-                    mGrid.targetGridY = targetGrid.targetGridY
-                    mGrid.isMoving = true
+                for (const [
+                    movableId,
+                    targetGrid,
+                ] of pushedMovables.entries()) {
+                    const movableGrid = gridComponents.get(movableId)!
+                    movableGrid.targetGridX = targetGrid.targetGridX
+                    movableGrid.targetGridY = targetGrid.targetGridY
+                    movableGrid.isMoving = true
                 }
             }
         }
@@ -309,7 +312,7 @@ export function gridMovementSystem() {
             continue
         }
 
-        // Convert grid coordinate values directly to true screen pixels
+        // Convert grid coordinates to the pixel position that movement eases toward.
         const targetPixelX = grid.targetGridX * config.gridSize
         const targetPixelY = grid.targetGridY * config.gridSize
 
@@ -326,7 +329,7 @@ export function gridMovementSystem() {
             spatial.y = Math.max(spatial.y - grid.speed, targetPixelY)
         }
 
-        // Snapping and lock resolution once alignment completes
+        // Snap exactly to the grid when movement completes to avoid drift.
         if (spatial.x === targetPixelX && spatial.y === targetPixelY) {
             spatial.x = targetPixelX
             spatial.y = targetPixelY
@@ -343,24 +346,21 @@ export function gameStateSystem() {
         if (entity !== config.gameStateId) {
             continue
         }
-        // Interaction Game Over screen
         if (gameState.status === 'end' && keysPressed.Space) {
             gameState.status = 'play'
             levels.level1()
         }
 
-        // Interaction win Game
         if (gameState.status === 'win' && keysPressed.Space) {
             gameState.status = 'play'
             levels.level1()
         }
 
-        // Interaction win Level
         if (gameState.collectedTarget === gameState.totalTarget) {
             const levelNumber = gameState.level + 1
-            const key = `level${levelNumber}`
-            if (key in levels) {
-                levels[key]()
+            const nextLevelKey = `level${levelNumber}`
+            if (nextLevelKey in levels) {
+                levels[nextLevelKey]()
             } else {
                 gameState.status = 'win'
             }
@@ -404,6 +404,8 @@ export function detectCollision(
         return false
     }
 
+    // Compound pieces use one broad bounding box and several inner rectangles.
+    // Check the cheap outer box first, then confirm against the real shape parts.
     for (const innerA of shapeA.shapes) {
         for (const innerB of shapeB.shapes) {
             const innerOverlap = detectAABBOverlap(
@@ -429,6 +431,21 @@ export function detectCollision(
 // RENDERING SYSTEM
 // ==========================================
 
+function fillShapePart(
+    context: CanvasRenderingContext2D,
+    spatial: SpatialComponent,
+    shape: SpatialComponent['shapes'][number],
+    fillStyle: string
+) {
+    context.fillStyle = fillStyle
+    context.fillRect(
+        spatial.x + shape.relX,
+        spatial.y + shape.relY,
+        shape.width,
+        shape.height
+    )
+}
+
 export function shapeRenderSystem(context: CanvasRenderingContext2D) {
     for (const [entity, spatial] of spatialComponents.entries()) {
         const isColliding = collisionComponents.has(entity)
@@ -439,62 +456,40 @@ export function shapeRenderSystem(context: CanvasRenderingContext2D) {
 
         const shapes = spatial.shapes
         for (const shape of shapes) {
-            // Render hero
             if (entity === config.heroId) {
-                context.fillStyle = 'peru'
-                context.fillRect(
-                    spatial.x + shape.relX,
-                    spatial.y + shape.relY,
-                    shape.width,
-                    shape.height
-                )
+                fillShapePart(context, spatial, shape, 'peru')
             } else {
                 if (spatial.type === 'movable') {
-                    context.fillStyle = 'rgba(0, 255, 255, 0.5)'
-                    context.fillRect(
-                        spatial.x + shape.relX,
-                        spatial.y + shape.relY,
-                        shape.width,
-                        shape.height
+                    fillShapePart(
+                        context,
+                        spatial,
+                        shape,
+                        'rgba(0, 255, 255, 0.5)'
                     )
                 }
                 if (spatial.type === 'hole') {
-                    context.fillStyle = 'rgba(255, 255, 255, 0.5)'
-                    context.fillRect(
-                        spatial.x + shape.relX,
-                        spatial.y + shape.relY,
-                        shape.width,
-                        shape.height
+                    fillShapePart(
+                        context,
+                        spatial,
+                        shape,
+                        'rgba(255, 255, 255, 0.5)'
                     )
                 }
                 if (spatial.type === 'static') {
-                    context.fillStyle = 'rgba(0, 0, 255, 0.5)'
-                    context.fillRect(
-                        spatial.x + shape.relX,
-                        spatial.y + shape.relY,
-                        shape.width,
-                        shape.height
+                    fillShapePart(
+                        context,
+                        spatial,
+                        shape,
+                        'rgba(0, 0, 255, 0.5)'
                     )
                 }
                 if (spatial.type === 'target') {
-                    context.fillStyle = 'yellow'
-                    context.fillRect(
-                        spatial.x + shape.relX,
-                        spatial.y + shape.relY,
-                        shape.width,
-                        shape.height
-                    )
+                    fillShapePart(context, spatial, shape, 'yellow')
                 }
             }
 
             if (isColliding) {
-                context.fillStyle = 'rgba(255, 0, 0, 0.4)'
-                context.fillRect(
-                    spatial.x + shape.relX,
-                    spatial.y + shape.relY,
-                    shape.width,
-                    shape.height
-                )
+                fillShapePart(context, spatial, shape, 'rgba(255, 0, 0, 0.4)')
             }
         }
     }

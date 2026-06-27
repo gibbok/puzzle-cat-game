@@ -329,26 +329,26 @@ function initLevel2() {
         orientation: 0,
         pivotGridX: 10,
         pivotGridY: 10,
-        armLength: 3,
+        armLength: 2,
     })
     syncRotatableLSpatial('shape-l-rotatable')
 
-    // // --- Rotation Blocker ---
-    // spatialComponents.set('rotation-blocker', {
-    //     x: config.gridSize * 10,
-    //     y: config.gridSize * 8,
-    //     type: 'static',
-    //     width: config.gridSize,
-    //     height: config.gridSize,
-    //     shapes: [
-    //         {
-    //             relX: 0,
-    //             relY: 0,
-    //             width: config.gridSize,
-    //             height: config.gridSize,
-    //         },
-    //     ],
-    // })
+    // --- Rotation Blocker ---
+    spatialComponents.set('rotation-blocker', {
+        x: config.gridSize * 9,
+        y: config.gridSize * 9,
+        type: 'static',
+        width: config.gridSize,
+        height: config.gridSize,
+        shapes: [
+            {
+                relX: 0,
+                relY: 0,
+                width: config.gridSize,
+                height: config.gridSize,
+            },
+        ],
+    })
 
     // --- Shape Target ---
     spatialComponents.set('shape-target-1', {

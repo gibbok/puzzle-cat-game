@@ -133,8 +133,7 @@ function evaluateMovement(
     nextGridX: number,
     nextGridY: number
 ): {
-    target: string | null
-    isTarget: boolean
+    targetEntity: string | null
     isBlocked: boolean
     isHole: boolean
     pushedItems: Map<Id, { targetGridX: number; targetGridY: number }>
@@ -147,8 +146,7 @@ function evaluateMovement(
 
     if (!playerSpatial) {
         return {
-            target: null,
-            isTarget: false,
+            targetEntity: null,
             isBlocked: true,
             isHole: false,
             pushedItems,
@@ -176,8 +174,7 @@ function evaluateMovement(
         if (hasCollision) {
             if (nextSpatial.type === 'static') {
                 return {
-                    target: null,
-                    isTarget: false,
+                    targetEntity: null,
                     isBlocked: true,
                     isHole: false,
                     pushedItems,
@@ -185,8 +182,7 @@ function evaluateMovement(
             }
             if (nextSpatial.type === 'hole') {
                 return {
-                    target: null,
-                    isTarget: false,
+                    targetEntity: null,
                     isBlocked: true,
                     isHole: true,
                     pushedItems,
@@ -194,8 +190,7 @@ function evaluateMovement(
             }
             if (nextSpatial.type === 'target') {
                 return {
-                    target: nextId,
-                    isTarget: true,
+                    targetEntity: nextId,
                     isBlocked: false,
                     isHole: false,
                     pushedItems,
@@ -212,8 +207,7 @@ function evaluateMovement(
 
                 if (!pushResult.success) {
                     return {
-                        target: null,
-                        isTarget: false,
+                        targetEntity: null,
                         isBlocked: true,
                         isHole: false,
                         pushedItems,
@@ -229,8 +223,7 @@ function evaluateMovement(
     }
 
     return {
-        target: null,
-        isTarget: false,
+        targetEntity: null,
         isBlocked: false,
         isHole: false,
         pushedItems,
@@ -270,10 +263,14 @@ export function gridInputSystem() {
                 playerSpatial.height
             )
         ) {
-            const { target, isTarget, isBlocked, isHole, pushedItems } =
-                evaluateMovement(entity, grid, nextGridX, nextGridY)
+            const {
+                targetEntity: target,
+                isBlocked,
+                isHole,
+                pushedItems,
+            } = evaluateMovement(entity, grid, nextGridX, nextGridY)
 
-            if (isTarget && target) {
+            if (target) {
                 gameState.collectedTarget++
                 spatialComponents.delete(target)
             }

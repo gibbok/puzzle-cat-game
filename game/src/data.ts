@@ -1,7 +1,7 @@
 import { config } from './config'
 import { spatialComponents, gridComponents, gameStateComponents } from './ecs'
 
-export function initLevel1() {
+function initLevel1() {
     // Clear out maps to ensure hot-reloading doesn't stack memory
     spatialComponents.clear()
     gridComponents.clear()
@@ -243,7 +243,7 @@ export function initLevel1() {
     })
 }
 
-export function initLevel2() {
+function initLevel2() {
     // Clear out maps to ensure hot-reloading doesn't stack memory
     spatialComponents.clear()
     gridComponents.clear()
@@ -335,4 +335,9 @@ export function initLevel2() {
             },
         ],
     })
+}
+
+export const levels: Record<string, () => void> = {
+    level1: initLevel1,
+    level2: initLevel2,
 }

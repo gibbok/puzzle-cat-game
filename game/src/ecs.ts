@@ -1,5 +1,5 @@
 import { config } from './config'
-import { initLevel1, initLevel2 } from './data'
+import { levels } from './data'
 import { keysPressed } from './keyboard'
 import type {
     CollisionData,
@@ -23,7 +23,7 @@ export const gameStateComponents = new Map<Id, GameStatus>()
 export const gridComponents = new Map<Id, Grid>()
 
 // Initialize your basic shapes map data
-initLevel1()
+levels.level1()
 
 // ==========================================
 // MOVEMENT SYSTEMS
@@ -278,7 +278,11 @@ export function gridInputSystem() {
                 if (gameState.collectedTarget === gameState.totalTarget) {
                     console.log('player win level!!')
                     gameState.level++
-                    initLevel2()
+                    const propsName = `level${gameState.level}`
+
+                    if (propsName in levels) {
+                        levels[propsName]()
+                    }
                 }
             }
 
@@ -353,7 +357,7 @@ export function gameStateSystem() {
             keysPressed.Space
         ) {
             gameState.status = 'play'
-            initLevel1()
+            levels.level1()
         }
     }
 }

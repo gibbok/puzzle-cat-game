@@ -2,7 +2,7 @@ import { config } from './config'
 import { levels } from './data'
 import { keysPressed } from './keyboard'
 import type {
-    CollisionData,
+    CollisionInfo,
     GameStatus,
     Grid,
     Id,
@@ -16,7 +16,7 @@ export const playerTags = new Set<Id>([config.heroId])
 // 1. COMPONENT STORAGE (Unified Spatial Map System)
 // ==========================================
 export const spatialComponents = new Map<Id, SpatialComponent>()
-export const collisionComponents = new Map<Id, CollisionData>()
+export const collisionComponents = new Map<Id, CollisionInfo>()
 export const gameStateComponents = new Map<Id, GameStatus>()
 
 // Grid components handling destination and locking logic
@@ -423,48 +423,6 @@ export function detectCollision(
     }
 
     return false
-}
-
-export function collisionSystem() {
-    // Clear previous frame's collisions
-    collisionComponents.clear()
-
-    // Find player entity dynamically
-    let playerEntity: Id | undefined = undefined
-    for (const entity of playerTags) {
-        if (spatialComponents.has(entity)) {
-            playerEntity = entity
-            break
-        }
-    }
-
-    if (!playerEntity) {
-        return
-    }
-
-    const playerSpatial = spatialComponents.get(playerEntity)
-    if (!playerSpatial) {
-        return
-    }
-
-    for (const [entity, otherSpatial] of spatialComponents.entries()) {
-        if (entity === playerEntity) {
-            continue
-        }
-
-        // Bounding Box and compound shape overlap calculation matching spatial + geometry offsets
-        if (detectCollision(playerSpatial, playerSpatial, otherSpatial)) {
-            // Register the collision maps safely for evaluation layers
-            collisionComponents.set(playerEntity, {
-                collidedWith: entity,
-            })
-            collisionComponents.set(entity, {
-                collidedWith: playerEntity,
-            })
-
-            break
-        }
-    }
 }
 
 // ==========================================

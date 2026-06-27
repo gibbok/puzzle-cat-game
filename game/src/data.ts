@@ -12,7 +12,6 @@ function initLevel1() {
         totalTarget: 2,
         collectedTarget: 0,
         level: 1,
-        finalLevel: 2,
     })
 
     // ========================================================
@@ -254,7 +253,6 @@ function initLevel2() {
         totalTarget: 1,
         collectedTarget: 0,
         level: 2,
-        finalLevel: 2,
     })
 
     // ========================================================

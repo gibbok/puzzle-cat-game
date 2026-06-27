@@ -31,8 +31,7 @@ export type Grid = {
 
 export type GameStatus = {
     status: 'play' | 'end' | 'win'
-    totalTarget: number
     collectedTarget: number
+    totalTarget: number
     level: number
-    finalLevel: number
 }

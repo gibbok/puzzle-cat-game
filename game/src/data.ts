@@ -1,7 +1,7 @@
 import { config } from './config'
 import { spatialComponents, gridComponents, gameStateComponents } from './ecs'
 
-export function initShapeComponents() {
+export function initLevel1() {
     // Clear out maps to ensure hot-reloading doesn't stack memory
     spatialComponents.clear()
     gridComponents.clear()
@@ -229,6 +229,100 @@ export function initShapeComponents() {
     spatialComponents.set('shape-target-2', {
         x: config.gridSize * 18,
         y: config.gridSize * 6,
+        type: 'target',
+        width: config.gridSize,
+        height: config.gridSize,
+        shapes: [
+            {
+                relX: 0,
+                relY: 0,
+                width: config.gridSize,
+                height: config.gridSize,
+            },
+        ],
+    })
+}
+
+export function initLevel2() {
+    // Clear out maps to ensure hot-reloading doesn't stack memory
+    spatialComponents.clear()
+    gridComponents.clear()
+    gameStateComponents.clear()
+
+    gameStateComponents.set(config.gameStateId, {
+        status: 'play',
+        totalTarget: 1,
+        collectedTarget: 0,
+        level: 2,
+        finalLevel: 2,
+    })
+
+    // ========================================================
+    // 1. HERO / PLAYER ENTITY (Dynamic, Grid Movable)
+    // ========================================================
+    const heroGridX = 0
+    const heroGridY = 0
+
+    // Grid locking system data
+    gridComponents.set(config.heroId, {
+        gridX: heroGridX,
+        gridY: heroGridY,
+        targetGridX: heroGridX,
+        targetGridY: heroGridY,
+        isMoving: false,
+        speed: 5, // Ensure speed divides evenly into config.gridSize
+    })
+
+    // Unified spatial and geometry data
+    spatialComponents.set(config.heroId, {
+        x: heroGridX * config.gridSize,
+        y: heroGridY * config.gridSize,
+        type: 'static',
+        width: config.gridSize,
+        height: config.gridSize,
+        shapes: [
+            {
+                relX: 0,
+                relY: 0,
+                width: config.gridSize,
+                height: config.gridSize,
+            },
+        ],
+    })
+
+    // ========================================================
+    // 2. STATIC ENVIRONMENT OBSTACLES (No Grid Data)
+    // ========================================================
+
+    // --- Shape T ---
+    spatialComponents.set('shape-t', {
+        x: config.gridSize,
+        y: config.gridSize * 3,
+        type: 'static',
+        width: config.gridSize * 5,
+        height: config.gridSize * 4,
+        shapes: [
+            {
+                // horizontal
+                relX: 0,
+                relY: 0,
+                width: config.gridSize * 5,
+                height: config.gridSize,
+            },
+            {
+                // vertical
+                relX: config.gridSize * 2,
+                relY: config.gridSize,
+                width: config.gridSize,
+                height: config.gridSize * 3,
+            },
+        ],
+    })
+
+    // --- Shape Target ---
+    spatialComponents.set('shape-target-1', {
+        x: config.gridSize * 16,
+        y: config.gridSize * 8,
         type: 'target',
         width: config.gridSize,
         height: config.gridSize,

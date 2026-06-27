@@ -545,6 +545,7 @@ export function gameStateRenderSystem(context: CanvasRenderingContext2D) {
         if (entity !== config.gameStateId) {
             continue
         }
+        // Render Game Over.
         if (gameState.status === 'end') {
             context.clearRect(0, 0, config.canvasWidth, config.canvasHeight)
             context.fillStyle = '#000000'
@@ -562,6 +563,7 @@ export function gameStateRenderSystem(context: CanvasRenderingContext2D) {
             context.fillText('Press Spacebar to Re-start', centerX, 260)
         }
 
+        // Render Win Game.
         if (gameState.status === 'win') {
             context.clearRect(0, 0, config.canvasWidth, config.canvasHeight)
             context.fillStyle = '#000000'

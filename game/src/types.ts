@@ -41,3 +41,10 @@ export type Transition = {
     alpha: number
     speed: number
 }
+
+export type Rotation = {
+    orientation: 0 | 1 | 2 | 3
+    pivotGridX: number
+    pivotGridY: number
+    armLength: number
+}

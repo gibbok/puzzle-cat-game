@@ -35,3 +35,9 @@ export type GameStatus = {
     totalTarget: number
     level: number
 }
+
+export type Transition = {
+    type: 'fade-in'
+    alpha: number
+    speed: number
+}

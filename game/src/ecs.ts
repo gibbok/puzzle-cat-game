@@ -7,6 +7,7 @@ import type {
     Grid,
     Id,
     SpatialComponent,
+    Transition,
 } from './types'
 
 // Tags used by systems to query specific entity groups.
@@ -18,12 +19,32 @@ export const playerTags = new Set<Id>([config.heroId])
 export const spatialComponents = new Map<Id, SpatialComponent>()
 export const collisionComponents = new Map<Id, CollisionInfo>()
 export const gameStateComponents = new Map<Id, GameStatus>()
+export const transitionComponents = new Map<Id, Transition>()
 
 // Grid components track tile positions plus in-flight movement targets.
 export const gridComponents = new Map<Id, Grid>()
 
 // Load the first level after component stores exist.
 levels.level1()
+
+function hasActiveTransition(): boolean {
+    for (const transition of transitionComponents.values()) {
+        if (transition.type === 'fade-in') {
+            return true
+        }
+    }
+
+    return false
+}
+
+function loadLevelWithFade(levelLoader: () => void) {
+    levelLoader()
+    transitionComponents.set(config.transitionId, {
+        type: 'fade-in',
+        alpha: 1,
+        speed: config.levelFadeSpeed,
+    })
+}
 
 // ==========================================
 // MOVEMENT SYSTEMS
@@ -232,6 +253,10 @@ function evaluateMovement(
 }
 
 export function gridInputSystem() {
+    if (hasActiveTransition()) {
+        return
+    }
+
     for (const entity of playerTags) {
         const gameState = gameStateComponents.get(config.gameStateId)
         const playerSpatial = spatialComponents.get(entity)
@@ -348,22 +373,39 @@ export function gameStateSystem() {
         }
         if (gameState.status === 'end' && keysPressed.Space) {
             gameState.status = 'play'
-            levels.level1()
+            loadLevelWithFade(levels.level1)
+            break
         }
 
         if (gameState.status === 'win' && keysPressed.Space) {
             gameState.status = 'play'
-            levels.level1()
+            loadLevelWithFade(levels.level1)
+            break
         }
 
         if (gameState.collectedTarget === gameState.totalTarget) {
             const levelNumber = gameState.level + 1
             const nextLevelKey = `level${levelNumber}`
             if (nextLevelKey in levels) {
-                levels[nextLevelKey]()
+                loadLevelWithFade(levels[nextLevelKey])
+                break
             } else {
                 gameState.status = 'win'
             }
+        }
+    }
+}
+
+export function transitionSystem() {
+    for (const [entity, transition] of transitionComponents.entries()) {
+        if (transition.type !== 'fade-in') {
+            continue
+        }
+
+        transition.alpha -= transition.speed
+
+        if (transition.alpha <= 0) {
+            transitionComponents.delete(entity)
         }
     }
 }
@@ -535,5 +577,16 @@ export function gameStateRenderSystem(context: CanvasRenderingContext2D) {
             context.font = '24px serif'
             context.fillText('Press Spacebar to Re-start', centerX, 260)
         }
+    }
+}
+
+export function transitionRenderSystem(context: CanvasRenderingContext2D) {
+    for (const transition of transitionComponents.values()) {
+        if (transition.type !== 'fade-in') {
+            continue
+        }
+
+        context.fillStyle = `rgba(0, 0, 0, ${Math.max(0, transition.alpha)})`
+        context.fillRect(0, 0, config.canvasWidth, config.canvasHeight)
     }
 }

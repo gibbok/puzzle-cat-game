@@ -445,16 +445,16 @@ function tryRotateMovableItem(
         return false
     }
 
-    if (
-        !canRotationSweepAvoidObstacles(
-            entity,
-            playerEntity,
-            rotation,
-            rotationDirection
-        )
-    ) {
-        return false
-    }
+    // if (
+    //     !canRotationSweepAvoidObstacles(
+    //         entity,
+    //         playerEntity,
+    //         rotation,
+    //         rotationDirection
+    //     )
+    // ) {
+    //     return false
+    // }
 
     rotationAnimationComponents.set(entity, {
         fromOrientation: rotation.orientation,
@@ -583,6 +583,7 @@ function evaluateMovement(
     enteredHole: boolean
     pushedMovables: Map<Id, { targetGridX: number; targetGridY: number }>
 } {
+    debugger
     const pushedMovables = new Map<
         Id,
         { targetGridX: number; targetGridY: number }

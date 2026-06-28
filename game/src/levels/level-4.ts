@@ -94,6 +94,38 @@ export function initLevel4() {
         ],
     })
 
+    spatialComponents.set('shape-4', {
+        x: config.gridSize * 20,
+        y: config.gridSize * 5,
+        type: 'static',
+        width: config.gridSize * 10,
+        height: config.gridSize * 9,
+        shapes: [
+            {
+                relX: 0,
+                relY: 0,
+                width: config.gridSize * 10,
+                height: config.gridSize * 9,
+            },
+        ],
+    })
+
+    spatialComponents.set('shape-5', {
+        x: config.gridSize * 0,
+        y: config.gridSize * 5,
+        type: 'static',
+        width: config.gridSize * 7,
+        height: config.gridSize * 9,
+        shapes: [
+            {
+                relX: 0,
+                relY: 0,
+                width: config.gridSize * 7,
+                height: config.gridSize * 9,
+            },
+        ],
+    })
+
     // Movable
     spatialComponents.set(`movable-1`, {
         x: config.gridSize * 10,

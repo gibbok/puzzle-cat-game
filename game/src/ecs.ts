@@ -12,7 +12,7 @@ import type {
     Transition,
 } from './types'
 
-export function resetComponents() {
+export function clearComponents() {
     spatialComponents.clear()
     gridComponents.clear()
     gameStateComponents.clear()

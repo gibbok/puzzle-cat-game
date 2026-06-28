@@ -3,11 +3,11 @@ import {
     spatialComponents,
     gridComponents,
     gameStateComponents,
-    resetComponents,
+    clearComponents,
 } from '../ecs'
 
 export function initLevel1() {
-    resetComponents()
+    clearComponents()
 
     gameStateComponents.set(config.gameStateId, {
         status: 'play',

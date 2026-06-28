@@ -819,6 +819,15 @@ export function gameStateSystem() {
         if (entity !== config.gameStateId) {
             continue
         }
+
+        if (gameState.status === 'play' && keysPressed.KeyR) {
+            const currentLevelKey = `level${gameState.level}`
+            if (currentLevelKey in levels) {
+                loadLevelWithFade(levels[currentLevelKey])
+            }
+            break
+        }
+
         if (gameState.status === 'end' && keysPressed.Space) {
             gameState.status = 'play'
             loadLevelWithFade(levels.level1)

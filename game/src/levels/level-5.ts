@@ -4,8 +4,6 @@ import {
     gridComponents,
     gameStateComponents,
     clearComponents,
-    rotationComponents,
-    syncRotatableLSpatial,
 } from '../ecs'
 
 export function initLevel5() {

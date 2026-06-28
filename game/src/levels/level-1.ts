@@ -80,6 +80,40 @@ export function initLevel1() {
         ],
     })
 
+    spatialComponents.set('shape-3', {
+        x: config.gridSize * 0,
+        y: config.gridSize * 8,
+        type: 'static',
+        width: config.gridSize * 1,
+        height: config.gridSize * 3,
+        shapes: [
+            {
+                // horizontal
+                relX: 0,
+                relY: 0,
+                width: config.gridSize * 1,
+                height: config.gridSize * 3,
+            },
+        ],
+    })
+
+    spatialComponents.set('shape-4', {
+        x: config.gridSize * 29,
+        y: config.gridSize * 8,
+        type: 'static',
+        width: config.gridSize * 1,
+        height: config.gridSize * 3,
+        shapes: [
+            {
+                // horizontal
+                relX: 0,
+                relY: 0,
+                width: config.gridSize * 1,
+                height: config.gridSize * 3,
+            },
+        ],
+    })
+
     // Blocks
     spatialComponents.set('block-1', {
         x: config.gridSize * 19,

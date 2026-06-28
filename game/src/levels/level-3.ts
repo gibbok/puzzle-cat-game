@@ -137,6 +137,22 @@ export function initLevel3() {
         ],
     })
 
+    spatialComponents.set('shape-6', {
+        x: config.gridSize * 10, //spo
+        y: config.gridSize * 13,
+        type: 'static',
+        width: config.gridSize * 6,
+        height: config.gridSize * 2,
+        shapes: [
+            {
+                relX: 0,
+                relY: 0,
+                width: config.gridSize * 6,
+                height: config.gridSize * 2,
+            },
+        ],
+    })
+
     // Rotable
     rotationComponents.set('shape-l-rotatable', {
         orientation: 2,

@@ -146,7 +146,38 @@ export function initLevel1() {
         height: config.gridSize * 1,
         shapes: [
             {
-                // horizontal
+                relX: 0,
+                relY: 0,
+                width: config.gridSize * 1,
+                height: config.gridSize * 1,
+            },
+        ],
+    })
+
+    spatialComponents.set('block-5', {
+        x: config.gridSize * 23,
+        y: config.gridSize * 9,
+        type: 'static',
+        width: config.gridSize * 1,
+        height: config.gridSize * 1,
+        shapes: [
+            {
+                relX: 0,
+                relY: 0,
+                width: config.gridSize * 1,
+                height: config.gridSize * 1,
+            },
+        ],
+    })
+
+    spatialComponents.set('block-6', {
+        x: config.gridSize * 5,
+        y: config.gridSize * 9,
+        type: 'static',
+        width: config.gridSize * 1,
+        height: config.gridSize * 1,
+        shapes: [
+            {
                 relX: 0,
                 relY: 0,
                 width: config.gridSize * 1,

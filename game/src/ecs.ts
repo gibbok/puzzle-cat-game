@@ -1,5 +1,5 @@
 import { config } from './config'
-import { levels } from './data'
+import { levels } from './levels/levels'
 import { keysPressed } from './keyboard'
 import type {
     CollisionInfo,

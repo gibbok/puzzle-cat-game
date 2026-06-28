@@ -7,6 +7,7 @@ import type {
     Grid,
     Id,
     Rotation,
+    RotationAnimation,
     SpatialComponent,
     Transition,
 } from './types'
@@ -22,6 +23,7 @@ export const collisionComponents = new Map<Id, CollisionInfo>()
 export const gameStateComponents = new Map<Id, GameStatus>()
 export const transitionComponents = new Map<Id, Transition>()
 export const rotationComponents = new Map<Id, Rotation>()
+export const rotationAnimationComponents = new Map<Id, RotationAnimation>()
 
 // Grid components track tile positions plus in-flight movement targets.
 export const gridComponents = new Map<Id, Grid>()
@@ -37,6 +39,10 @@ function hasActiveTransition(): boolean {
     }
 
     return false
+}
+
+function hasActiveRotationAnimation(): boolean {
+    return rotationAnimationComponents.size > 0
 }
 
 function startFadeInTransition() {
@@ -240,6 +246,13 @@ function tryRotateMovableItem(
         return false
     }
 
+    rotationAnimationComponents.set(entity, {
+        fromOrientation: rotation.orientation,
+        toOrientation: nextOrientation,
+        direction: rotationDirection,
+        progress: 0,
+        speed: config.rotationAnimationSpeed,
+    })
     rotation.orientation = nextOrientation
     spatialComponents.set(entity, nextSpatial)
 
@@ -471,7 +484,7 @@ function evaluateMovement(
 }
 
 export function gridInputSystem() {
-    if (hasActiveTransition()) {
+    if (hasActiveTransition() || hasActiveRotationAnimation()) {
         return
     }
 
@@ -581,6 +594,16 @@ export function gridMovementSystem() {
             grid.gridX = grid.targetGridX
             grid.gridY = grid.targetGridY
             grid.isMoving = false
+        }
+    }
+}
+
+export function rotationAnimationSystem() {
+    for (const [entity, animation] of rotationAnimationComponents.entries()) {
+        animation.progress = Math.min(1, animation.progress + animation.speed)
+
+        if (animation.progress >= 1) {
+            rotationAnimationComponents.delete(entity)
         }
     }
 }
@@ -712,6 +735,44 @@ function fillShapePart(
     )
 }
 
+function renderAnimatedRotatableL(
+    context: CanvasRenderingContext2D,
+    entity: Id
+): boolean {
+    const rotation = rotationComponents.get(entity)
+    const animation = rotationAnimationComponents.get(entity)
+
+    if (!rotation || !animation) {
+        return false
+    }
+
+    const pivotX = (rotation.pivotGridX + 0.5) * config.gridSize
+    const pivotY = (rotation.pivotGridY + 0.5) * config.gridSize
+    const angle = animation.direction * animation.progress * (Math.PI / 2)
+    const cells = getRotatableLCells({
+        ...rotation,
+        orientation: animation.fromOrientation,
+    })
+
+    context.save()
+    context.translate(pivotX, pivotY)
+    context.rotate(angle)
+    context.fillStyle = 'rgba(0, 255, 255, 0.5)'
+
+    for (const cell of cells) {
+        context.fillRect(
+            cell.gridX * config.gridSize - pivotX,
+            cell.gridY * config.gridSize - pivotY,
+            config.gridSize,
+            config.gridSize
+        )
+    }
+
+    context.restore()
+
+    return true
+}
+
 export function shapeRenderSystem(context: CanvasRenderingContext2D) {
     for (const [entity, spatial] of spatialComponents.entries()) {
         const isColliding = collisionComponents.has(entity)
@@ -719,6 +780,10 @@ export function shapeRenderSystem(context: CanvasRenderingContext2D) {
         // Render bounding boxes.
         context.strokeStyle = 'green'
         context.strokeRect(spatial.x, spatial.y, spatial.width, spatial.height)
+
+        if (renderAnimatedRotatableL(context, entity)) {
+            continue
+        }
 
         const shapes = spatial.shapes
         for (const shape of shapes) {

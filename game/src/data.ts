@@ -4,6 +4,7 @@ import {
     gridComponents,
     gameStateComponents,
     rotationComponents,
+    rotationAnimationComponents,
     syncRotatableLSpatial,
 } from './ecs'
 
@@ -12,6 +13,7 @@ function initLevel1() {
     gridComponents.clear()
     gameStateComponents.clear()
     rotationComponents.clear()
+    rotationAnimationComponents.clear()
 
     gameStateComponents.set(config.gameStateId, {
         status: 'play',
@@ -254,6 +256,7 @@ function initLevel2() {
     gridComponents.clear()
     gameStateComponents.clear()
     rotationComponents.clear()
+    rotationAnimationComponents.clear()
 
     gameStateComponents.set(config.gameStateId, {
         status: 'play',

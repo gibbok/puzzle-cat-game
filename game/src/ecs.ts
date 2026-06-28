@@ -337,15 +337,19 @@ function getRotationDirection(
         return null
     }
 
-    // Use the 2D cross product as a torque sign: pivot-to-contact vector
-    // crossed with push vector gives clockwise vs counterclockwise rotation.
-    const torque = relativeGridX * deltaGridY - relativeGridY * deltaGridX
+    if (isHorizontalArm) {
+        if (deltaGridY > 0) {
+            return relativeGridX > 0 ? 1 : -1
+        }
 
-    if (torque === 0) {
-        return null
+        return relativeGridX > 0 ? -1 : 1
     }
 
-    return torque > 0 ? 1 : -1
+    if (deltaGridX > 0) {
+        return relativeGridY < 0 ? 1 : -1
+    }
+
+    return relativeGridY < 0 ? -1 : 1
 }
 
 function isWithinCanvas(spatial: SpatialComponent): boolean {

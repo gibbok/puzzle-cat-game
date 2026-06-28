@@ -13,7 +13,7 @@ export function initLevel4() {
         status: 'play',
         totalTarget: 1,
         collectedTarget: 0,
-        level: 1,
+        level: 4,
     })
 
     // Hero

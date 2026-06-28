@@ -1,5 +1,5 @@
 import { config } from './config'
-import { levels } from './data'
+import { levels } from './levels/levels'
 import { keysPressed } from './keyboard'
 import type {
     CollisionInfo,
@@ -11,6 +11,14 @@ import type {
     SpatialComponent,
     Transition,
 } from './types'
+
+export function clearComponents() {
+    spatialComponents.clear()
+    gridComponents.clear()
+    gameStateComponents.clear()
+    rotationComponents.clear()
+    rotationAnimationComponents.clear()
+}
 
 // Tags used by systems to query specific entity groups.
 export const playerTags = new Set<Id>([config.heroId])

@@ -356,7 +356,7 @@ function initLevel2() {
     // --- Rotation Blocker ---
     spatialComponents.set('rotation-blocker-2', {
         x: config.gridSize * 11,
-        y: config.gridSize * 13,
+        y: config.gridSize * 9,
         type: 'static',
         width: config.gridSize,
         height: config.gridSize,

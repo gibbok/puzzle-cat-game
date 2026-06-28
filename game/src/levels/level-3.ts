@@ -87,14 +87,14 @@ export function initLevel3() {
         y: config.gridSize * 11,
         type: 'static',
         width: config.gridSize * 14,
-        height: config.gridSize * 5,
+        height: config.gridSize * 4,
         shapes: [
             {
                 // horizontal
                 relX: 0,
                 relY: 0,
                 width: config.gridSize * 14,
-                height: config.gridSize * 5,
+                height: config.gridSize * 4,
             },
         ],
     })
@@ -107,7 +107,6 @@ export function initLevel3() {
         height: config.gridSize * 5,
         shapes: [
             {
-                // horizontal
                 relX: 0,
                 relY: 0,
                 width: config.gridSize * 14,

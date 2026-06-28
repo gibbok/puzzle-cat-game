@@ -126,6 +126,54 @@ export function initLevel4() {
         ],
     })
 
+    spatialComponents.set('shape-6', {
+        x: config.gridSize * 0,
+        y: config.gridSize * 14,
+        type: 'static',
+        width: config.gridSize * 11,
+        height: config.gridSize * 6,
+        shapes: [
+            {
+                relX: 0,
+                relY: 0,
+                width: config.gridSize * 11,
+                height: config.gridSize * 6,
+            },
+        ],
+    })
+
+    spatialComponents.set('shape-7', {
+        x: config.gridSize * 18,
+        y: config.gridSize * 14,
+        type: 'static',
+        width: config.gridSize * 12,
+        height: config.gridSize * 6,
+        shapes: [
+            {
+                relX: 0,
+                relY: 0,
+                width: config.gridSize * 12,
+                height: config.gridSize * 6,
+            },
+        ],
+    })
+
+    spatialComponents.set('shape-8', {
+        x: config.gridSize * 11,
+        y: config.gridSize * 19,
+        type: 'static',
+        width: config.gridSize * 7,
+        height: config.gridSize * 6,
+        shapes: [
+            {
+                relX: 0,
+                relY: 0,
+                width: config.gridSize * 7,
+                height: config.gridSize * 1,
+            },
+        ],
+    })
+
     // Movable
     spatialComponents.set(`movable-1`, {
         x: config.gridSize * 10,
@@ -257,8 +305,8 @@ export function initLevel4() {
 
     // Target
     spatialComponents.set('shape-target-1', {
-        x: config.gridSize * 27,
-        y: config.gridSize * 9,
+        x: config.gridSize * 14,
+        y: config.gridSize * 17,
         type: 'target',
         width: config.gridSize,
         height: config.gridSize,

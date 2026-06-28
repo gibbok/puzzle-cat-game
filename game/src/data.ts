@@ -308,7 +308,8 @@ function initLevel1() {
     //     ],
     // })
 
-    spatialComponents.set('shape-target-2', {
+    // Target
+    spatialComponents.set('shape-target-1', {
         x: config.gridSize * 27,
         y: config.gridSize * 9,
         type: 'target',
@@ -340,23 +341,19 @@ function initLevel2() {
         level: 2,
     })
 
-    // ========================================================
-    // 1. HERO / PLAYER ENTITY (Dynamic, Grid Movable)
-    // ========================================================
-    const heroGridX = 5
-    const heroGridY = 2
+    // Hero
+    const heroGridX = 2
+    const heroGridY = 9
 
-    // Grid locking system data
     gridComponents.set(config.heroId, {
         gridX: heroGridX,
         gridY: heroGridY,
         targetGridX: heroGridX,
         targetGridY: heroGridY,
         isMoving: false,
-        speed: 5, // Ensure speed divides evenly into config.gridSize
+        speed: 5,
     })
 
-    // Unified spatial and geometry data
     spatialComponents.set(config.heroId, {
         x: heroGridX * config.gridSize,
         y: heroGridY * config.gridSize,
@@ -373,35 +370,148 @@ function initLevel2() {
         ],
     })
 
-    // ========================================================
-    // 2. STATIC ENVIRONMENT OBSTACLES (No Grid Data)
-    // ========================================================
-
-    // --- Shape T ---
-    spatialComponents.set('shape-t', {
-        x: config.gridSize,
-        y: config.gridSize * 3,
+    //  Static
+    spatialComponents.set('shape-1', {
+        x: config.gridSize * 0,
+        y: config.gridSize * 0,
         type: 'static',
-        width: config.gridSize * 5,
-        height: config.gridSize * 4,
+        width: config.gridSize * 30,
+        height: config.gridSize * 7,
         shapes: [
             {
                 // horizontal
                 relX: 0,
                 relY: 0,
-                width: config.gridSize * 5,
-                height: config.gridSize,
-            },
-            {
-                // vertical
-                relX: config.gridSize * 2,
-                relY: config.gridSize,
-                width: config.gridSize,
-                height: config.gridSize * 3,
+                width: config.gridSize * 30,
+                height: config.gridSize * 7,
             },
         ],
     })
 
+    spatialComponents.set('shape-2', {
+        x: config.gridSize * 0,
+        y: config.gridSize * 10,
+        type: 'static',
+        width: config.gridSize * 30,
+        height: config.gridSize * 10,
+        shapes: [
+            {
+                // horizontal
+                relX: 0,
+                relY: 0,
+                width: config.gridSize * 30,
+                height: config.gridSize * 10,
+            },
+        ],
+    })
+
+    spatialComponents.set('block-1', {
+        x: config.gridSize * 15,
+        y: config.gridSize * 9,
+        type: 'static',
+        width: config.gridSize * 1,
+        height: config.gridSize * 1,
+        shapes: [
+            {
+                // horizontal
+                relX: 0,
+                relY: 0,
+                width: config.gridSize * 1,
+                height: config.gridSize * 1,
+            },
+        ],
+    })
+
+    spatialComponents.set('block-2', {
+        x: config.gridSize * 5,
+        y: config.gridSize * 9,
+        type: 'static',
+        width: config.gridSize * 1,
+        height: config.gridSize * 1,
+        shapes: [
+            {
+                // horizontal
+                relX: 0,
+                relY: 0,
+                width: config.gridSize * 1,
+                height: config.gridSize * 1,
+            },
+        ],
+    })
+
+    spatialComponents.set('block-3', {
+        x: config.gridSize * 5,
+        y: config.gridSize * 7,
+        type: 'static',
+        width: config.gridSize * 1,
+        height: config.gridSize * 1,
+        shapes: [
+            {
+                // horizontal
+                relX: 0,
+                relY: 0,
+                width: config.gridSize * 1,
+                height: config.gridSize * 1,
+            },
+        ],
+    })
+
+    spatialComponents.set('block-4', {
+        x: config.gridSize * 15,
+        y: config.gridSize * 7,
+        type: 'static',
+        width: config.gridSize * 1,
+        height: config.gridSize * 1,
+        shapes: [
+            {
+                // horizontal
+                relX: 0,
+                relY: 0,
+                width: config.gridSize * 1,
+                height: config.gridSize * 1,
+            },
+        ],
+    })
+
+    // Target
+    spatialComponents.set('shape-target-1', {
+        x: config.gridSize * 27,
+        y: config.gridSize * 9,
+        type: 'target',
+        width: config.gridSize,
+        height: config.gridSize,
+        shapes: [
+            {
+                relX: 0,
+                relY: 0,
+                width: config.gridSize,
+                height: config.gridSize,
+            },
+        ],
+    })
+
+    //         x: config.gridSize * (10 + indexX * 2),
+    Array(3)
+        .fill(true)
+        .map((_, indexY) => {
+            spatialComponents.set(`movable-${indexY}`, {
+                x: config.gridSize * 9,
+                y: config.gridSize * (7 + indexY * 1),
+                type: 'movable',
+                width: config.gridSize * 3,
+                height: config.gridSize * 1,
+                shapes: [
+                    {
+                        relX: 0,
+                        relY: 0,
+                        width: config.gridSize * 3,
+                        height: config.gridSize * 1,
+                    },
+                ],
+            })
+        })
+
+    /*
     // --- Rotatable Shape L ---
     rotationComponents.set('shape-l-rotatable', {
         orientation: 0,
@@ -461,9 +571,10 @@ function initLevel2() {
             },
         ],
     })
+    */
 }
 
 export const levels: Record<string, () => void> = {
-    level1: initLevel1,
+    level1: initLevel2,
     level2: initLevel2,
 }

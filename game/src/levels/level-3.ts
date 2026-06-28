@@ -20,7 +20,7 @@ export function initLevel3() {
 
     // Hero
     const heroGridX = 2
-    const heroGridY = 9
+    const heroGridY = 5
 
     gridComponents.set(config.heroId, {
         gridX: heroGridX,
@@ -82,15 +82,67 @@ export function initLevel3() {
         ],
     })
 
-    // Blocks
+    spatialComponents.set('shape-3', {
+        x: config.gridSize * 16,
+        y: config.gridSize * 11,
+        type: 'static',
+        width: config.gridSize * 14,
+        height: config.gridSize * 5,
+        shapes: [
+            {
+                // horizontal
+                relX: 0,
+                relY: 0,
+                width: config.gridSize * 14,
+                height: config.gridSize * 5,
+            },
+        ],
+    })
+
+    spatialComponents.set('shape-4', {
+        x: config.gridSize * 16,
+        y: config.gridSize * 5,
+        type: 'static',
+        width: config.gridSize * 14,
+        height: config.gridSize * 5,
+        shapes: [
+            {
+                // horizontal
+                relX: 0,
+                relY: 0,
+                width: config.gridSize * 14,
+                height: config.gridSize * 5,
+            },
+        ],
+    })
+
+    spatialComponents.set('shape-5', {
+        x: config.gridSize * 0,
+        y: config.gridSize * 5,
+        type: 'static',
+        width: config.gridSize * 10,
+        height: config.gridSize * 10,
+        shapes: [
+            {
+                relX: 0,
+                relY: 0,
+                width: config.gridSize * 1,
+                height: config.gridSize * 1,
+            },
+            {
+                relX: 0,
+                relY: config.gridSize * 1,
+                width: config.gridSize * 10,
+                height: config.gridSize * 9,
+            },
+        ],
+    })
 
     // Rotable
-
-    // --- Rotatable Shape L ---
     rotationComponents.set('shape-l-rotatable', {
-        orientation: 0,
-        pivotGridX: 7,
-        pivotGridY: 8,
+        orientation: 2,
+        pivotGridX: 15,
+        pivotGridY: 9,
         armLength: 3,
     })
     syncRotatableLSpatial('shape-l-rotatable')
@@ -98,7 +150,7 @@ export function initLevel3() {
     // Movable
     spatialComponents.set(`movable-1`, {
         x: config.gridSize * 10,
-        y: config.gridSize * 8,
+        y: config.gridSize * 7,
         type: 'movable',
         width: config.gridSize * 3,
         height: config.gridSize * 3,
@@ -115,7 +167,7 @@ export function initLevel3() {
     // Target
     spatialComponents.set('shape-target-1', {
         x: config.gridSize * 27,
-        y: config.gridSize * 9,
+        y: config.gridSize * 10,
         type: 'target',
         width: config.gridSize,
         height: config.gridSize,

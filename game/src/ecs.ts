@@ -7,6 +7,7 @@ import type {
     Grid,
     Id,
     Rotation,
+    RotationAnimation,
     SpatialComponent,
     Transition,
 } from './types'
@@ -22,6 +23,7 @@ export const collisionComponents = new Map<Id, CollisionInfo>()
 export const gameStateComponents = new Map<Id, GameStatus>()
 export const transitionComponents = new Map<Id, Transition>()
 export const rotationComponents = new Map<Id, Rotation>()
+export const rotationAnimationComponents = new Map<Id, RotationAnimation>()
 
 // Grid components track tile positions plus in-flight movement targets.
 export const gridComponents = new Map<Id, Grid>()
@@ -55,6 +57,11 @@ function loadLevelWithFade(levelLoader: () => void) {
 type GridCell = {
     gridX: number
     gridY: number
+}
+
+type Point = {
+    x: number
+    y: number
 }
 
 function getRotatableLCells(rotation: Rotation): GridCell[] {
@@ -115,6 +122,182 @@ function createSpatialFromCells(cells: GridCell[]): SpatialComponent {
             height: config.gridSize,
         })),
     }
+}
+
+function getRotatableLCellCenters(rotation: Rotation): Point[] {
+    return getRotatableLCells(rotation).map((cell) => ({
+        x: cell.gridX * config.gridSize + config.gridSize / 2,
+        y: cell.gridY * config.gridSize + config.gridSize / 2,
+    }))
+}
+
+function getRotatedSquareCorners(
+    centerX: number,
+    centerY: number,
+    size: number,
+    angle: number
+): Point[] {
+    const halfSize = size / 2
+    const cos = Math.cos(angle)
+    const sin = Math.sin(angle)
+    const offsets = [
+        { x: -halfSize, y: -halfSize },
+        { x: halfSize, y: -halfSize },
+        { x: halfSize, y: halfSize },
+        { x: -halfSize, y: halfSize },
+    ]
+
+    return offsets.map((offset) => ({
+        x: centerX + offset.x * cos - offset.y * sin,
+        y: centerY + offset.x * sin + offset.y * cos,
+    }))
+}
+
+function getAxisFromEdge(start: Point, end: Point): Point {
+    const edgeX = end.x - start.x
+    const edgeY = end.y - start.y
+
+    return {
+        x: -edgeY,
+        y: edgeX,
+    }
+}
+
+function normalizeAxis(axis: Point): Point {
+    const length = Math.hypot(axis.x, axis.y)
+
+    return {
+        x: axis.x / length,
+        y: axis.y / length,
+    }
+}
+
+function projectPoints(points: Point[], axis: Point): { min: number; max: number } {
+    let min = Infinity
+    let max = -Infinity
+
+    for (const point of points) {
+        const projection = point.x * axis.x + point.y * axis.y
+        min = Math.min(min, projection)
+        max = Math.max(max, projection)
+    }
+
+    return { min, max }
+}
+
+function polygonsOverlap(pointsA: Point[], pointsB: Point[]): boolean {
+    const axes: Point[] = []
+
+    for (let index = 0; index < pointsA.length; index++) {
+        const nextIndex = (index + 1) % pointsA.length
+        axes.push(normalizeAxis(getAxisFromEdge(pointsA[index], pointsA[nextIndex])))
+    }
+
+    for (let index = 0; index < pointsB.length; index++) {
+        const nextIndex = (index + 1) % pointsB.length
+        axes.push(normalizeAxis(getAxisFromEdge(pointsB[index], pointsB[nextIndex])))
+    }
+
+    for (const axis of axes) {
+        const projectionA = projectPoints(pointsA, axis)
+        const projectionB = projectPoints(pointsB, axis)
+
+        if (projectionA.max <= projectionB.min || projectionB.max <= projectionA.min) {
+            return false
+        }
+    }
+
+    return true
+}
+
+function canRotationSweepAvoidObstacles(
+    entity: Id,
+    playerEntity: Id,
+    rotation: Rotation,
+    rotationDirection: -1 | 1
+): boolean {
+    const sourceCells = getRotatableLCells(rotation)
+    const sourceCenters = getRotatableLCellCenters(rotation)
+    const pivotX = (rotation.pivotGridX + 0.5) * config.gridSize
+    const pivotY = (rotation.pivotGridY + 0.5) * config.gridSize
+    const sampleCount = 12
+
+    for (let step = 1; step <= sampleCount; step++) {
+        const progress = step / sampleCount
+        const angle = rotationDirection * progress * (Math.PI / 2)
+
+        for (let index = 0; index < sourceCells.length; index++) {
+            const sourceCenter = sourceCenters[index]
+            const offsetX = sourceCenter.x - pivotX
+            const offsetY = sourceCenter.y - pivotY
+            const rotatedCenterX =
+                pivotX + offsetX * Math.cos(angle) - offsetY * Math.sin(angle)
+            const rotatedCenterY =
+                pivotY + offsetX * Math.sin(angle) + offsetY * Math.cos(angle)
+            const cellCorners = getRotatedSquareCorners(
+                rotatedCenterX,
+                rotatedCenterY,
+                config.gridSize,
+                angle
+            )
+
+            for (const [otherId, otherSpatial] of spatialComponents.entries()) {
+                if (otherId === entity || otherId === playerEntity) {
+                    continue
+                }
+
+                for (const innerShape of otherSpatial.shapes) {
+                    const otherCorners = [
+                        {
+                            x: otherSpatial.x + innerShape.relX,
+                            y: otherSpatial.y + innerShape.relY,
+                        },
+                        {
+                            x:
+                                otherSpatial.x +
+                                innerShape.relX +
+                                innerShape.width,
+                            y: otherSpatial.y + innerShape.relY,
+                        },
+                        {
+                            x:
+                                otherSpatial.x +
+                                innerShape.relX +
+                                innerShape.width,
+                            y:
+                                otherSpatial.y +
+                                innerShape.relY +
+                                innerShape.height,
+                        },
+                        {
+                            x: otherSpatial.x + innerShape.relX,
+                            y:
+                                otherSpatial.y +
+                                innerShape.relY +
+                                innerShape.height,
+                        },
+                    ]
+
+                    if (polygonsOverlap(cellCorners, otherCorners)) {
+                        return false
+                    }
+                }
+            }
+
+            for (const corner of cellCorners) {
+                if (
+                    corner.x < 0 ||
+                    corner.x > config.canvasWidth ||
+                    corner.y < 0 ||
+                    corner.y > config.canvasHeight
+                ) {
+                    return false
+                }
+            }
+        }
+    }
+
+    return true
 }
 
 export function syncRotatableLSpatial(entity: Id) {
@@ -240,6 +423,24 @@ function tryRotateMovableItem(
         return false
     }
 
+    if (
+        !canRotationSweepAvoidObstacles(
+            entity,
+            playerEntity,
+            rotation,
+            rotationDirection
+        )
+    ) {
+        return false
+    }
+
+    rotationAnimationComponents.set(entity, {
+        fromOrientation: rotation.orientation,
+        toOrientation: nextOrientation,
+        direction: rotationDirection,
+        progress: 0,
+        speed: config.rotationAnimationSpeed,
+    })
     rotation.orientation = nextOrientation
     spatialComponents.set(entity, nextSpatial)
 
@@ -420,7 +621,7 @@ function evaluateMovement(
             }
             if (otherSpatial.type === 'movable') {
                 if (rotationComponents.has(otherEntityId)) {
-                    tryRotateMovableItem(
+                    const rotated = tryRotateMovableItem(
                         otherEntityId,
                         entity,
                         nextGridX,
@@ -428,6 +629,10 @@ function evaluateMovement(
                         deltaGridX,
                         deltaGridY
                     )
+
+                    if (rotated) {
+                        continue
+                    }
 
                     return {
                         collectedTargetId: null,
@@ -585,6 +790,16 @@ export function gridMovementSystem() {
     }
 }
 
+export function rotationAnimationSystem() {
+    for (const [entity, animation] of rotationAnimationComponents.entries()) {
+        animation.progress = Math.min(1, animation.progress + animation.speed)
+
+        if (animation.progress >= 1) {
+            rotationAnimationComponents.delete(entity)
+        }
+    }
+}
+
 export function gameStateSystem() {
     for (const [entity, gameState] of gameStateComponents.entries()) {
         if (entity !== config.gameStateId) {
@@ -712,6 +927,44 @@ function fillShapePart(
     )
 }
 
+function renderAnimatedRotatableL(
+    context: CanvasRenderingContext2D,
+    entity: Id
+): boolean {
+    const rotation = rotationComponents.get(entity)
+    const animation = rotationAnimationComponents.get(entity)
+
+    if (!rotation || !animation) {
+        return false
+    }
+
+    const pivotX = (rotation.pivotGridX + 0.5) * config.gridSize
+    const pivotY = (rotation.pivotGridY + 0.5) * config.gridSize
+    const angle = animation.direction * animation.progress * (Math.PI / 2)
+    const cells = getRotatableLCells({
+        ...rotation,
+        orientation: animation.fromOrientation,
+    })
+
+    context.save()
+    context.translate(pivotX, pivotY)
+    context.rotate(angle)
+    context.fillStyle = 'rgba(0, 255, 255, 0.5)'
+
+    for (const cell of cells) {
+        context.fillRect(
+            cell.gridX * config.gridSize - pivotX,
+            cell.gridY * config.gridSize - pivotY,
+            config.gridSize,
+            config.gridSize
+        )
+    }
+
+    context.restore()
+
+    return true
+}
+
 export function shapeRenderSystem(context: CanvasRenderingContext2D) {
     for (const [entity, spatial] of spatialComponents.entries()) {
         const isColliding = collisionComponents.has(entity)
@@ -719,6 +972,10 @@ export function shapeRenderSystem(context: CanvasRenderingContext2D) {
         // Render bounding boxes.
         context.strokeStyle = 'green'
         context.strokeRect(spatial.x, spatial.y, spatial.width, spatial.height)
+
+        if (renderAnimatedRotatableL(context, entity)) {
+            continue
+        }
 
         const shapes = spatial.shapes
         for (const shape of shapes) {

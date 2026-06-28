@@ -4,6 +4,7 @@ import {
     gridComponents,
     gameStateComponents,
     rotationComponents,
+    rotationAnimationComponents,
     syncRotatableLSpatial,
 } from './ecs'
 
@@ -12,6 +13,7 @@ function initLevel1() {
     gridComponents.clear()
     gameStateComponents.clear()
     rotationComponents.clear()
+    rotationAnimationComponents.clear()
 
     gameStateComponents.set(config.gameStateId, {
         status: 'play',
@@ -254,6 +256,7 @@ function initLevel2() {
     gridComponents.clear()
     gameStateComponents.clear()
     rotationComponents.clear()
+    rotationAnimationComponents.clear()
 
     gameStateComponents.set(config.gameStateId, {
         status: 'play',
@@ -335,8 +338,8 @@ function initLevel2() {
 
     // --- Rotation Blocker ---
     spatialComponents.set('rotation-blocker-1', {
-        x: config.gridSize * 11,
-        y: config.gridSize * 9,
+        x: config.gridSize * 10,
+        y: config.gridSize * 18,
         type: 'static',
         width: config.gridSize,
         height: config.gridSize,
@@ -352,7 +355,7 @@ function initLevel2() {
 
     // --- Rotation Blocker ---
     spatialComponents.set('rotation-blocker-2', {
-        x: config.gridSize * 10,
+        x: config.gridSize * 11,
         y: config.gridSize * 9,
         type: 'static',
         width: config.gridSize,

@@ -48,3 +48,11 @@ export type Rotation = {
     pivotGridY: number
     armLength: number
 }
+
+export type RotationAnimation = {
+    fromOrientation: Rotation['orientation']
+    toOrientation: Rotation['orientation']
+    direction: -1 | 1
+    progress: number
+    speed: number
+}

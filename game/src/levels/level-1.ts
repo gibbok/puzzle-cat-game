@@ -3,17 +3,11 @@ import {
     spatialComponents,
     gridComponents,
     gameStateComponents,
-    rotationComponents,
-    rotationAnimationComponents,
+    resetComponents,
 } from '../ecs'
 
 export function initLevel1() {
-    // Clear maps before rebuilding the level so hot reloads do not duplicate entities.
-    spatialComponents.clear()
-    gridComponents.clear()
-    gameStateComponents.clear()
-    rotationComponents.clear()
-    rotationAnimationComponents.clear()
+    resetComponents()
 
     gameStateComponents.set(config.gameStateId, {
         status: 'play',

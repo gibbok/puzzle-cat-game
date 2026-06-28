@@ -12,6 +12,14 @@ import type {
     Transition,
 } from './types'
 
+export function resetComponents() {
+    spatialComponents.clear()
+    gridComponents.clear()
+    gameStateComponents.clear()
+    rotationComponents.clear()
+    rotationAnimationComponents.clear()
+}
+
 // Tags used by systems to query specific entity groups.
 export const playerTags = new Set<Id>([config.heroId])
 

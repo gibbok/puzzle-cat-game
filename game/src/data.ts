@@ -22,23 +22,19 @@ function initLevel1() {
         level: 1,
     })
 
-    // ========================================================
-    // 1. HERO / PLAYER ENTITY
-    // ========================================================
+    // Hero
     const heroGridX = 2
     const heroGridY = 9
 
-    // Grid locking system data
     gridComponents.set(config.heroId, {
         gridX: heroGridX,
         gridY: heroGridY,
         targetGridX: heroGridX,
         targetGridY: heroGridY,
         isMoving: false,
-        speed: 5, // Ensure speed divides evenly into config.gridSize
+        speed: 5,
     })
 
-    // Unified spatial and geometry data
     spatialComponents.set(config.heroId, {
         x: heroGridX * config.gridSize,
         y: heroGridY * config.gridSize,
@@ -55,11 +51,7 @@ function initLevel1() {
         ],
     })
 
-    // ========================================================
-    // 2. STATIC ENVIRONMENT OBSTACLES (No Grid Data)
-    // ========================================================
-
-    // --- Shape T ---
+    // Static
     spatialComponents.set('shape-1', {
         x: 0,
         y: 0,
@@ -76,7 +68,6 @@ function initLevel1() {
         ],
     })
 
-    // --- Shape L ---
     spatialComponents.set('shape-2', {
         x: config.gridSize * 0,
         y: config.gridSize * 9,
@@ -99,8 +90,6 @@ function initLevel1() {
         ],
     })
 
-    // 22
-
     spatialComponents.set('shape-3', {
         x: config.gridSize * 20,
         y: 0,
@@ -117,7 +106,6 @@ function initLevel1() {
         ],
     })
 
-    // --- Shape L ---
     spatialComponents.set('shape-4', {
         x: config.gridSize * 20,
         y: config.gridSize * 9,
@@ -139,7 +127,6 @@ function initLevel1() {
             },
         ],
     })
-    // 33
 
     spatialComponents.set('shape-5', {
         x: config.gridSize * 9,
@@ -173,105 +160,28 @@ function initLevel1() {
         ],
     })
 
-    // First vertical row
-    Array(10)
+    Array(5)
         .fill(true)
-        .map((_, indexY) => {
-            spatialComponents.set(`movable-1-${indexY}`, {
-                x: config.gridSize * 10,
-                y: config.gridSize * (5 + indexY),
-                type: 'movable',
-                width: config.gridSize * 1,
-                height: config.gridSize * 1,
-                shapes: [
-                    {
-                        relX: 0,
-                        relY: 0,
+        .map((_, indexX) => {
+            Array(10)
+                .fill(true)
+                .map((_, indexY) => {
+                    spatialComponents.set(`movable-${indexX}-${indexY}`, {
+                        x: config.gridSize * (10 + indexX * 2),
+                        y: config.gridSize * (5 + indexY),
+                        type: 'movable',
                         width: config.gridSize * 1,
                         height: config.gridSize * 1,
-                    },
-                ],
-            })
-        })
-
-    Array(10)
-        .fill(true)
-        .map((_, indexY) => {
-            spatialComponents.set(`movable-2-${indexY}`, {
-                x: config.gridSize * 12,
-                y: config.gridSize * (5 + indexY),
-                type: 'movable',
-                width: config.gridSize * 1,
-                height: config.gridSize * 1,
-                shapes: [
-                    {
-                        relX: 0,
-                        relY: 0,
-                        width: config.gridSize * 1,
-                        height: config.gridSize * 1,
-                    },
-                ],
-            })
-        })
-
-    Array(10)
-        .fill(true)
-        .map((_, indexY) => {
-            spatialComponents.set(`movable-3-${indexY}`, {
-                x: config.gridSize * 14,
-                y: config.gridSize * (5 + indexY),
-                type: 'movable',
-                width: config.gridSize * 1,
-                height: config.gridSize * 1,
-                shapes: [
-                    {
-                        relX: 0,
-                        relY: 0,
-                        width: config.gridSize * 1,
-                        height: config.gridSize * 1,
-                    },
-                ],
-            })
-        })
-
-    Array(10)
-        .fill(true)
-        .map((_, indexY) => {
-            spatialComponents.set(`movable-4-${indexY}`, {
-                x: config.gridSize * 16,
-                y: config.gridSize * (5 + indexY),
-                type: 'movable',
-                width: config.gridSize * 1,
-                height: config.gridSize * 1,
-                shapes: [
-                    {
-                        relX: 0,
-                        relY: 0,
-                        width: config.gridSize * 1,
-                        height: config.gridSize * 1,
-                    },
-                ],
-            })
-        })
-
-    Array(10)
-        .fill(true)
-        .map((_, indexY) => {
-            spatialComponents.set(`movable-5-${indexY}`, {
-                x: config.gridSize * 18,
-                y: config.gridSize * (5 + indexY),
-                type: 'movable',
-                width: config.gridSize * 1,
-                height: config.gridSize * 1,
-                shapes: [
-                    {
-                        relX: 0,
-                        relY: 0,
-                        width: config.gridSize * 1,
-                        height: config.gridSize * 1,
-                    },
-                ],
-            })
+                        shapes: [
+                            {
+                                relX: 0,
+                                relY: 0,
+                                width: config.gridSize * 1,
+                                height: config.gridSize * 1,
+                            },
+                        ],
+                    })
+                })
         })
 
     // // --- Shape U ---

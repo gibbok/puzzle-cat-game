@@ -50,13 +50,13 @@ export function initLevel4() {
         x: config.gridSize * 0,
         y: config.gridSize * 0,
         type: 'static',
-        width: config.gridSize * 11,
+        width: config.gridSize * 12,
         height: config.gridSize * 5,
         shapes: [
             {
                 relX: 0,
                 relY: 0,
-                width: config.gridSize * 11,
+                width: config.gridSize * 12,
                 height: config.gridSize * 5,
             },
         ],
@@ -79,32 +79,32 @@ export function initLevel4() {
     })
 
     spatialComponents.set('shape-3', {
-        x: config.gridSize * 11,
+        x: config.gridSize * 12,
         y: config.gridSize * 0,
         type: 'static',
-        width: config.gridSize * 7,
+        width: config.gridSize * 6,
         height: config.gridSize * 1,
         shapes: [
             {
                 relX: 0,
                 relY: 0,
-                width: config.gridSize * 7,
+                width: config.gridSize * 6,
                 height: config.gridSize * 1,
             },
         ],
     })
 
     spatialComponents.set('shape-4', {
-        x: config.gridSize * 20,
+        x: config.gridSize * 21,
         y: config.gridSize * 5,
         type: 'static',
-        width: config.gridSize * 10,
+        width: config.gridSize * 11,
         height: config.gridSize * 9,
         shapes: [
             {
                 relX: 0,
                 relY: 0,
-                width: config.gridSize * 10,
+                width: config.gridSize * 11,
                 height: config.gridSize * 9,
             },
         ],
@@ -114,13 +114,13 @@ export function initLevel4() {
         x: config.gridSize * 0,
         y: config.gridSize * 5,
         type: 'static',
-        width: config.gridSize * 7,
+        width: config.gridSize * 8,
         height: config.gridSize * 9,
         shapes: [
             {
                 relX: 0,
                 relY: 0,
-                width: config.gridSize * 7,
+                width: config.gridSize * 8,
                 height: config.gridSize * 9,
             },
         ],
@@ -176,7 +176,7 @@ export function initLevel4() {
 
     // Movable
     spatialComponents.set(`movable-1`, {
-        x: config.gridSize * 10,
+        x: config.gridSize * 11,
         y: config.gridSize * 5,
         type: 'movable',
         width: config.gridSize * 8,
@@ -192,7 +192,7 @@ export function initLevel4() {
     })
 
     spatialComponents.set(`movable-2`, {
-        x: config.gridSize * 10,
+        x: config.gridSize * 11,
         y: config.gridSize * 7,
         type: 'movable',
         width: config.gridSize * 10,
@@ -208,7 +208,7 @@ export function initLevel4() {
     })
 
     spatialComponents.set(`movable-3`, {
-        x: config.gridSize * 10,
+        x: config.gridSize * 11,
         y: config.gridSize * 8,
         type: 'movable',
         width: config.gridSize * 4,
@@ -224,7 +224,7 @@ export function initLevel4() {
     })
 
     spatialComponents.set(`movable-4`, {
-        x: config.gridSize * 7,
+        x: config.gridSize * 8,
         y: config.gridSize * 9,
         type: 'movable',
         width: config.gridSize * 7,
@@ -240,7 +240,7 @@ export function initLevel4() {
     })
 
     spatialComponents.set(`movable-5`, {
-        x: config.gridSize * 14,
+        x: config.gridSize * 15,
         y: config.gridSize * 9,
         type: 'movable',
         width: config.gridSize * 4,
@@ -256,7 +256,7 @@ export function initLevel4() {
     })
 
     spatialComponents.set(`movable-6`, {
-        x: config.gridSize * 10,
+        x: config.gridSize * 11,
         y: config.gridSize * 10,
         type: 'movable',
         width: config.gridSize * 4,
@@ -272,7 +272,7 @@ export function initLevel4() {
     })
 
     spatialComponents.set(`movable-7`, {
-        x: config.gridSize * 10,
+        x: config.gridSize * 11,
         y: config.gridSize * 11,
         type: 'movable',
         width: config.gridSize * 10,
@@ -288,7 +288,7 @@ export function initLevel4() {
     })
 
     spatialComponents.set(`movable-8`, {
-        x: config.gridSize * 10,
+        x: config.gridSize * 11,
         y: config.gridSize * 13,
         type: 'movable',
         width: config.gridSize * 9,

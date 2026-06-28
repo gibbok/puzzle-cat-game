@@ -194,6 +194,38 @@ export function initLevel5() {
         ],
     })
 
+    spatialComponents.set(`movable-5`, {
+        x: config.gridSize * 0,
+        y: config.gridSize * 5,
+        type: 'static',
+        width: config.gridSize * 1,
+        height: config.gridSize * 3,
+        shapes: [
+            {
+                relX: 0,
+                relY: 0,
+                width: config.gridSize * 1,
+                height: config.gridSize * 3,
+            },
+        ],
+    })
+
+    spatialComponents.set(`movable-6`, {
+        x: config.gridSize * 29,
+        y: config.gridSize * 8,
+        type: 'static',
+        width: config.gridSize * 1,
+        height: config.gridSize * 1,
+        shapes: [
+            {
+                relX: 0,
+                relY: 0,
+                width: config.gridSize * 1,
+                height: config.gridSize * 1,
+            },
+        ],
+    })
+
     // Target
     spatialComponents.set('shape-target-1', {
         x: config.gridSize * 27,

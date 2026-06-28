@@ -41,10 +41,6 @@ function hasActiveTransition(): boolean {
     return false
 }
 
-function hasActiveRotationAnimation(): boolean {
-    return rotationAnimationComponents.size > 0
-}
-
 function startFadeInTransition() {
     transitionComponents.set(config.transitionId, {
         type: 'fade-in',
@@ -61,6 +57,11 @@ function loadLevelWithFade(levelLoader: () => void) {
 type GridCell = {
     gridX: number
     gridY: number
+}
+
+type Point = {
+    x: number
+    y: number
 }
 
 function getRotatableLCells(rotation: Rotation): GridCell[] {
@@ -121,6 +122,182 @@ function createSpatialFromCells(cells: GridCell[]): SpatialComponent {
             height: config.gridSize,
         })),
     }
+}
+
+function getRotatableLCellCenters(rotation: Rotation): Point[] {
+    return getRotatableLCells(rotation).map((cell) => ({
+        x: cell.gridX * config.gridSize + config.gridSize / 2,
+        y: cell.gridY * config.gridSize + config.gridSize / 2,
+    }))
+}
+
+function getRotatedSquareCorners(
+    centerX: number,
+    centerY: number,
+    size: number,
+    angle: number
+): Point[] {
+    const halfSize = size / 2
+    const cos = Math.cos(angle)
+    const sin = Math.sin(angle)
+    const offsets = [
+        { x: -halfSize, y: -halfSize },
+        { x: halfSize, y: -halfSize },
+        { x: halfSize, y: halfSize },
+        { x: -halfSize, y: halfSize },
+    ]
+
+    return offsets.map((offset) => ({
+        x: centerX + offset.x * cos - offset.y * sin,
+        y: centerY + offset.x * sin + offset.y * cos,
+    }))
+}
+
+function getAxisFromEdge(start: Point, end: Point): Point {
+    const edgeX = end.x - start.x
+    const edgeY = end.y - start.y
+
+    return {
+        x: -edgeY,
+        y: edgeX,
+    }
+}
+
+function normalizeAxis(axis: Point): Point {
+    const length = Math.hypot(axis.x, axis.y)
+
+    return {
+        x: axis.x / length,
+        y: axis.y / length,
+    }
+}
+
+function projectPoints(points: Point[], axis: Point): { min: number; max: number } {
+    let min = Infinity
+    let max = -Infinity
+
+    for (const point of points) {
+        const projection = point.x * axis.x + point.y * axis.y
+        min = Math.min(min, projection)
+        max = Math.max(max, projection)
+    }
+
+    return { min, max }
+}
+
+function polygonsOverlap(pointsA: Point[], pointsB: Point[]): boolean {
+    const axes: Point[] = []
+
+    for (let index = 0; index < pointsA.length; index++) {
+        const nextIndex = (index + 1) % pointsA.length
+        axes.push(normalizeAxis(getAxisFromEdge(pointsA[index], pointsA[nextIndex])))
+    }
+
+    for (let index = 0; index < pointsB.length; index++) {
+        const nextIndex = (index + 1) % pointsB.length
+        axes.push(normalizeAxis(getAxisFromEdge(pointsB[index], pointsB[nextIndex])))
+    }
+
+    for (const axis of axes) {
+        const projectionA = projectPoints(pointsA, axis)
+        const projectionB = projectPoints(pointsB, axis)
+
+        if (projectionA.max <= projectionB.min || projectionB.max <= projectionA.min) {
+            return false
+        }
+    }
+
+    return true
+}
+
+function canRotationSweepAvoidObstacles(
+    entity: Id,
+    playerEntity: Id,
+    rotation: Rotation,
+    rotationDirection: -1 | 1
+): boolean {
+    const sourceCells = getRotatableLCells(rotation)
+    const sourceCenters = getRotatableLCellCenters(rotation)
+    const pivotX = (rotation.pivotGridX + 0.5) * config.gridSize
+    const pivotY = (rotation.pivotGridY + 0.5) * config.gridSize
+    const sampleCount = 12
+
+    for (let step = 1; step <= sampleCount; step++) {
+        const progress = step / sampleCount
+        const angle = rotationDirection * progress * (Math.PI / 2)
+
+        for (let index = 0; index < sourceCells.length; index++) {
+            const sourceCenter = sourceCenters[index]
+            const offsetX = sourceCenter.x - pivotX
+            const offsetY = sourceCenter.y - pivotY
+            const rotatedCenterX =
+                pivotX + offsetX * Math.cos(angle) - offsetY * Math.sin(angle)
+            const rotatedCenterY =
+                pivotY + offsetX * Math.sin(angle) + offsetY * Math.cos(angle)
+            const cellCorners = getRotatedSquareCorners(
+                rotatedCenterX,
+                rotatedCenterY,
+                config.gridSize,
+                angle
+            )
+
+            for (const [otherId, otherSpatial] of spatialComponents.entries()) {
+                if (otherId === entity || otherId === playerEntity) {
+                    continue
+                }
+
+                for (const innerShape of otherSpatial.shapes) {
+                    const otherCorners = [
+                        {
+                            x: otherSpatial.x + innerShape.relX,
+                            y: otherSpatial.y + innerShape.relY,
+                        },
+                        {
+                            x:
+                                otherSpatial.x +
+                                innerShape.relX +
+                                innerShape.width,
+                            y: otherSpatial.y + innerShape.relY,
+                        },
+                        {
+                            x:
+                                otherSpatial.x +
+                                innerShape.relX +
+                                innerShape.width,
+                            y:
+                                otherSpatial.y +
+                                innerShape.relY +
+                                innerShape.height,
+                        },
+                        {
+                            x: otherSpatial.x + innerShape.relX,
+                            y:
+                                otherSpatial.y +
+                                innerShape.relY +
+                                innerShape.height,
+                        },
+                    ]
+
+                    if (polygonsOverlap(cellCorners, otherCorners)) {
+                        return false
+                    }
+                }
+            }
+
+            for (const corner of cellCorners) {
+                if (
+                    corner.x < 0 ||
+                    corner.x > config.canvasWidth ||
+                    corner.y < 0 ||
+                    corner.y > config.canvasHeight
+                ) {
+                    return false
+                }
+            }
+        }
+    }
+
+    return true
 }
 
 export function syncRotatableLSpatial(entity: Id) {
@@ -243,6 +420,17 @@ function tryRotateMovableItem(
     const nextSpatial = createSpatialFromCells(getRotatableLCells(nextRotation))
 
     if (!canPlaceSpatial(entity, playerEntity, nextSpatial)) {
+        return false
+    }
+
+    if (
+        !canRotationSweepAvoidObstacles(
+            entity,
+            playerEntity,
+            rotation,
+            rotationDirection
+        )
+    ) {
         return false
     }
 
@@ -433,7 +621,7 @@ function evaluateMovement(
             }
             if (otherSpatial.type === 'movable') {
                 if (rotationComponents.has(otherEntityId)) {
-                    tryRotateMovableItem(
+                    const rotated = tryRotateMovableItem(
                         otherEntityId,
                         entity,
                         nextGridX,
@@ -441,6 +629,10 @@ function evaluateMovement(
                         deltaGridX,
                         deltaGridY
                     )
+
+                    if (rotated) {
+                        continue
+                    }
 
                     return {
                         collectedTargetId: null,
@@ -484,7 +676,7 @@ function evaluateMovement(
 }
 
 export function gridInputSystem() {
-    if (hasActiveTransition() || hasActiveRotationAnimation()) {
+    if (hasActiveTransition()) {
         return
     }
 

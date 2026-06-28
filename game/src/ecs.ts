@@ -172,7 +172,10 @@ function normalizeAxis(axis: Point): Point {
     }
 }
 
-function projectPoints(points: Point[], axis: Point): { min: number; max: number } {
+function projectPoints(
+    points: Point[],
+    axis: Point
+): { min: number; max: number } {
     let min = Infinity
     let max = -Infinity
 
@@ -190,19 +193,26 @@ function polygonsOverlap(pointsA: Point[], pointsB: Point[]): boolean {
 
     for (let index = 0; index < pointsA.length; index++) {
         const nextIndex = (index + 1) % pointsA.length
-        axes.push(normalizeAxis(getAxisFromEdge(pointsA[index], pointsA[nextIndex])))
+        axes.push(
+            normalizeAxis(getAxisFromEdge(pointsA[index], pointsA[nextIndex]))
+        )
     }
 
     for (let index = 0; index < pointsB.length; index++) {
         const nextIndex = (index + 1) % pointsB.length
-        axes.push(normalizeAxis(getAxisFromEdge(pointsB[index], pointsB[nextIndex])))
+        axes.push(
+            normalizeAxis(getAxisFromEdge(pointsB[index], pointsB[nextIndex]))
+        )
     }
 
     for (const axis of axes) {
         const projectionA = projectPoints(pointsA, axis)
         const projectionB = projectPoints(pointsB, axis)
 
-        if (projectionA.max <= projectionB.min || projectionB.max <= projectionA.min) {
+        if (
+            projectionA.max <= projectionB.min ||
+            projectionB.max <= projectionA.min
+        ) {
             return false
         }
     }
@@ -809,6 +819,15 @@ export function gameStateSystem() {
         if (entity !== config.gameStateId) {
             continue
         }
+
+        if (gameState.status === 'play' && keysPressed.KeyR) {
+            const currentLevelKey = `level${gameState.level}`
+            if (currentLevelKey in levels) {
+                loadLevelWithFade(levels[currentLevelKey])
+            }
+            break
+        }
+
         if (gameState.status === 'end' && keysPressed.Space) {
             gameState.status = 'play'
             loadLevelWithFade(levels.level1)

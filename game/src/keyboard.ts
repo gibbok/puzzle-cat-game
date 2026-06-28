@@ -4,6 +4,7 @@ export const keysPressed: Record<string, boolean> = {
     ArrowDown: false,
     ArrowLeft: false,
     ArrowRight: false,
+    KeyR: false,
     Space: false,
 }
 
@@ -16,14 +17,17 @@ const keyMap: Record<string, string> = {
     KeyS: 'ArrowDown',
     KeyA: 'ArrowLeft',
     KeyD: 'ArrowRight',
+    KeyR: 'KeyR',
     w: 'ArrowUp',
     s: 'ArrowDown',
     a: 'ArrowLeft',
     d: 'ArrowRight',
+    r: 'KeyR',
     W: 'ArrowUp',
     S: 'ArrowDown',
     A: 'ArrowLeft',
     D: 'ArrowRight',
+    R: 'KeyR',
     Space: 'Space',
     ' ': 'Space',
 }

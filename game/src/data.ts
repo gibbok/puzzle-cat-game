@@ -338,8 +338,8 @@ function initLevel2() {
 
     // --- Rotation Blocker ---
     spatialComponents.set('rotation-blocker-1', {
-        x: config.gridSize * 11,
-        y: config.gridSize * 9,
+        x: config.gridSize * 10,
+        y: config.gridSize * 18,
         type: 'static',
         width: config.gridSize,
         height: config.gridSize,
@@ -356,7 +356,7 @@ function initLevel2() {
     // --- Rotation Blocker ---
     spatialComponents.set('rotation-blocker-2', {
         x: config.gridSize * 10,
-        y: config.gridSize * 9,
+        y: config.gridSize * 15,
         type: 'static',
         width: config.gridSize,
         height: config.gridSize,

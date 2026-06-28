@@ -102,16 +102,16 @@ function initLevel1() {
     // 22
 
     spatialComponents.set('shape-3', {
-        x: config.gridSize * 21,
+        x: config.gridSize * 20,
         y: 0,
         type: 'static',
-        width: config.gridSize * 9,
+        width: config.gridSize * 10,
         height: config.gridSize * 9,
         shapes: [
             {
                 relX: 0,
                 relY: 0,
-                width: config.gridSize * 9,
+                width: config.gridSize * 10,
                 height: config.gridSize * 9,
             },
         ],
@@ -119,14 +119,14 @@ function initLevel1() {
 
     // --- Shape L ---
     spatialComponents.set('shape-4', {
-        x: config.gridSize * 21,
+        x: config.gridSize * 20,
         y: config.gridSize * 9,
         type: 'static',
-        width: config.gridSize * 9,
+        width: config.gridSize * 10,
         height: config.gridSize * 12,
         shapes: [
             {
-                relX: config.gridSize * 8,
+                relX: config.gridSize * 9,
                 relY: 0,
                 width: config.gridSize * 1,
                 height: config.gridSize * 1,
@@ -134,7 +134,7 @@ function initLevel1() {
             {
                 relX: 0,
                 relY: config.gridSize * 1,
-                width: config.gridSize * 9,
+                width: config.gridSize * 10,
                 height: config.gridSize * 12,
             },
         ],
@@ -145,13 +145,13 @@ function initLevel1() {
         x: config.gridSize * 9,
         y: 0,
         type: 'static',
-        width: config.gridSize * 12,
+        width: config.gridSize * 11,
         height: config.gridSize * 5,
         shapes: [
             {
                 relX: 0,
                 relY: 0,
-                width: config.gridSize * 12,
+                width: config.gridSize * 11,
                 height: config.gridSize * 5,
             },
         ],
@@ -161,13 +161,13 @@ function initLevel1() {
         x: config.gridSize * 9,
         y: config.gridSize * 15,
         type: 'static',
-        width: config.gridSize * 12,
+        width: config.gridSize * 11,
         height: config.gridSize * 5,
         shapes: [
             {
                 relX: 0,
                 relY: 0,
-                width: config.gridSize * 12,
+                width: config.gridSize * 11,
                 height: config.gridSize * 5,
             },
         ],

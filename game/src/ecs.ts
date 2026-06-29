@@ -902,36 +902,65 @@ export function shapeRenderSystem(context: CanvasRenderingContext2D) {
                         const tilesX = innerShape.width / config.gridSize
                         const tilesY = innerShape.height / config.gridSize
 
+                        debugger
+
+                        // Nest the loops to cover the entire 2D grid area
                         for (let x = 0; x < tilesX; x++) {
-                            context.drawImage(
-                                image,
-                                384,
-                                668,
-                                64,
-                                64,
-                                spatial.x +
-                                    innerShape.relX +
-                                    x * config.gridSize,
-                                spatial.y,
-                                32,
-                                32
-                            )
                             for (let y = 0; y < tilesY; y++) {
+                                // Calculate the exact screen positions for this specific tile
+                                const drawX =
+                                    spatial.x +
+                                    innerShape.relX +
+                                    x * config.gridSize
+                                const drawY =
+                                    spatial.y +
+                                    innerShape.relY +
+                                    y * config.gridSize
+
                                 context.drawImage(
                                     image,
                                     384,
-                                    668,
+                                    668, // Source X, Y (from your sprite sheet)
                                     64,
-                                    64,
-                                    spatial.x,
-                                    spatial.y +
-                                        innerShape.relY +
-                                        y * config.gridSize,
+                                    64, // Source Width, Height
+                                    drawX, // Destination X
+                                    drawY, // Destination Y
                                     32,
-                                    32
+                                    32 // Destination Width, Height (Note: If this doesn't match config.gridSize, you might get gaps or overlaps!)
                                 )
                             }
                         }
+                        // for (let x = 0; x < tilesX; x++) {
+                        //     context.drawImage(
+                        //         image,
+                        //         384,
+                        //         668,
+                        //         64,
+                        //         64,
+                        //         spatial.x +
+                        //             innerShape.relX +
+                        //             x * config.gridSize,
+                        //         spatial.y,
+                        //         32,
+                        //         32
+                        //     )
+                        // }
+
+                        // for (let y = 0; y < tilesY; y++) {
+                        //     context.drawImage(
+                        //         image,
+                        //         384,
+                        //         668,
+                        //         64,
+                        //         64,
+                        //         spatial.x,
+                        //         spatial.y +
+                        //             innerShape.relY +
+                        //             y * config.gridSize,
+                        //         32,
+                        //         32
+                        //     )
+                        // }
                     }
                 }
                 if (spatial.type === 'target') {

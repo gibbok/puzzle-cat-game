@@ -13,9 +13,9 @@ import type {
 } from './types'
 import { loadedAssets } from './assets'
 import {
-    fillShapePart,
+    renderShapePart,
     renderAnimatedRotatableL,
-    renderGridBlock,
+    renderShapePartWithSprite,
 } from './render'
 
 export function setGameStateComponentOnSpash() {
@@ -820,10 +820,10 @@ export function shapeRenderSystem(context: CanvasRenderingContext2D) {
         const shapes = spatial.shapes
         for (const shape of shapes) {
             if (entity === config.heroId) {
-                fillShapePart(context, spatial, shape, 'peru')
+                renderShapePart(context, spatial, shape, 'peru')
             } else {
                 if (spatial.type === 'movable') {
-                    fillShapePart(
+                    renderShapePart(
                         context,
                         spatial,
                         shape,
@@ -831,7 +831,7 @@ export function shapeRenderSystem(context: CanvasRenderingContext2D) {
                     )
                 }
                 if (spatial.type === 'hole') {
-                    fillShapePart(
+                    renderShapePart(
                         context,
                         spatial,
                         shape,
@@ -839,26 +839,26 @@ export function shapeRenderSystem(context: CanvasRenderingContext2D) {
                     )
                 }
                 if (spatial.type === 'static') {
-                    fillShapePart(
+                    renderShapePart(
                         context,
                         spatial,
                         shape,
                         'rgba(0, 0, 255, 0.5)'
                     )
 
-                    renderGridBlock(
+                    renderShapePartWithSprite(
                         context,
                         spatial,
                         loadedAssets['spriteBlocks']
                     )
                 }
                 if (spatial.type === 'target') {
-                    fillShapePart(context, spatial, shape, 'yellow')
+                    renderShapePart(context, spatial, shape, 'yellow')
                 }
             }
 
             if (isColliding) {
-                fillShapePart(context, spatial, shape, 'rgba(255, 0, 0, 0.4)')
+                renderShapePart(context, spatial, shape, 'rgba(255, 0, 0, 0.4)')
             }
         }
     }

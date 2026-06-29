@@ -6,7 +6,7 @@ import {
 } from './ecs'
 import type { Id, SpatialComponent } from './types'
 
-export function renderGridBlock(
+export function renderShapePartWithSprite(
     context: CanvasRenderingContext2D,
     spatial: SpatialComponent,
     image: HTMLImageElement
@@ -39,7 +39,7 @@ export function renderGridBlock(
     }
 }
 
-export function fillShapePart(
+export function renderShapePart(
     context: CanvasRenderingContext2D,
     spatial: SpatialComponent,
     shape: SpatialComponent['shapes'][number],

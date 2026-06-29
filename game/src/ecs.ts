@@ -48,12 +48,8 @@ export function clearComponents() {
     rotationAnimationComponents.clear()
 }
 
-// Tags used by systems to query specific entity groups.
 export const playerTags = new Set<Id>([config.heroId])
 
-// ==========================================
-// 1. COMPONENT STORAGE (Unified Spatial Map System)
-// ==========================================
 export const spatialComponents = new Map<Id, SpatialComponent>()
 export const collisionComponents = new Map<Id, CollisionInfo>()
 export const gameStateComponents = new Map<Id, GameStatus>()
@@ -61,11 +57,7 @@ export const transitionComponents = new Map<Id, Transition>()
 export const rotationComponents = new Map<Id, Rotation>()
 export const rotationAnimationComponents = new Map<Id, RotationAnimation>()
 
-// Grid components track tile positions plus in-flight movement targets.
 export const gridComponents = new Map<Id, Grid>()
-
-// Load the first level after component stores exist.
-// levels.level1()
 
 function hasActiveTransition(): boolean {
     for (const transition of transitionComponents.values()) {

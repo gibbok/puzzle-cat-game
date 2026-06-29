@@ -902,8 +902,6 @@ export function shapeRenderSystem(context: CanvasRenderingContext2D) {
                         const tilesX = innerShape.width / config.gridSize
                         const tilesY = innerShape.height / config.gridSize
 
-                        debugger
-
                         // Nest the loops to cover the entire 2D grid area
                         for (let x = 0; x < tilesX; x++) {
                             for (let y = 0; y < tilesY; y++) {

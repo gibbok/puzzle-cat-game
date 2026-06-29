@@ -925,8 +925,8 @@ export function shapeRenderSystem(context: CanvasRenderingContext2D) {
                                     64, // Source Width, Height
                                     drawX, // Destination X
                                     drawY, // Destination Y
-                                    32,
-                                    32 // Destination Width, Height (Note: If this doesn't match config.gridSize, you might get gaps or overlaps!)
+                                    config.gridSize,
+                                    config.gridSize // Destination Width, Height
                                 )
                             }
                         }

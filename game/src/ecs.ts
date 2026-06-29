@@ -894,18 +894,45 @@ export function shapeRenderSystem(context: CanvasRenderingContext2D) {
                         'rgba(0, 0, 255, 0.5)'
                     )
                     // TEST just render something
-                    const image = loadedAssets['spriteBlocks']
-                    context.drawImage(
-                        image,
-                        384,
-                        668,
-                        64,
-                        64,
-                        spatial.x,
-                        spatial.y,
-                        32,
-                        32
-                    )
+                    // for each item in spatial render something
+                    // debugger
+                    for (const innerShape of spatial.shapes) {
+                        const image = loadedAssets['spriteBlocks']
+                        // calcualte how many tiles
+                        const tilesX = innerShape.width / config.gridSize
+                        const tilesY = innerShape.height / config.gridSize
+
+                        for (let x = 0; x < tilesX; x++) {
+                            context.drawImage(
+                                image,
+                                384,
+                                668,
+                                64,
+                                64,
+                                spatial.x +
+                                    innerShape.relX +
+                                    x * config.gridSize,
+                                spatial.y,
+                                32,
+                                32
+                            )
+                            for (let y = 0; y < tilesY; y++) {
+                                context.drawImage(
+                                    image,
+                                    384,
+                                    668,
+                                    64,
+                                    64,
+                                    spatial.x,
+                                    spatial.y +
+                                        innerShape.relY +
+                                        y * config.gridSize,
+                                    32,
+                                    32
+                                )
+                            }
+                        }
+                    }
                 }
                 if (spatial.type === 'target') {
                     fillShapePart(context, spatial, shape, 'yellow')

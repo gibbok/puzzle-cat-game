@@ -18,6 +18,8 @@ export function setGameStateComponentOnSpash() {
         totalTarget: 0,
         collectedTarget: 0,
         level: 0,
+        totalAssetsLoaded: 0,
+        totalAssetsToBeLoaded: 0,
     })
 }
 
@@ -27,6 +29,8 @@ export function setGameStateComponentOnLoading() {
         totalTarget: 0,
         collectedTarget: 0,
         level: 0,
+        totalAssetsLoaded: 0,
+        totalAssetsToBeLoaded: 0,
     })
 }
 
@@ -918,7 +922,11 @@ export function gameStateRenderSystem(context: CanvasRenderingContext2D) {
 
             context.fillStyle = '#ffffff'
             context.font = '48px serif'
-            context.fillText('Loading', centerX, 200)
+            context.fillText(
+                `Loading ${gameState.totalAssetsLoaded} of ${gameState.totalAssetsToBeLoaded}`,
+                centerX,
+                200
+            )
 
             context.fillStyle = '#aaaaaa'
             context.font = '24px serif'

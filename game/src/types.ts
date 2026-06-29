@@ -34,6 +34,8 @@ export type GameStatus = {
     collectedTarget: number
     totalTarget: number
     level: number
+    totalAssetsLoaded: number
+    totalAssetsToBeLoaded: number
 }
 
 export type Transition = {

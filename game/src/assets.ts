@@ -1,7 +1,5 @@
-import {
-    setGameStateComponentOnLoading,
-    setGameStateComponentOnSpash,
-} from './ecs'
+import { config } from './config'
+import { gameStateComponents } from './ecs'
 
 export const assetsToLoad = {
     hero: 'https://picsum.photos/id/1025/60/60', // Placeholder image
@@ -26,13 +24,29 @@ export function loadAssets(
                 loadedAssets[key] = img
                 assetsLoadedCount++
 
+                gameStateComponents.set(config.gameStateId, {
+                    status: 'loading',
+                    totalTarget: 0,
+                    collectedTarget: 0,
+                    level: 0,
+                    totalAssetsLoaded: assetsLoadedCount,
+                    totalAssetsToBeLoaded: totalAssets,
+                })
+
                 // Trigger progress callback
                 onProgress(assetsLoadedCount, totalAssets)
 
                 // Check if everything is done
                 if (assetsLoadedCount === totalAssets) {
-                    setGameStateComponentOnSpash()
                     onComplete()
+                    gameStateComponents.set(config.gameStateId, {
+                        status: 'splash',
+                        totalTarget: 0,
+                        collectedTarget: 0,
+                        level: 0,
+                        totalAssetsLoaded: assetsLoadedCount,
+                        totalAssetsToBeLoaded: totalAssets,
+                    })
                 }
             }
 

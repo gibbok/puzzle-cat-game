@@ -12,6 +12,11 @@ import type {
     Transition,
 } from './types'
 import { loadedAssets } from './assets'
+import {
+    fillShapePart,
+    renderAnimatedRotatableL,
+    renderGridBlock,
+} from './render'
 
 export function setGameStateComponentOnSpash() {
     gameStateComponents.set(config.gameStateId, {
@@ -95,7 +100,7 @@ type Point = {
     y: number
 }
 
-function getRotatableLCells(rotation: Rotation): GridCell[] {
+export function getRotatableLCells(rotation: Rotation): GridCell[] {
     const cells: GridCell[] = [
         {
             gridX: rotation.pivotGridX,
@@ -800,59 +805,6 @@ export function detectCollision(
 // RENDERING SYSTEM
 // ==========================================
 
-function fillShapePart(
-    context: CanvasRenderingContext2D,
-    spatial: SpatialComponent,
-    shape: SpatialComponent['shapes'][number],
-    fillStyle: string
-) {
-    context.fillStyle = fillStyle
-    context.fillRect(
-        spatial.x + shape.relX,
-        spatial.y + shape.relY,
-        shape.width,
-        shape.height
-    )
-}
-
-function renderAnimatedRotatableL(
-    context: CanvasRenderingContext2D,
-    entity: Id
-): boolean {
-    const rotation = rotationComponents.get(entity)
-    const animation = rotationAnimationComponents.get(entity)
-
-    if (!rotation || !animation) {
-        return false
-    }
-
-    const pivotX = (rotation.pivotGridX + 0.5) * config.gridSize
-    const pivotY = (rotation.pivotGridY + 0.5) * config.gridSize
-    const angle = animation.direction * animation.progress * (Math.PI / 2)
-    const cells = getRotatableLCells({
-        ...rotation,
-        orientation: animation.fromOrientation,
-    })
-
-    context.save()
-    context.translate(pivotX, pivotY)
-    context.rotate(angle)
-    context.fillStyle = 'rgba(0, 255, 255, 0.5)'
-
-    for (const cell of cells) {
-        context.fillRect(
-            cell.gridX * config.gridSize - pivotX,
-            cell.gridY * config.gridSize - pivotY,
-            config.gridSize,
-            config.gridSize
-        )
-    }
-
-    context.restore()
-
-    return true
-}
-
 export function shapeRenderSystem(context: CanvasRenderingContext2D) {
     for (const [entity, spatial] of spatialComponents.entries()) {
         const isColliding = collisionComponents.has(entity)
@@ -893,73 +845,12 @@ export function shapeRenderSystem(context: CanvasRenderingContext2D) {
                         shape,
                         'rgba(0, 0, 255, 0.5)'
                     )
-                    // TEST just render something
-                    // for each item in spatial render something
-                    // debugger
-                    for (const innerShape of spatial.shapes) {
-                        const image = loadedAssets['spriteBlocks']
-                        // calcualte how many tiles
-                        const tilesX = innerShape.width / config.gridSize
-                        const tilesY = innerShape.height / config.gridSize
 
-                        // Nest the loops to cover the entire 2D grid area
-                        for (let x = 0; x < tilesX; x++) {
-                            for (let y = 0; y < tilesY; y++) {
-                                // Calculate the exact screen positions for this specific tile
-                                const drawX =
-                                    spatial.x +
-                                    innerShape.relX +
-                                    x * config.gridSize
-                                const drawY =
-                                    spatial.y +
-                                    innerShape.relY +
-                                    y * config.gridSize
-
-                                context.drawImage(
-                                    image,
-                                    384,
-                                    668, // Source X, Y (from your sprite sheet)
-                                    64,
-                                    64, // Source Width, Height
-                                    drawX, // Destination X
-                                    drawY, // Destination Y
-                                    config.gridSize,
-                                    config.gridSize // Destination Width, Height
-                                )
-                            }
-                        }
-                        // for (let x = 0; x < tilesX; x++) {
-                        //     context.drawImage(
-                        //         image,
-                        //         384,
-                        //         668,
-                        //         64,
-                        //         64,
-                        //         spatial.x +
-                        //             innerShape.relX +
-                        //             x * config.gridSize,
-                        //         spatial.y,
-                        //         32,
-                        //         32
-                        //     )
-                        // }
-
-                        // for (let y = 0; y < tilesY; y++) {
-                        //     context.drawImage(
-                        //         image,
-                        //         384,
-                        //         668,
-                        //         64,
-                        //         64,
-                        //         spatial.x,
-                        //         spatial.y +
-                        //             innerShape.relY +
-                        //             y * config.gridSize,
-                        //         32,
-                        //         32
-                        //     )
-                        // }
-                    }
+                    renderGridBlock(
+                        context,
+                        spatial,
+                        loadedAssets['spriteBlocks']
+                    )
                 }
                 if (spatial.type === 'target') {
                     fillShapePart(context, spatial, shape, 'yellow')

@@ -5,7 +5,7 @@ export const assetsToLoad = {
     spriteBlocks: './src/assets/spritesheet.png', // Placeholder image
 }
 
-const loadedAssets: Record<string, HTMLImageElement> = {}
+export const loadedAssets: Record<string, HTMLImageElement> = {}
 let totalAssets = Object.keys(assetsToLoad).length
 let assetsLoadedCount = 0
 

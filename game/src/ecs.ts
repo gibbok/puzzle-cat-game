@@ -11,6 +11,7 @@ import type {
     SpatialComponent,
     Transition,
 } from './types'
+import { loadedAssets } from './assets'
 
 export function setGameStateComponentOnSpash() {
     gameStateComponents.set(config.gameStateId, {
@@ -948,6 +949,9 @@ export function gameStateRenderSystem(context: CanvasRenderingContext2D) {
             context.fillStyle = '#aaaaaa'
             context.font = '24px serif'
             context.fillText('Press Spacebar to start the game', centerX, 260)
+
+            const image = loadedAssets['spriteBlocks']
+            context.drawImage(image, 384, 668, 64, 64, 0, 0, 64, 64)
         }
         // Render Game Over
         if (gameState.status === 'end') {

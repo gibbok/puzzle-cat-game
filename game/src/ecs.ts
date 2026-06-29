@@ -893,6 +893,19 @@ export function shapeRenderSystem(context: CanvasRenderingContext2D) {
                         shape,
                         'rgba(0, 0, 255, 0.5)'
                     )
+                    // TEST just render something
+                    const image = loadedAssets['spriteBlocks']
+                    context.drawImage(
+                        image,
+                        384,
+                        668,
+                        64,
+                        64,
+                        spatial.x,
+                        spatial.y,
+                        32,
+                        32
+                    )
                 }
                 if (spatial.type === 'target') {
                     fillShapePart(context, spatial, shape, 'yellow')
@@ -949,9 +962,6 @@ export function gameStateRenderSystem(context: CanvasRenderingContext2D) {
             context.fillStyle = '#aaaaaa'
             context.font = '24px serif'
             context.fillText('Press Spacebar to start the game', centerX, 260)
-
-            const image = loadedAssets['spriteBlocks']
-            context.drawImage(image, 384, 668, 64, 64, 0, 0, 64, 64)
         }
         // Render Game Over
         if (gameState.status === 'end') {

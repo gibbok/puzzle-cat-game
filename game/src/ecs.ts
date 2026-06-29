@@ -12,7 +12,7 @@ import type {
     Transition,
 } from './types'
 
-export function initiGame() {
+export function initiGameStateComponent() {
     gameStateComponents.set(config.gameStateId, {
         status: 'splash',
         totalTarget: 0,
@@ -47,7 +47,7 @@ export const gridComponents = new Map<Id, Grid>()
 
 // Load the first level after component stores exist.
 // levels.level1()
-initiGame()
+initiGameStateComponent()
 
 function hasActiveTransition(): boolean {
     for (const transition of transitionComponents.values()) {

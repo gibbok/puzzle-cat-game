@@ -30,7 +30,7 @@ export type Grid = {
 }
 
 export type GameStatus = {
-    status: 'play' | 'end' | 'win'
+    status: 'play' | 'end' | 'win' | 'splash'
     collectedTarget: number
     totalTarget: number
     level: number

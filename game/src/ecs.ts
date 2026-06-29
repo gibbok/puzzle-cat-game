@@ -12,6 +12,15 @@ import type {
     Transition,
 } from './types'
 
+export function initiGameStateComponent() {
+    gameStateComponents.set(config.gameStateId, {
+        status: 'splash',
+        totalTarget: 0,
+        collectedTarget: 0,
+        level: 0,
+    })
+}
+
 export function clearComponents() {
     spatialComponents.clear()
     gridComponents.clear()
@@ -37,7 +46,8 @@ export const rotationAnimationComponents = new Map<Id, RotationAnimation>()
 export const gridComponents = new Map<Id, Grid>()
 
 // Load the first level after component stores exist.
-levels.level1()
+// levels.level1()
+initiGameStateComponent()
 
 function hasActiveTransition(): boolean {
     for (const transition of transitionComponents.values()) {
@@ -137,185 +147,6 @@ function getRotatableLCellCenters(rotation: Rotation): Point[] {
         x: cell.gridX * config.gridSize + config.gridSize / 2,
         y: cell.gridY * config.gridSize + config.gridSize / 2,
     }))
-}
-
-function getRotatedSquareCorners(
-    centerX: number,
-    centerY: number,
-    size: number,
-    angle: number
-): Point[] {
-    const halfSize = size / 2
-    const cos = Math.cos(angle)
-    const sin = Math.sin(angle)
-    const offsets = [
-        { x: -halfSize, y: -halfSize },
-        { x: halfSize, y: -halfSize },
-        { x: halfSize, y: halfSize },
-        { x: -halfSize, y: halfSize },
-    ]
-
-    return offsets.map((offset) => ({
-        x: centerX + offset.x * cos - offset.y * sin,
-        y: centerY + offset.x * sin + offset.y * cos,
-    }))
-}
-
-function getAxisFromEdge(start: Point, end: Point): Point {
-    const edgeX = end.x - start.x
-    const edgeY = end.y - start.y
-
-    return {
-        x: -edgeY,
-        y: edgeX,
-    }
-}
-
-function normalizeAxis(axis: Point): Point {
-    const length = Math.hypot(axis.x, axis.y)
-
-    return {
-        x: axis.x / length,
-        y: axis.y / length,
-    }
-}
-
-function projectPoints(
-    points: Point[],
-    axis: Point
-): { min: number; max: number } {
-    let min = Infinity
-    let max = -Infinity
-
-    for (const point of points) {
-        const projection = point.x * axis.x + point.y * axis.y
-        min = Math.min(min, projection)
-        max = Math.max(max, projection)
-    }
-
-    return { min, max }
-}
-
-function polygonsOverlap(pointsA: Point[], pointsB: Point[]): boolean {
-    const axes: Point[] = []
-
-    for (let index = 0; index < pointsA.length; index++) {
-        const nextIndex = (index + 1) % pointsA.length
-        axes.push(
-            normalizeAxis(getAxisFromEdge(pointsA[index], pointsA[nextIndex]))
-        )
-    }
-
-    for (let index = 0; index < pointsB.length; index++) {
-        const nextIndex = (index + 1) % pointsB.length
-        axes.push(
-            normalizeAxis(getAxisFromEdge(pointsB[index], pointsB[nextIndex]))
-        )
-    }
-
-    for (const axis of axes) {
-        const projectionA = projectPoints(pointsA, axis)
-        const projectionB = projectPoints(pointsB, axis)
-
-        if (
-            projectionA.max <= projectionB.min ||
-            projectionB.max <= projectionA.min
-        ) {
-            return false
-        }
-    }
-
-    return true
-}
-
-function canRotationSweepAvoidObstacles(
-    entity: Id,
-    playerEntity: Id,
-    rotation: Rotation,
-    rotationDirection: -1 | 1
-): boolean {
-    const sourceCells = getRotatableLCells(rotation)
-    const sourceCenters = getRotatableLCellCenters(rotation)
-    const pivotX = (rotation.pivotGridX + 0.5) * config.gridSize
-    const pivotY = (rotation.pivotGridY + 0.5) * config.gridSize
-    const sampleCount = 12
-
-    for (let step = 1; step <= sampleCount; step++) {
-        const progress = step / sampleCount
-        const angle = rotationDirection * progress * (Math.PI / 2)
-
-        for (let index = 0; index < sourceCells.length; index++) {
-            const sourceCenter = sourceCenters[index]
-            const offsetX = sourceCenter.x - pivotX
-            const offsetY = sourceCenter.y - pivotY
-            const rotatedCenterX =
-                pivotX + offsetX * Math.cos(angle) - offsetY * Math.sin(angle)
-            const rotatedCenterY =
-                pivotY + offsetX * Math.sin(angle) + offsetY * Math.cos(angle)
-            const cellCorners = getRotatedSquareCorners(
-                rotatedCenterX,
-                rotatedCenterY,
-                config.gridSize,
-                angle
-            )
-
-            for (const [otherId, otherSpatial] of spatialComponents.entries()) {
-                if (otherId === entity || otherId === playerEntity) {
-                    continue
-                }
-
-                for (const innerShape of otherSpatial.shapes) {
-                    const otherCorners = [
-                        {
-                            x: otherSpatial.x + innerShape.relX,
-                            y: otherSpatial.y + innerShape.relY,
-                        },
-                        {
-                            x:
-                                otherSpatial.x +
-                                innerShape.relX +
-                                innerShape.width,
-                            y: otherSpatial.y + innerShape.relY,
-                        },
-                        {
-                            x:
-                                otherSpatial.x +
-                                innerShape.relX +
-                                innerShape.width,
-                            y:
-                                otherSpatial.y +
-                                innerShape.relY +
-                                innerShape.height,
-                        },
-                        {
-                            x: otherSpatial.x + innerShape.relX,
-                            y:
-                                otherSpatial.y +
-                                innerShape.relY +
-                                innerShape.height,
-                        },
-                    ]
-
-                    if (polygonsOverlap(cellCorners, otherCorners)) {
-                        return false
-                    }
-                }
-            }
-
-            for (const corner of cellCorners) {
-                if (
-                    corner.x < 0 ||
-                    corner.x > config.canvasWidth ||
-                    corner.y < 0 ||
-                    corner.y > config.canvasHeight
-                ) {
-                    return false
-                }
-            }
-        }
-    }
-
-    return true
 }
 
 export function syncRotatableLSpatial(entity: Id) {
@@ -588,7 +419,6 @@ function evaluateMovement(
     enteredHole: boolean
     pushedMovables: Map<Id, { targetGridX: number; targetGridY: number }>
 } {
-    debugger
     const pushedMovables = new Map<
         Id,
         { targetGridX: number; targetGridY: number }
@@ -834,6 +664,14 @@ export function gameStateSystem() {
             continue
         }
 
+        if (gameState.status === 'splash' && keysPressed.Space) {
+            const currentLevelKey = `level${1}`
+            if (currentLevelKey in levels) {
+                loadLevelWithFade(levels[currentLevelKey])
+            }
+            break
+        }
+
         if (gameState.status === 'play' && keysPressed.KeyR) {
             const currentLevelKey = `level${gameState.level}`
             if (currentLevelKey in levels) {
@@ -1059,6 +897,23 @@ export function gameStateRenderSystem(context: CanvasRenderingContext2D) {
     for (const [entity, gameState] of gameStateComponents.entries()) {
         if (entity !== config.gameStateId) {
             continue
+        }
+        // Render Spash
+        if (gameState.status === 'splash') {
+            context.clearRect(0, 0, config.canvasWidth, config.canvasHeight)
+            context.fillStyle = '#000000'
+            context.fillRect(0, 0, config.canvasWidth, config.canvasHeight)
+
+            context.textAlign = 'center'
+            const centerX = config.canvasWidth / 2
+
+            context.fillStyle = '#ffffff'
+            context.font = '48px serif'
+            context.fillText('Welcome!', centerX, 200)
+
+            context.fillStyle = '#aaaaaa'
+            context.font = '24px serif'
+            context.fillText('Press Spacebar to start the game', centerX, 260)
         }
         // Render Game Over
         if (gameState.status === 'end') {

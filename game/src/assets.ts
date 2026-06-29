@@ -17,8 +17,6 @@ export function loadAssets(
     onProgress: (loaded: number, total: number) => void,
     onComplete: () => void
 ) {
-    setGameStateComponentOnLoading()
-
     for (let key in manifest) {
         if (manifest.hasOwnProperty(key)) {
             const img = new Image()

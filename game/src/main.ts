@@ -10,6 +10,8 @@ import {
     rotationAnimationSystem,
     transitionRenderSystem,
     transitionSystem,
+    setGameStateComponentOnLoading,
+    setGameStateComponentOnSpash,
 } from './ecs'
 import './style.css'
 
@@ -36,6 +38,7 @@ function gameLoop(context: CanvasRenderingContext2D) {
 function init(context: CanvasRenderingContext2D, canvas: HTMLCanvasElement) {
     canvas.width = config.canvasWidth
     canvas.height = config.canvasHeight
+    setGameStateComponentOnLoading()
     loadAssets(
         assetsToLoad,
         (count, total) => {
@@ -43,6 +46,7 @@ function init(context: CanvasRenderingContext2D, canvas: HTMLCanvasElement) {
         },
         () => {
             console.log('completed loading')
+            setGameStateComponentOnSpash()
         }
     )
     gameLoop(context)

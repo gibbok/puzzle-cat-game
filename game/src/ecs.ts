@@ -56,7 +56,6 @@ export const gridComponents = new Map<Id, Grid>()
 
 // Load the first level after component stores exist.
 // levels.level1()
-setGameStateComponentOnLoading()
 
 function hasActiveTransition(): boolean {
     for (const transition of transitionComponents.values()) {

@@ -30,10 +30,12 @@ export type Grid = {
 }
 
 export type GameStatus = {
-    status: 'play' | 'end' | 'win' | 'splash'
+    status: 'play' | 'end' | 'win' | 'splash' | 'loading'
     collectedTarget: number
     totalTarget: number
     level: number
+    totalAssetsLoaded: number
+    totalAssetsToBeLoaded: number
 }
 
 export type Transition = {

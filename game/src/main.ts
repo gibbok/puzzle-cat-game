@@ -1,3 +1,4 @@
+import { assetsToLoad, loadAssets } from './assets'
 import { config } from './config'
 import { drawBackground, drawGrid } from './draw'
 import {
@@ -35,6 +36,17 @@ function gameLoop(context: CanvasRenderingContext2D) {
 function init(context: CanvasRenderingContext2D, canvas: HTMLCanvasElement) {
     canvas.width = config.canvasWidth
     canvas.height = config.canvasHeight
+    // setGameStateComponentOnLoading()
+    loadAssets(
+        assetsToLoad,
+        (count, total) => {
+            console.log('laoding ' + count + '  of ' + total)
+        },
+        () => {
+            console.log('completed loading')
+            // setGameStateComponentOnSpash()
+        }
+    )
     gameLoop(context)
 }
 

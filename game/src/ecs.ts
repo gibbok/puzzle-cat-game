@@ -11,13 +11,32 @@ import type {
     SpatialComponent,
     Transition,
 } from './types'
+import { loadedAssets } from './assets'
+import {
+    renderShapePart,
+    renderAnimatedRotatableL,
+    renderShapePartWithSprite,
+} from './render'
 
-export function initiGameStateComponent() {
+export function setGameStateComponentOnSpash() {
     gameStateComponents.set(config.gameStateId, {
         status: 'splash',
         totalTarget: 0,
         collectedTarget: 0,
         level: 0,
+        totalAssetsLoaded: 0,
+        totalAssetsToBeLoaded: 0,
+    })
+}
+
+export function setGameStateComponentOnLoading() {
+    gameStateComponents.set(config.gameStateId, {
+        status: 'loading',
+        totalTarget: 0,
+        collectedTarget: 0,
+        level: 0,
+        totalAssetsLoaded: 0,
+        totalAssetsToBeLoaded: 0,
     })
 }
 
@@ -29,12 +48,8 @@ export function clearComponents() {
     rotationAnimationComponents.clear()
 }
 
-// Tags used by systems to query specific entity groups.
 export const playerTags = new Set<Id>([config.heroId])
 
-// ==========================================
-// 1. COMPONENT STORAGE (Unified Spatial Map System)
-// ==========================================
 export const spatialComponents = new Map<Id, SpatialComponent>()
 export const collisionComponents = new Map<Id, CollisionInfo>()
 export const gameStateComponents = new Map<Id, GameStatus>()
@@ -42,12 +57,7 @@ export const transitionComponents = new Map<Id, Transition>()
 export const rotationComponents = new Map<Id, Rotation>()
 export const rotationAnimationComponents = new Map<Id, RotationAnimation>()
 
-// Grid components track tile positions plus in-flight movement targets.
 export const gridComponents = new Map<Id, Grid>()
-
-// Load the first level after component stores exist.
-// levels.level1()
-initiGameStateComponent()
 
 function hasActiveTransition(): boolean {
     for (const transition of transitionComponents.values()) {
@@ -82,7 +92,7 @@ type Point = {
     y: number
 }
 
-function getRotatableLCells(rotation: Rotation): GridCell[] {
+export function getRotatableLCells(rotation: Rotation): GridCell[] {
     const cells: GridCell[] = [
         {
             gridX: rotation.pivotGridX,
@@ -787,59 +797,6 @@ export function detectCollision(
 // RENDERING SYSTEM
 // ==========================================
 
-function fillShapePart(
-    context: CanvasRenderingContext2D,
-    spatial: SpatialComponent,
-    shape: SpatialComponent['shapes'][number],
-    fillStyle: string
-) {
-    context.fillStyle = fillStyle
-    context.fillRect(
-        spatial.x + shape.relX,
-        spatial.y + shape.relY,
-        shape.width,
-        shape.height
-    )
-}
-
-function renderAnimatedRotatableL(
-    context: CanvasRenderingContext2D,
-    entity: Id
-): boolean {
-    const rotation = rotationComponents.get(entity)
-    const animation = rotationAnimationComponents.get(entity)
-
-    if (!rotation || !animation) {
-        return false
-    }
-
-    const pivotX = (rotation.pivotGridX + 0.5) * config.gridSize
-    const pivotY = (rotation.pivotGridY + 0.5) * config.gridSize
-    const angle = animation.direction * animation.progress * (Math.PI / 2)
-    const cells = getRotatableLCells({
-        ...rotation,
-        orientation: animation.fromOrientation,
-    })
-
-    context.save()
-    context.translate(pivotX, pivotY)
-    context.rotate(angle)
-    context.fillStyle = 'rgba(0, 255, 255, 0.5)'
-
-    for (const cell of cells) {
-        context.fillRect(
-            cell.gridX * config.gridSize - pivotX,
-            cell.gridY * config.gridSize - pivotY,
-            config.gridSize,
-            config.gridSize
-        )
-    }
-
-    context.restore()
-
-    return true
-}
-
 export function shapeRenderSystem(context: CanvasRenderingContext2D) {
     for (const [entity, spatial] of spatialComponents.entries()) {
         const isColliding = collisionComponents.has(entity)
@@ -855,10 +812,10 @@ export function shapeRenderSystem(context: CanvasRenderingContext2D) {
         const shapes = spatial.shapes
         for (const shape of shapes) {
             if (entity === config.heroId) {
-                fillShapePart(context, spatial, shape, 'peru')
+                renderShapePart(context, spatial, shape, 'peru')
             } else {
                 if (spatial.type === 'movable') {
-                    fillShapePart(
+                    renderShapePart(
                         context,
                         spatial,
                         shape,
@@ -866,7 +823,7 @@ export function shapeRenderSystem(context: CanvasRenderingContext2D) {
                     )
                 }
                 if (spatial.type === 'hole') {
-                    fillShapePart(
+                    renderShapePart(
                         context,
                         spatial,
                         shape,
@@ -874,20 +831,26 @@ export function shapeRenderSystem(context: CanvasRenderingContext2D) {
                     )
                 }
                 if (spatial.type === 'static') {
-                    fillShapePart(
+                    renderShapePart(
                         context,
                         spatial,
                         shape,
                         'rgba(0, 0, 255, 0.5)'
                     )
+
+                    renderShapePartWithSprite(
+                        context,
+                        spatial,
+                        loadedAssets['spriteBlocks']
+                    )
                 }
                 if (spatial.type === 'target') {
-                    fillShapePart(context, spatial, shape, 'yellow')
+                    renderShapePart(context, spatial, shape, 'yellow')
                 }
             }
 
             if (isColliding) {
-                fillShapePart(context, spatial, shape, 'rgba(255, 0, 0, 0.4)')
+                renderShapePart(context, spatial, shape, 'rgba(255, 0, 0, 0.4)')
             }
         }
     }
@@ -897,6 +860,28 @@ export function gameStateRenderSystem(context: CanvasRenderingContext2D) {
     for (const [entity, gameState] of gameStateComponents.entries()) {
         if (entity !== config.gameStateId) {
             continue
+        }
+
+        // Render Spash
+        if (gameState.status === 'loading') {
+            context.clearRect(0, 0, config.canvasWidth, config.canvasHeight)
+            context.fillStyle = '#000000'
+            context.fillRect(0, 0, config.canvasWidth, config.canvasHeight)
+
+            context.textAlign = 'center'
+            const centerX = config.canvasWidth / 2
+
+            context.fillStyle = '#ffffff'
+            context.font = '48px serif'
+            context.fillText(
+                `Loading ${gameState.totalAssetsLoaded} of ${gameState.totalAssetsToBeLoaded}`,
+                centerX,
+                200
+            )
+
+            context.fillStyle = '#aaaaaa'
+            context.font = '24px serif'
+            context.fillText('Please wait!!!', centerX, 260)
         }
         // Render Spash
         if (gameState.status === 'splash') {

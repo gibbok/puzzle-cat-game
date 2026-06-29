@@ -14,6 +14,8 @@ export function initLevel5() {
         totalTarget: 1,
         collectedTarget: 0,
         level: 5,
+        totalAssetsLoaded: 0,
+        totalAssetsToBeLoaded: 0,
     })
 
     // Hero

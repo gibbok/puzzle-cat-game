@@ -12,9 +12,18 @@ import type {
     Transition,
 } from './types'
 
-export function initiGameStateComponent() {
+export function setGameStateComponentOnSpash() {
     gameStateComponents.set(config.gameStateId, {
         status: 'splash',
+        totalTarget: 0,
+        collectedTarget: 0,
+        level: 0,
+    })
+}
+
+export function setGameStateComponentOnLoading() {
+    gameStateComponents.set(config.gameStateId, {
+        status: 'loading',
         totalTarget: 0,
         collectedTarget: 0,
         level: 0,
@@ -47,7 +56,7 @@ export const gridComponents = new Map<Id, Grid>()
 
 // Load the first level after component stores exist.
 // levels.level1()
-initiGameStateComponent()
+setGameStateComponentOnLoading()
 
 function hasActiveTransition(): boolean {
     for (const transition of transitionComponents.values()) {
@@ -897,6 +906,24 @@ export function gameStateRenderSystem(context: CanvasRenderingContext2D) {
     for (const [entity, gameState] of gameStateComponents.entries()) {
         if (entity !== config.gameStateId) {
             continue
+        }
+
+        // Render Spash
+        if (gameState.status === 'loading') {
+            context.clearRect(0, 0, config.canvasWidth, config.canvasHeight)
+            context.fillStyle = '#000000'
+            context.fillRect(0, 0, config.canvasWidth, config.canvasHeight)
+
+            context.textAlign = 'center'
+            const centerX = config.canvasWidth / 2
+
+            context.fillStyle = '#ffffff'
+            context.font = '48px serif'
+            context.fillText('Loading', centerX, 200)
+
+            context.fillStyle = '#aaaaaa'
+            context.font = '24px serif'
+            context.fillText('Please wait!!!', centerX, 260)
         }
         // Render Spash
         if (gameState.status === 'splash') {

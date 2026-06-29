@@ -1,3 +1,8 @@
+import {
+    setGameStateComponentOnLoading,
+    setGameStateComponentOnSpash,
+} from './ecs'
+
 export const assetsToLoad = {
     hero: 'https://picsum.photos/id/1025/60/60', // Placeholder image
     background: 'https://picsum.photos/id/1043/800/600', // Placeholder image
@@ -12,6 +17,8 @@ export function loadAssets(
     onProgress: (loaded: number, total: number) => void,
     onComplete: () => void
 ) {
+    setGameStateComponentOnLoading()
+
     for (let key in manifest) {
         if (manifest.hasOwnProperty(key)) {
             const img = new Image()
@@ -26,6 +33,7 @@ export function loadAssets(
 
                 // Check if everything is done
                 if (assetsLoadedCount === totalAssets) {
+                    setGameStateComponentOnSpash()
                     onComplete()
                 }
             }

@@ -2,8 +2,7 @@ import { config } from './config'
 import { gameStateComponents } from './ecs'
 
 export const assetsToLoad = {
-    hero: 'https://picsum.photos/id/1025/60/60', // Placeholder image
-    background: 'https://picsum.photos/id/1043/800/600', // Placeholder image
+    spriteBlocks: './src/assets/spritesheet.png', // Placeholder image
 }
 
 const loadedAssets: Record<string, HTMLImageElement> = {}

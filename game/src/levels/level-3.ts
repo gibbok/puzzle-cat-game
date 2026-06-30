@@ -5,6 +5,7 @@ import {
     gameStateComponents,
     clearComponents,
 } from '../components'
+import { setRect } from './utils'
 
 export function initLevel3() {
     clearComponents()
@@ -31,38 +32,10 @@ export function initLevel3() {
         speed: 300,
     })
 
-    spatialComponents.set(config.heroId, {
-        x: heroGridX * config.gridSize,
-        y: heroGridY * config.gridSize,
-        type: 'static',
-        width: config.gridSize,
-        height: config.gridSize,
-        shapes: [
-            {
-                relX: 0,
-                relY: 0,
-                width: config.gridSize,
-                height: config.gridSize,
-            },
-        ],
-    })
+    setRect(config.heroId, 'static', heroGridX, heroGridY, 1, 1)
 
     // Static
-    spatialComponents.set('shape-1', {
-        x: 0,
-        y: 0,
-        type: 'static',
-        width: config.gridSize * 9,
-        height: config.gridSize * 9,
-        shapes: [
-            {
-                relX: 0,
-                relY: 0,
-                width: config.gridSize * 9,
-                height: config.gridSize * 9,
-            },
-        ],
-    })
+    setRect('shape-1', 'static', 0, 0, 9, 9)
 
     spatialComponents.set('shape-2', {
         x: config.gridSize * 0,
@@ -86,21 +59,7 @@ export function initLevel3() {
         ],
     })
 
-    spatialComponents.set('shape-3', {
-        x: config.gridSize * 20,
-        y: 0,
-        type: 'static',
-        width: config.gridSize * 10,
-        height: config.gridSize * 9,
-        shapes: [
-            {
-                relX: 0,
-                relY: 0,
-                width: config.gridSize * 10,
-                height: config.gridSize * 9,
-            },
-        ],
-    })
+    setRect('shape-3', 'static', 20, 0, 10, 9)
 
     spatialComponents.set('shape-4', {
         x: config.gridSize * 20,
@@ -124,37 +83,8 @@ export function initLevel3() {
         ],
     })
 
-    spatialComponents.set('shape-5', {
-        x: config.gridSize * 9,
-        y: 0,
-        type: 'static',
-        width: config.gridSize * 11,
-        height: config.gridSize * 5,
-        shapes: [
-            {
-                relX: 0,
-                relY: 0,
-                width: config.gridSize * 11,
-                height: config.gridSize * 5,
-            },
-        ],
-    })
-
-    spatialComponents.set('shape-6', {
-        x: config.gridSize * 9,
-        y: config.gridSize * 15,
-        type: 'static',
-        width: config.gridSize * 11,
-        height: config.gridSize * 5,
-        shapes: [
-            {
-                relX: 0,
-                relY: 0,
-                width: config.gridSize * 11,
-                height: config.gridSize * 5,
-            },
-        ],
-    })
+    setRect('shape-5', 'static', 9, 0, 11, 5)
+    setRect('shape-6', 'static', 9, 15, 11, 5)
 
     Array(5)
         .fill(true)
@@ -162,21 +92,14 @@ export function initLevel3() {
             Array(10)
                 .fill(true)
                 .map((_, indexY) => {
-                    spatialComponents.set(`movable-${indexX}-${indexY}`, {
-                        x: config.gridSize * (10 + indexX * 2),
-                        y: config.gridSize * (5 + indexY),
-                        type: 'movable',
-                        width: config.gridSize * 1,
-                        height: config.gridSize * 1,
-                        shapes: [
-                            {
-                                relX: 0,
-                                relY: 0,
-                                width: config.gridSize * 1,
-                                height: config.gridSize * 1,
-                            },
-                        ],
-                    })
+                    setRect(
+                        `movable-${indexX}-${indexY}`,
+                        'movable',
+                        10 + indexX * 2,
+                        5 + indexY,
+                        1,
+                        1
+                    )
                 })
         })
 
@@ -305,19 +228,5 @@ export function initLevel3() {
     // })
 
     // Target
-    spatialComponents.set('shape-target-1', {
-        x: config.gridSize * 27,
-        y: config.gridSize * 9,
-        type: 'target',
-        width: config.gridSize,
-        height: config.gridSize,
-        shapes: [
-            {
-                relX: 0,
-                relY: 0,
-                width: config.gridSize,
-                height: config.gridSize,
-            },
-        ],
-    })
+    setRect('shape-target-1', 'target', 27, 9, 1, 1)
 }

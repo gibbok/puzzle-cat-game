@@ -1,5 +1,5 @@
 import { config } from './config'
-import { gameStateComponents } from './ecs'
+import { gameStateComponents } from './state'
 
 export const assetsToLoad = {
     spriteBlocks: './src/assets/spritesheet.png', // Placeholder image

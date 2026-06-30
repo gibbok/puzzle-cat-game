@@ -28,7 +28,7 @@ export function initLevel5() {
         targetGridX: heroGridX,
         targetGridY: heroGridY,
         isMoving: false,
-        speed: 5,
+        speed: 300,
     })
 
     spatialComponents.set(config.heroId, {

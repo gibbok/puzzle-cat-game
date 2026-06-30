@@ -4,8 +4,8 @@ export const config = {
     heroId: 'hero',
     gameStateId: 'game-state',
     transitionId: 'transition',
-    levelFadeSpeed: 0.04,
-    rotationAnimationSpeed: 0.12,
+    levelFadeSpeed: 2.4,
+    rotationAnimationSpeed: 7.2,
     gridSize: gridSize,
     canvasWidth: gridSize * 30, // 960
     canvasHeight: gridSize * 20, // 640

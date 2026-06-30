@@ -511,7 +511,9 @@ export function gridInputSystem() {
     }
 }
 
-export function gridMovementSystem() {
+export function gridMovementSystem(deltaSeconds: number) {
+    const step = deltaSeconds
+
     for (const [entity, grid] of gridComponents.entries()) {
         const spatial = spatialComponents.get(entity)
 
@@ -524,16 +526,17 @@ export function gridMovementSystem() {
         const targetPixelY = grid.targetGridY * config.gridSize
 
         // Move towards the target without overshooting
+        const distance = grid.speed * step
         if (spatial.x < targetPixelX) {
-            spatial.x = Math.min(spatial.x + grid.speed, targetPixelX)
+            spatial.x = Math.min(spatial.x + distance, targetPixelX)
         } else if (spatial.x > targetPixelX) {
-            spatial.x = Math.max(spatial.x - grid.speed, targetPixelX)
+            spatial.x = Math.max(spatial.x - distance, targetPixelX)
         }
 
         if (spatial.y < targetPixelY) {
-            spatial.y = Math.min(spatial.y + grid.speed, targetPixelY)
+            spatial.y = Math.min(spatial.y + distance, targetPixelY)
         } else if (spatial.y > targetPixelY) {
-            spatial.y = Math.max(spatial.y - grid.speed, targetPixelY)
+            spatial.y = Math.max(spatial.y - distance, targetPixelY)
         }
 
         // Snap exactly to the grid when movement completes to avoid drift.
@@ -548,9 +551,12 @@ export function gridMovementSystem() {
     }
 }
 
-export function rotationAnimationSystem() {
+export function rotationAnimationSystem(deltaSeconds: number) {
     for (const [entity, animation] of rotationAnimationComponents.entries()) {
-        animation.progress = Math.min(1, animation.progress + animation.speed)
+        animation.progress = Math.min(
+            1,
+            animation.progress + animation.speed * deltaSeconds
+        )
 
         if (animation.progress >= 1) {
             rotationAnimationComponents.delete(entity)
@@ -609,13 +615,13 @@ export function gameStateSystem() {
     }
 }
 
-export function transitionSystem() {
+export function transitionSystem(deltaSeconds: number) {
     for (const [entity, transition] of transitionComponents.entries()) {
         if (transition.type !== 'fade-in') {
             continue
         }
 
-        transition.alpha -= transition.speed
+        transition.alpha -= transition.speed * deltaSeconds
 
         if (transition.alpha <= 0) {
             transitionComponents.delete(entity)

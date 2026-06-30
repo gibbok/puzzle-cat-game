@@ -5,7 +5,7 @@ export const config = {
     gameStateId: 'game-state',
     transitionId: 'transition',
     levelFadeSpeed: 2.4,
-    rotationAnimationSpeed: 7.2,
+    rotationAnimationSpeed: 3,
     gridSize: gridSize,
     canvasWidth: gridSize * 30, // 960
     canvasHeight: gridSize * 20, // 640

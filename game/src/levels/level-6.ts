@@ -1,10 +1,10 @@
 import { config } from '../config'
 import {
-    spatialComponents,
     gridComponents,
     gameStateComponents,
     clearComponents,
 } from '../components'
+import { setRect } from './utils'
 
 export function initLevel6() {
     clearComponents()
@@ -17,31 +17,6 @@ export function initLevel6() {
         totalAssetsLoaded: 0,
         totalAssetsToBeLoaded: 0,
     })
-
-    const setRect = (
-        id: string,
-        type: 'static' | 'movable' | 'target',
-        gridX: number,
-        gridY: number,
-        gridWidth: number,
-        gridHeight: number
-    ) => {
-        spatialComponents.set(id, {
-            x: config.gridSize * gridX,
-            y: config.gridSize * gridY,
-            type,
-            width: config.gridSize * gridWidth,
-            height: config.gridSize * gridHeight,
-            shapes: [
-                {
-                    relX: 0,
-                    relY: 0,
-                    width: config.gridSize * gridWidth,
-                    height: config.gridSize * gridHeight,
-                },
-            ],
-        })
-    }
 
     // Hero
     const heroGridX = 2

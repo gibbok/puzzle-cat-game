@@ -1,24 +1,23 @@
 import { config } from './config'
 import { levels } from './levels/levels'
 import { keysPressed } from './keyboard'
-import type {
-    CollisionInfo,
-    GameStatus,
-    Grid,
-    Id,
-    Rotation,
-    RotationAnimation,
-    SpatialComponent,
-    Transition,
-} from './types'
-import { loadedAssets } from './assets'
+import type { Grid, Id, Rotation, SpatialComponent } from './types'
 import {
-    renderShapePart,
-    renderAnimatedRotatableL,
-    renderShapePartWithSprite,
-} from './render'
+    gameStateComponents,
+    gridComponents,
+    playerTags,
+    rotationAnimationComponents,
+    rotationComponents,
+    spatialComponents,
+    transitionComponents,
+} from './components'
+import {
+    createSpatialFromCells,
+    getRotatableLCellCenters,
+    getRotatableLCells,
+} from './rotatable-l'
 
-export function setGameStateComponentOnSpash() {
+export function setSplashGameState() {
     gameStateComponents.set(config.gameStateId, {
         status: 'splash',
         totalTarget: 0,
@@ -29,7 +28,7 @@ export function setGameStateComponentOnSpash() {
     })
 }
 
-export function setGameStateComponentOnLoading() {
+export function setLoadingGameState() {
     gameStateComponents.set(config.gameStateId, {
         status: 'loading',
         totalTarget: 0,
@@ -39,25 +38,6 @@ export function setGameStateComponentOnLoading() {
         totalAssetsToBeLoaded: 0,
     })
 }
-
-export function clearComponents() {
-    spatialComponents.clear()
-    gridComponents.clear()
-    gameStateComponents.clear()
-    rotationComponents.clear()
-    rotationAnimationComponents.clear()
-}
-
-export const playerTags = new Set<Id>([config.heroId])
-
-export const spatialComponents = new Map<Id, SpatialComponent>()
-export const collisionComponents = new Map<Id, CollisionInfo>()
-export const gameStateComponents = new Map<Id, GameStatus>()
-export const transitionComponents = new Map<Id, Transition>()
-export const rotationComponents = new Map<Id, Rotation>()
-export const rotationAnimationComponents = new Map<Id, RotationAnimation>()
-
-export const gridComponents = new Map<Id, Grid>()
 
 function hasActiveTransition(): boolean {
     for (const transition of transitionComponents.values()) {
@@ -80,96 +60,6 @@ function startFadeInTransition() {
 function loadLevelWithFade(levelLoader: () => void) {
     levelLoader()
     startFadeInTransition()
-}
-
-type GridCell = {
-    gridX: number
-    gridY: number
-}
-
-type Point = {
-    x: number
-    y: number
-}
-
-export function getRotatableLCells(rotation: Rotation): GridCell[] {
-    const cells: GridCell[] = [
-        {
-            gridX: rotation.pivotGridX,
-            gridY: rotation.pivotGridY,
-        },
-    ]
-
-    const armDirections = {
-        0: [
-            { gridX: 1, gridY: 0 },
-            { gridX: 0, gridY: 1 },
-        ],
-        1: [
-            { gridX: 0, gridY: 1 },
-            { gridX: -1, gridY: 0 },
-        ],
-        2: [
-            { gridX: -1, gridY: 0 },
-            { gridX: 0, gridY: -1 },
-        ],
-        3: [
-            { gridX: 0, gridY: -1 },
-            { gridX: 1, gridY: 0 },
-        ],
-    }[rotation.orientation]
-
-    for (const direction of armDirections) {
-        for (let distance = 1; distance < rotation.armLength; distance++) {
-            cells.push({
-                gridX: rotation.pivotGridX + direction.gridX * distance,
-                gridY: rotation.pivotGridY + direction.gridY * distance,
-            })
-        }
-    }
-
-    return cells
-}
-
-function createSpatialFromCells(cells: GridCell[]): SpatialComponent {
-    const minGridX = Math.min(...cells.map((cell) => cell.gridX))
-    const maxGridX = Math.max(...cells.map((cell) => cell.gridX))
-    const minGridY = Math.min(...cells.map((cell) => cell.gridY))
-    const maxGridY = Math.max(...cells.map((cell) => cell.gridY))
-
-    return {
-        x: minGridX * config.gridSize,
-        y: minGridY * config.gridSize,
-        type: 'movable',
-        width: (maxGridX - minGridX + 1) * config.gridSize,
-        height: (maxGridY - minGridY + 1) * config.gridSize,
-        shapes: cells.map((cell) => ({
-            relX: (cell.gridX - minGridX) * config.gridSize,
-            relY: (cell.gridY - minGridY) * config.gridSize,
-            width: config.gridSize,
-            height: config.gridSize,
-        })),
-    }
-}
-
-function getRotatableLCellCenters(rotation: Rotation): Point[] {
-    return getRotatableLCells(rotation).map((cell) => ({
-        x: cell.gridX * config.gridSize + config.gridSize / 2,
-        y: cell.gridY * config.gridSize + config.gridSize / 2,
-    }))
-}
-
-export function syncRotatableLSpatial(entity: Id) {
-    const rotation = rotationComponents.get(entity)
-
-    if (!rotation) {
-        return
-    }
-
-    spatialComponents.set(
-        entity,
-        createSpatialFromCells(getRotatableLCells(rotation))
-    )
 }
 
 function getRotationDirection(
@@ -791,162 +681,6 @@ export function detectCollision(
     }
 
     return false
-}
-
-// ==========================================
-// RENDERING SYSTEM
-// ==========================================
-
-export function shapeRenderSystem(context: CanvasRenderingContext2D) {
-    for (const [entity, spatial] of spatialComponents.entries()) {
-        const isColliding = collisionComponents.has(entity)
-
-        // Render bounding boxes.
-        context.strokeStyle = 'green'
-        context.strokeRect(spatial.x, spatial.y, spatial.width, spatial.height)
-
-        if (renderAnimatedRotatableL(context, entity)) {
-            continue
-        }
-
-        const shapes = spatial.shapes
-        for (const shape of shapes) {
-            if (entity === config.heroId) {
-                renderShapePart(context, spatial, shape, 'peru')
-            } else {
-                if (spatial.type === 'movable') {
-                    renderShapePart(
-                        context,
-                        spatial,
-                        shape,
-                        'rgba(0, 255, 255, 0.5)'
-                    )
-                }
-                if (spatial.type === 'hole') {
-                    renderShapePart(
-                        context,
-                        spatial,
-                        shape,
-                        'rgba(255, 255, 255, 0.5)'
-                    )
-                }
-                if (spatial.type === 'static') {
-                    renderShapePart(
-                        context,
-                        spatial,
-                        shape,
-                        'rgba(0, 0, 255, 0.5)'
-                    )
-
-                    renderShapePartWithSprite(
-                        context,
-                        spatial,
-                        loadedAssets['spriteBlocks']
-                    )
-                }
-                if (spatial.type === 'target') {
-                    renderShapePart(context, spatial, shape, 'yellow')
-                }
-            }
-
-            if (isColliding) {
-                renderShapePart(context, spatial, shape, 'rgba(255, 0, 0, 0.4)')
-            }
-        }
-    }
-}
-
-export function gameStateRenderSystem(context: CanvasRenderingContext2D) {
-    for (const [entity, gameState] of gameStateComponents.entries()) {
-        if (entity !== config.gameStateId) {
-            continue
-        }
-
-        // Render Spash
-        if (gameState.status === 'loading') {
-            context.clearRect(0, 0, config.canvasWidth, config.canvasHeight)
-            context.fillStyle = '#000000'
-            context.fillRect(0, 0, config.canvasWidth, config.canvasHeight)
-
-            context.textAlign = 'center'
-            const centerX = config.canvasWidth / 2
-
-            context.fillStyle = '#ffffff'
-            context.font = '48px serif'
-            context.fillText(
-                `Loading ${gameState.totalAssetsLoaded} of ${gameState.totalAssetsToBeLoaded}`,
-                centerX,
-                200
-            )
-
-            context.fillStyle = '#aaaaaa'
-            context.font = '24px serif'
-            context.fillText('Please wait!!!', centerX, 260)
-        }
-        // Render Spash
-        if (gameState.status === 'splash') {
-            context.clearRect(0, 0, config.canvasWidth, config.canvasHeight)
-            context.fillStyle = '#000000'
-            context.fillRect(0, 0, config.canvasWidth, config.canvasHeight)
-
-            context.textAlign = 'center'
-            const centerX = config.canvasWidth / 2
-
-            context.fillStyle = '#ffffff'
-            context.font = '48px serif'
-            context.fillText('Welcome!', centerX, 200)
-
-            context.fillStyle = '#aaaaaa'
-            context.font = '24px serif'
-            context.fillText('Press Spacebar to start the game', centerX, 260)
-        }
-        // Render Game Over
-        if (gameState.status === 'end') {
-            context.clearRect(0, 0, config.canvasWidth, config.canvasHeight)
-            context.fillStyle = '#000000'
-            context.fillRect(0, 0, config.canvasWidth, config.canvasHeight)
-
-            context.textAlign = 'center'
-            const centerX = config.canvasWidth / 2
-
-            context.fillStyle = '#ffffff'
-            context.font = '48px serif'
-            context.fillText('Game Over', centerX, 200)
-
-            context.fillStyle = '#aaaaaa'
-            context.font = '24px serif'
-            context.fillText('Press Spacebar to Re-start', centerX, 260)
-        }
-
-        // Render Win Game
-        if (gameState.status === 'win') {
-            context.clearRect(0, 0, config.canvasWidth, config.canvasHeight)
-            context.fillStyle = '#000000'
-            context.fillRect(0, 0, config.canvasWidth, config.canvasHeight)
-
-            context.textAlign = 'center'
-            const centerX = config.canvasWidth / 2
-
-            context.fillStyle = '#ffffff'
-            context.font = '48px serif'
-            context.fillText('You win the game!!!', centerX, 200)
-
-            context.fillStyle = '#aaaaaa'
-            context.font = '24px serif'
-            context.fillText('Press Spacebar to Re-start', centerX, 260)
-        }
-    }
-}
-
-export function transitionRenderSystem(context: CanvasRenderingContext2D) {
-    for (const transition of transitionComponents.values()) {
-        if (transition.type !== 'fade-in') {
-            continue
-        }
-
-        context.fillStyle = `rgba(0, 0, 0, ${Math.max(0, transition.alpha)})`
-        context.fillRect(0, 0, config.canvasWidth, config.canvasHeight)
-    }
 }
 
 function tryMoveHeroOffRotatingL(

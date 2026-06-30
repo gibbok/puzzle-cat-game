@@ -1,9 +1,6 @@
 import { config } from './config'
-import {
-    getRotatableLCells,
-    rotationAnimationComponents,
-    rotationComponents,
-} from './ecs'
+import { rotationAnimationComponents, rotationComponents } from './components'
+import { getRotatableLCells } from './rotatable-l'
 import type { Id, SpatialComponent } from './types'
 
 export function renderShapePartWithSprite(

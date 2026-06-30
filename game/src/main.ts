@@ -2,15 +2,17 @@ import { assetsToLoad, loadAssets } from './assets'
 import { config } from './config'
 import { drawBackground, drawGrid } from './draw'
 import {
-    shapeRenderSystem,
     gridInputSystem,
     gridMovementSystem,
-    gameStateRenderSystem,
     gameStateSystem,
     rotationAnimationSystem,
-    transitionRenderSystem,
     transitionSystem,
 } from './ecs'
+import {
+    gameStateRenderSystem,
+    shapeRenderSystem,
+    transitionRenderSystem,
+} from './render-systems'
 import './style.css'
 
 // Updates game state and redraws the canvas on each frame using delta time for frame-rate independent movement.
@@ -36,7 +38,6 @@ function gameLoop(context: CanvasRenderingContext2D) {
 function init(context: CanvasRenderingContext2D, canvas: HTMLCanvasElement) {
     canvas.width = config.canvasWidth
     canvas.height = config.canvasHeight
-    // setGameStateComponentOnLoading()
     loadAssets(
         assetsToLoad,
         (count, total) => {
@@ -44,7 +45,6 @@ function init(context: CanvasRenderingContext2D, canvas: HTMLCanvasElement) {
         },
         () => {
             console.log('completed loading')
-            // setGameStateComponentOnSpash()
         }
     )
     gameLoop(context)

@@ -4,7 +4,7 @@ import {
     gridComponents,
     gameStateComponents,
     clearComponents,
-} from '../ecs'
+} from '../components'
 
 export function initLevel5() {
     clearComponents()

@@ -39,7 +39,7 @@ export function initLevel6() {
     setRect('shape-3', 'static', 16, 4, 14, 4)
     setRect('shape-4', 'static', 16, 8, 3, 6)
     setRect('shape-5', 'static', 21, 11, 9, 6)
-    setRect('shape-6', 'static', 0, 17, 30, 3)
+    setRect('shape-6', 'static', 0, 16, 30, 4)
     setRect('shape-7', 'static', 0, 5, 1, 1)
     setRect('shape-8', 'static', 29, 8, 1, 3)
 

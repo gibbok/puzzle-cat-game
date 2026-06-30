@@ -1,10 +1,10 @@
 import { config } from '../config'
 import {
-    spatialComponents,
     gridComponents,
     gameStateComponents,
     clearComponents,
 } from '../components'
+import { setRect } from './utils'
 
 export function initLevel5() {
     clearComponents()
@@ -31,217 +31,25 @@ export function initLevel5() {
         speed: 300,
     })
 
-    spatialComponents.set(config.heroId, {
-        x: heroGridX * config.gridSize,
-        y: heroGridY * config.gridSize,
-        type: 'static',
-        width: config.gridSize,
-        height: config.gridSize,
-        shapes: [
-            {
-                relX: 0,
-                relY: 0,
-                width: config.gridSize,
-                height: config.gridSize,
-            },
-        ],
-    })
+    setRect(config.heroId, 'static', heroGridX, heroGridY, 1, 1)
 
     //  Static
-    spatialComponents.set('shape-1', {
-        x: config.gridSize * 0,
-        y: config.gridSize * 0,
-        type: 'static',
-        width: config.gridSize * 30,
-        height: config.gridSize * 5,
-        shapes: [
-            {
-                // horizontal
-                relX: 0,
-                relY: 0,
-                width: config.gridSize * 30,
-                height: config.gridSize * 5,
-            },
-        ],
-    })
-
-    spatialComponents.set('shape-2', {
-        x: config.gridSize * 0,
-        y: config.gridSize * 14,
-        type: 'static',
-        width: config.gridSize * 30,
-        height: config.gridSize * 6,
-        shapes: [
-            {
-                relX: 0,
-                relY: 0,
-                width: config.gridSize * 30,
-                height: config.gridSize * 6,
-            },
-        ],
-    })
-
-    spatialComponents.set('shape-3', {
-        x: config.gridSize * 0,
-        y: config.gridSize * 8,
-        type: 'static',
-        width: config.gridSize * 10,
-        height: config.gridSize * 6,
-        shapes: [
-            {
-                relX: 0,
-                relY: 0,
-                width: config.gridSize * 10,
-                height: config.gridSize * 6,
-            },
-        ],
-    })
-
-    spatialComponents.set('shape-4', {
-        x: config.gridSize * 20,
-        y: config.gridSize * 9,
-        type: 'static',
-        width: config.gridSize * 10,
-        height: config.gridSize * 5,
-        shapes: [
-            {
-                relX: 0,
-                relY: 0,
-                width: config.gridSize * 10,
-                height: config.gridSize * 5,
-            },
-        ],
-    })
-
-    spatialComponents.set('shape-5', {
-        x: config.gridSize * 20,
-        y: config.gridSize * 5,
-        type: 'static',
-        width: config.gridSize * 10,
-        height: config.gridSize * 3,
-        shapes: [
-            {
-                relX: 0,
-                relY: 0,
-                width: config.gridSize * 10,
-                height: config.gridSize * 3,
-            },
-        ],
-    })
+    setRect('shape-1', 'static', 0, 0, 30, 5)
+    setRect('shape-2', 'static', 0, 14, 30, 6)
+    setRect('shape-3', 'static', 0, 8, 10, 6)
+    setRect('shape-4', 'static', 20, 9, 10, 5)
+    setRect('shape-5', 'static', 20, 5, 10, 3)
 
     // Movable
-    spatialComponents.set(`movable-1`, {
-        x: config.gridSize * 10,
-        y: config.gridSize * 5,
-        type: 'movable',
-        width: config.gridSize * 7,
-        height: config.gridSize * 7,
-        shapes: [
-            {
-                relX: 0,
-                relY: 0,
-                width: config.gridSize * 7,
-                height: config.gridSize * 7,
-            },
-        ],
-    })
-
-    spatialComponents.set(`movable-2`, {
-        x: config.gridSize * 18,
-        y: config.gridSize * 5,
-        type: 'movable',
-        width: config.gridSize * 1,
-        height: config.gridSize * 3,
-        shapes: [
-            {
-                relX: 0,
-                relY: 0,
-                width: config.gridSize * 1,
-                height: config.gridSize * 3,
-            },
-        ],
-    })
-
-    spatialComponents.set(`movable-3`, {
-        x: config.gridSize * 18,
-        y: config.gridSize * 8,
-        type: 'movable',
-        width: config.gridSize * 1,
-        height: config.gridSize * 3,
-        shapes: [
-            {
-                relX: 0,
-                relY: 0,
-                width: config.gridSize * 1,
-                height: config.gridSize * 3,
-            },
-        ],
-    })
-
-    spatialComponents.set(`movable-4`, {
-        x: config.gridSize * 18,
-        y: config.gridSize * 11,
-        type: 'movable',
-        width: config.gridSize * 1,
-        height: config.gridSize * 3,
-        shapes: [
-            {
-                relX: 0,
-                relY: 0,
-                width: config.gridSize * 1,
-                height: config.gridSize * 3,
-            },
-        ],
-    })
-
-    spatialComponents.set(`movable-5`, {
-        x: config.gridSize * 0,
-        y: config.gridSize * 5,
-        type: 'static',
-        width: config.gridSize * 1,
-        height: config.gridSize * 3,
-        shapes: [
-            {
-                relX: 0,
-                relY: 0,
-                width: config.gridSize * 1,
-                height: config.gridSize * 3,
-            },
-        ],
-    })
-
-    spatialComponents.set(`movable-6`, {
-        x: config.gridSize * 29,
-        y: config.gridSize * 8,
-        type: 'static',
-        width: config.gridSize * 1,
-        height: config.gridSize * 1,
-        shapes: [
-            {
-                relX: 0,
-                relY: 0,
-                width: config.gridSize * 1,
-                height: config.gridSize * 1,
-            },
-        ],
-    })
+    setRect(`movable-1`, 'movable', 10, 5, 7, 7)
+    setRect(`movable-2`, 'movable', 18, 5, 1, 3)
+    setRect(`movable-3`, 'movable', 18, 8, 1, 3)
+    setRect(`movable-4`, 'movable', 18, 11, 1, 3)
+    setRect(`movable-5`, 'static', 0, 5, 1, 3)
+    setRect(`movable-6`, 'static', 29, 8, 1, 1)
 
     // Target
-    spatialComponents.set('shape-target-1', {
-        x: config.gridSize * 27,
-        y: config.gridSize * 8,
-        type: 'target',
-        width: config.gridSize,
-        height: config.gridSize,
-        shapes: [
-            {
-                relX: 0,
-                relY: 0,
-                width: config.gridSize,
-                height: config.gridSize,
-            },
-        ],
-    })
+    setRect('shape-target-1', 'target', 27, 8, 1, 1)
 
     /*
     // --- Rotatable Shape L ---

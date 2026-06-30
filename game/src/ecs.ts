@@ -145,11 +145,17 @@ function tryRotateMovableItem(
     contactGridY: number,
     deltaGridX: number,
     deltaGridY: number
-): boolean {
+): {
+    success: boolean
+    playerTargetGrid: { targetGridX: number; targetGridY: number } | null
+} {
     const rotation = rotationComponents.get(entity)
 
-    if (!rotation) {
-        return false
+    if (!rotation || rotationAnimationComponents.has(entity)) {
+        return {
+            success: false,
+            playerTargetGrid: null,
+        }
     }
 
     const rotationDirection = getRotationDirection(
@@ -161,7 +167,10 @@ function tryRotateMovableItem(
     )
 
     if (!rotationDirection) {
-        return false
+        return {
+            success: false,
+            playerTargetGrid: null,
+        }
     }
 
     const nextOrientation = ((rotation.orientation + rotationDirection + 4) %
@@ -175,20 +184,29 @@ function tryRotateMovableItem(
     const nextSpatial = createSpatialFromCells(getRotatableLCells(nextRotation))
 
     if (!canPlaceSpatial(entity, playerEntity, nextSpatial)) {
-        return false
+        return {
+            success: false,
+            playerTargetGrid: null,
+        }
     }
 
-    if (
-        !tryMoveHeroOffRotatingL(
-            playerEntity,
-            rotation,
-            rotationDirection,
-            deltaGridX,
-            deltaGridY,
-            entity
-        )
-    ) {
-        return false
+    const heroTargetGrid = getHeroTargetAfterRotatingL(
+        playerEntity,
+        rotation,
+        rotationDirection,
+        contactGridX,
+        contactGridY,
+        deltaGridX,
+        deltaGridY,
+        entity,
+        nextSpatial
+    )
+
+    if (!heroTargetGrid) {
+        return {
+            success: false,
+            playerTargetGrid: null,
+        }
     }
 
     rotationAnimationComponents.set(entity, {
@@ -202,7 +220,10 @@ function tryRotateMovableItem(
     rotation.orientation = nextOrientation
     spatialComponents.set(entity, nextSpatial)
 
-    return true
+    return {
+        success: true,
+        playerTargetGrid: heroTargetGrid,
+    }
 }
 
 // ==========================================
@@ -318,6 +339,7 @@ function evaluateMovement(
     isBlocked: boolean
     enteredHole: boolean
     pushedMovables: Map<Id, { targetGridX: number; targetGridY: number }>
+    playerTargetGrid: { targetGridX: number; targetGridY: number } | null
 } {
     const pushedMovables = new Map<
         Id,
@@ -331,6 +353,7 @@ function evaluateMovement(
             isBlocked: true,
             enteredHole: false,
             pushedMovables,
+            playerTargetGrid: null,
         }
     }
 
@@ -359,6 +382,7 @@ function evaluateMovement(
                     isBlocked: true,
                     enteredHole: false,
                     pushedMovables,
+                    playerTargetGrid: null,
                 }
             }
             if (otherSpatial.type === 'hole') {
@@ -367,6 +391,7 @@ function evaluateMovement(
                     isBlocked: true,
                     enteredHole: true,
                     pushedMovables,
+                    playerTargetGrid: null,
                 }
             }
             if (otherSpatial.type === 'target') {
@@ -375,11 +400,12 @@ function evaluateMovement(
                     isBlocked: false,
                     enteredHole: false,
                     pushedMovables,
+                    playerTargetGrid: null,
                 }
             }
             if (otherSpatial.type === 'movable') {
                 if (rotationComponents.has(otherEntityId)) {
-                    const rotated = tryRotateMovableItem(
+                    const rotationResult = tryRotateMovableItem(
                         otherEntityId,
                         entity,
                         nextGridX,
@@ -388,8 +414,14 @@ function evaluateMovement(
                         deltaGridY
                     )
 
-                    if (rotated) {
-                        continue
+                    if (rotationResult.success) {
+                        return {
+                            collectedTargetId: null,
+                            isBlocked: false,
+                            enteredHole: false,
+                            pushedMovables,
+                            playerTargetGrid: rotationResult.playerTargetGrid,
+                        }
                     }
 
                     return {
@@ -397,6 +429,7 @@ function evaluateMovement(
                         isBlocked: true,
                         enteredHole: false,
                         pushedMovables,
+                        playerTargetGrid: null,
                     }
                 }
 
@@ -414,6 +447,7 @@ function evaluateMovement(
                         isBlocked: true,
                         enteredHole: false,
                         pushedMovables,
+                        playerTargetGrid: null,
                     }
                 }
 
@@ -430,6 +464,7 @@ function evaluateMovement(
         isBlocked: false,
         enteredHole: false,
         pushedMovables,
+        playerTargetGrid: null,
     }
 }
 
@@ -475,6 +510,7 @@ export function gridInputSystem() {
                 isBlocked,
                 enteredHole,
                 pushedMovables,
+                playerTargetGrid,
             } = evaluateMovement(entity, grid, nextGridX, nextGridY)
 
             if (collectedTargetId) {
@@ -492,8 +528,8 @@ export function gridInputSystem() {
                     startFadeInTransition()
                 }
             } else if (!isBlocked) {
-                grid.targetGridX = nextGridX
-                grid.targetGridY = nextGridY
+                grid.targetGridX = playerTargetGrid?.targetGridX ?? nextGridX
+                grid.targetGridY = playerTargetGrid?.targetGridY ?? nextGridY
                 grid.isMoving = true
 
                 // Move all pushed blocks in lockstep
@@ -689,19 +725,22 @@ export function detectCollision(
     return false
 }
 
-function tryMoveHeroOffRotatingL(
+function getHeroTargetAfterRotatingL(
     playerEntity: Id,
     rotation: Rotation,
     rotationDirection: -1 | 1,
+    contactGridX: number,
+    contactGridY: number,
     deltaGridX: number,
     deltaGridY: number,
-    rotatingEntity: Id
-): boolean {
+    rotatingEntity: Id,
+    proposedLSpatial: SpatialComponent
+): { targetGridX: number; targetGridY: number } | null {
     const heroGrid = gridComponents.get(playerEntity)
     const heroSpatial = spatialComponents.get(playerEntity)
 
     if (!heroGrid || !heroSpatial) {
-        return false
+        return null
     }
 
     const heroCenterX = heroGrid.gridX * config.gridSize + config.gridSize / 2
@@ -743,12 +782,24 @@ function tryMoveHeroOffRotatingL(
         }
     }
 
-    if (!heroWillBeHit) {
-        return true
+    let targetGridX = contactGridX
+    let targetGridY = contactGridY
+    const contactPos = {
+        x: targetGridX * config.gridSize,
+        y: targetGridY * config.gridSize,
     }
 
-    const targetGridX = heroGrid.gridX + deltaGridX
-    const targetGridY = heroGrid.gridY + deltaGridY
+    const contactCollidesRotatedL = detectCollision(
+        contactPos,
+        heroSpatial,
+        proposedLSpatial
+    )
+    const needsRotationClearance = heroWillBeHit || contactCollidesRotatedL
+
+    if (needsRotationClearance && contactCollidesRotatedL) {
+        targetGridX += deltaGridX
+        targetGridY += deltaGridY
+    }
 
     if (
         !isWithinBounds(
@@ -758,12 +809,16 @@ function tryMoveHeroOffRotatingL(
             heroSpatial.height
         )
     ) {
-        return false
+        return null
     }
 
     const targetPos = {
         x: targetGridX * config.gridSize,
         y: targetGridY * config.gridSize,
+    }
+
+    if (detectCollision(targetPos, heroSpatial, proposedLSpatial)) {
+        return null
     }
 
     for (const [otherId, otherSpatial] of spatialComponents.entries()) {
@@ -772,18 +827,12 @@ function tryMoveHeroOffRotatingL(
         }
 
         if (detectCollision(targetPos, heroSpatial, otherSpatial)) {
-            return false
+            return null
         }
     }
 
-    heroGrid.gridX = targetGridX
-    heroGrid.gridY = targetGridY
-    heroGrid.targetGridX = targetGridX
-    heroGrid.targetGridY = targetGridY
-    heroGrid.isMoving = false
-
-    heroSpatial.x = targetPos.x
-    heroSpatial.y = targetPos.y
-
-    return true
+    return {
+        targetGridX,
+        targetGridY,
+    }
 }

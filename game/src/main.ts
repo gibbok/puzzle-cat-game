@@ -15,13 +15,16 @@ import {
 } from './render-systems'
 import './style.css'
 
+const maxDeltaSeconds = 0.1
+let lastFrameTime: number | null = null
+
 // Updates game state and redraws the canvas on each frame using delta time for frame-rate independent movement.
-function update(context: CanvasRenderingContext2D) {
+function update(context: CanvasRenderingContext2D, deltaSeconds: number) {
     gridInputSystem()
-    gridMovementSystem()
-    rotationAnimationSystem()
+    gridMovementSystem(deltaSeconds)
+    rotationAnimationSystem(deltaSeconds)
     gameStateSystem()
-    transitionSystem()
+    transitionSystem(deltaSeconds)
 
     drawBackground(context)
     drawGrid(context)
@@ -30,9 +33,18 @@ function update(context: CanvasRenderingContext2D) {
     transitionRenderSystem(context)
 }
 
-function gameLoop(context: CanvasRenderingContext2D) {
-    window.requestAnimationFrame(() => gameLoop(context))
-    update(context)
+function gameLoop(context: CanvasRenderingContext2D, timestamp: number) {
+    const deltaSeconds =
+        lastFrameTime === null
+            ? 0
+            : Math.min((timestamp - lastFrameTime) / 1000, maxDeltaSeconds)
+
+    lastFrameTime = timestamp
+
+    update(context, deltaSeconds)
+    window.requestAnimationFrame((nextTimestamp) =>
+        gameLoop(context, nextTimestamp)
+    )
 }
 
 function init(context: CanvasRenderingContext2D, canvas: HTMLCanvasElement) {
@@ -47,7 +59,7 @@ function init(context: CanvasRenderingContext2D, canvas: HTMLCanvasElement) {
             console.log('completed loading')
         }
     )
-    gameLoop(context)
+    window.requestAnimationFrame((timestamp) => gameLoop(context, timestamp))
 }
 
 window.addEventListener('load', function () {

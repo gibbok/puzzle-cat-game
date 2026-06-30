@@ -5,8 +5,8 @@ import {
     gameStateComponents,
     clearComponents,
     rotationComponents,
-} from '../state'
-import { syncRotatableLSpatial } from '../rotatable'
+} from '../components'
+import { syncRotatableLSpatial } from '../rotatable-l'
 
 export function initLevel2() {
     clearComponents()

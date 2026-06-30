@@ -1,5 +1,5 @@
 import { config } from './config'
-import { rotationComponents, spatialComponents } from './state'
+import { rotationComponents, spatialComponents } from './components'
 import type { Id, Rotation, SpatialComponent } from './types'
 
 export type GridCell = {

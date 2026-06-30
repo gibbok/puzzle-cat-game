@@ -45,7 +45,7 @@ export function initLevel6() {
 
     // Hero
     const heroGridX = 2
-    const heroGridY = 10
+    const heroGridY = 5
 
     gridComponents.set(config.heroId, {
         gridX: heroGridX,
@@ -59,12 +59,14 @@ export function initLevel6() {
     setRect(config.heroId, 'static', heroGridX, heroGridY, 1, 1)
 
     // Static
-    setRect('shape-1', 'static', 0, 0, 30, 4)
+    setRect('shape-1', 'static', 0, 0, 31, 5)
     setRect('shape-2', 'static', 0, 6, 2, 11)
     setRect('shape-3', 'static', 16, 4, 14, 4)
     setRect('shape-4', 'static', 16, 8, 3, 6)
     setRect('shape-5', 'static', 21, 11, 9, 6)
     setRect('shape-6', 'static', 0, 17, 30, 3)
+    setRect('shape-7', 'static', 0, 5, 1, 1)
+    setRect('shape-8', 'static', 29, 8, 1, 3)
 
     // Movable
     setRect('movable-1', 'movable', 2, 6, 4, 2)

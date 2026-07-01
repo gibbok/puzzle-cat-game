@@ -1,0 +1,66 @@
+import { config } from '../config'
+import {
+    gridComponents,
+    gameStateComponents,
+    clearComponents,
+} from '../components'
+import { setRect } from './utils'
+
+export function initLevel8() {
+    clearComponents()
+
+    gameStateComponents.set(config.gameStateId, {
+        status: 'play',
+        totalTarget: 1,
+        collectedTarget: 0,
+        level: 8,
+        totalAssetsLoaded: 0,
+        totalAssetsToBeLoaded: 0,
+    })
+
+    // Hero
+    const heroGridX = 2
+    const heroGridY = 9
+
+    gridComponents.set(config.heroId, {
+        gridX: heroGridX,
+        gridY: heroGridY,
+        targetGridX: heroGridX,
+        targetGridY: heroGridY,
+        isMoving: false,
+        speed: 300,
+    })
+
+    setRect(config.heroId, 'static', heroGridX, heroGridY, 1, 1)
+
+    // Static
+    setRect('shape-1', 'static', 0, 0, 30, 3)
+    setRect('shape-2', 'static', 0, 15, 30, 5)
+    setRect('shape-3', 'static', 0, 3, 9, 4)
+    setRect('shape-4', 'static', 5, 7, 4, 6)
+    setRect('shape-5', 'static', 0, 9, 4, 6)
+    setRect('shape-6', 'static', 6, 13, 3, 1)
+    setRect('shape-7', 'static', 28, 3, 2, 4)
+    setRect('shape-8', 'static', 23, 5, 4, 5)
+    setRect('shape-9', 'static', 23, 10, 7, 5)
+    setRect('shape-10', 'static', 14, 7, 3, 4)
+
+    // Movable
+    setRect('movable-1', 'movable', 13, 3, 1, 1)
+    setRect('movable-2', 'movable', 12, 5, 1, 1)
+    setRect('movable-3', 'movable', 15, 3, 1, 1)
+    setRect('movable-4', 'movable', 16, 3, 1, 1)
+    setRect('movable-5', 'movable', 18, 5, 1, 1)
+    setRect('movable-6', 'movable', 18, 3, 1, 1)
+    setRect('movable-7', 'movable', 10, 7, 1, 1)
+    setRect('movable-8', 'movable', 20, 7, 1, 1)
+    setRect('movable-9', 'movable', 12, 12, 1, 1)
+    setRect('movable-10', 'movable', 10, 13, 1, 1)
+    setRect('movable-11', 'movable', 14, 13, 1, 1)
+    setRect('movable-12', 'movable', 16, 13, 1, 1)
+    setRect('movable-13', 'movable', 18, 12, 1, 1)
+    setRect('movable-14', 'movable', 20, 13, 1, 1)
+
+    // Target
+    setRect('shape-target-1', 'target', 27, 9, 1, 1)
+}

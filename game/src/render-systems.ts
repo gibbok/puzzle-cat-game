@@ -9,6 +9,7 @@ import {
 import {
     renderAnimatedRotatableL,
     renderShapePart,
+    renderShapePartIdLabels,
     renderShapePartWithSprite,
 } from './render'
 
@@ -67,6 +68,8 @@ export function shapeRenderSystem(context: CanvasRenderingContext2D) {
             if (isColliding) {
                 renderShapePart(context, spatial, shape, 'rgba(255, 0, 0, 0.4)')
             }
+
+            renderShapePartIdLabels(context, entity, spatial, shape)
         }
     }
 }

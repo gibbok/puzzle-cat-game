@@ -20,7 +20,7 @@ export function initLevel8() {
 
     // Hero
     const heroGridX = 2
-    const heroGridY = 9
+    const heroGridY = 7
 
     gridComponents.set(config.heroId, {
         gridX: heroGridX,
@@ -36,31 +36,34 @@ export function initLevel8() {
     // Static
     setRect('shape-1', 'static', 0, 0, 30, 3)
     setRect('shape-2', 'static', 0, 15, 30, 5)
-    setRect('shape-3', 'static', 0, 3, 9, 4)
-    setRect('shape-4', 'static', 5, 7, 4, 6)
+    setRect('shape-3', 'static', 0, 3, 12, 4)
+    setRect('shape-4', 'static', 5, 7, 7, 6)
     setRect('shape-5', 'static', 0, 9, 4, 6)
     setRect('shape-6', 'static', 6, 13, 3, 1)
     setRect('shape-7', 'static', 28, 3, 2, 4)
-    setRect('shape-8', 'static', 23, 5, 4, 5)
+    setRect('shape-8', 'static', 20, 4, 3, 10)
     setRect('shape-9', 'static', 23, 10, 7, 5)
-    setRect('shape-10', 'static', 14, 7, 3, 4)
+    setRect('shape-10', 'static', 15, 5, 2, 2)
+    setRect('shape-11', 'static', 13, 9, 6, 6)
 
     // Movable
     setRect('movable-1', 'movable', 13, 3, 1, 1)
-    setRect('movable-2', 'movable', 12, 5, 1, 1)
-    setRect('movable-3', 'movable', 15, 3, 1, 1)
+    setRect('movable-2', 'movable', 15, 3, 1, 1)
+    setRect('movable-3', 'movable', 14, 4, 1, 1)
     setRect('movable-4', 'movable', 16, 3, 1, 1)
-    setRect('movable-5', 'movable', 18, 5, 1, 1)
+    setRect('movable-5', 'movable', 17, 4, 1, 1)
     setRect('movable-6', 'movable', 18, 3, 1, 1)
-    setRect('movable-7', 'movable', 10, 7, 1, 1)
-    setRect('movable-8', 'movable', 20, 7, 1, 1)
-    setRect('movable-9', 'movable', 12, 12, 1, 1)
-    setRect('movable-10', 'movable', 10, 13, 1, 1)
-    setRect('movable-11', 'movable', 14, 13, 1, 1)
-    setRect('movable-12', 'movable', 16, 13, 1, 1)
-    setRect('movable-13', 'movable', 18, 12, 1, 1)
-    setRect('movable-14', 'movable', 20, 13, 1, 1)
+    setRect('movable-7', 'movable', 13, 5, 1, 1)
+    setRect('movable-8', 'movable', 18, 5, 1, 1)
+    setRect('movable-9', 'movable', 13, 6, 1, 1)
+    setRect('movable-10', 'movable', 14, 7, 1, 1)
+    setRect('movable-11', 'movable', 13, 8, 1, 1)
+    setRect('movable-12', 'movable', 15, 8, 1, 1)
+    setRect('movable-13', 'movable', 18, 6, 1, 1)
+    setRect('movable-14', 'movable', 17, 7, 1, 1)
+    setRect('movable-15', 'movable', 16, 8, 1, 1)
+    setRect('movable-16', 'movable', 18, 8, 1, 1)
 
     // Target
-    setRect('shape-target-1', 'target', 27, 9, 1, 1)
+    setRect('shape-target-1', 'target', 27, 8, 1, 1)
 }

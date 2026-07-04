@@ -21,7 +21,7 @@ export function initLevel10() {
     })
 
     // Hero
-    const heroGridX = 22
+    const heroGridX = 6
     const heroGridY = 10
 
     gridComponents.set(config.heroId, {
@@ -41,20 +41,25 @@ export function initLevel10() {
     setRect('wall-left', 'static', 0, 6, 1, 9)
     setRect('wall-right', 'static', 29, 6, 1, 9)
 
-    setRect('center-left-wall', 'static', 11, 6, 1, 9)
-    setRect('center-right-wall', 'static', 17, 6, 1, 9)
-    setRect('center-upper-right-wall', 'static', 15, 6, 1, 4)
-    setRect('center-middle-bar', 'static', 12, 10, 4, 1)
-    setRect('center-lower-right-wall', 'static', 15, 11, 1, 4)
+    setRect('center-left-wall', 'static', 11, 6, 1, 3)
+    setRect('center-left-wall-low', 'static', 11, 12, 1, 3)
+
+    setRect('center-right-wall', 'static', 17, 6, 1, 3)
+    setRect('center-right-wall-2', 'static', 17, 12, 1, 3)
 
     // Movable
-    setRect('movable-top-center', 'movable', 14, 6, 1, 1)
-    setRect('movable-right-column-1', 'movable', 16, 8, 1, 1)
-    setRect('movable-right-column-2', 'movable', 16, 9, 1, 1)
-    setRect('movable-right-column-3', 'movable', 16, 11, 1, 1)
-    setRect('movable-right-column-4', 'movable', 16, 12, 1, 1)
-    setRect('movable-right-column-5', 'movable', 16, 13, 1, 1)
-    setRect('movable-bottom-center', 'movable', 14, 14, 1, 1)
+    setRect('movable-top-center', 'movable', 11, 9, 1, 1)
+    setRect('movable-top-center-2', 'movable', 11, 10, 1, 1)
+    setRect('movable-top-center-3', 'movable', 11, 11, 1, 1)
+
+    setRect('movable-top-center-4', 'movable', 17, 9, 1, 3)
+
+    // setRect('movable-right-column-1', 'movable', 16, 8, 1, 1)
+    // setRect('movable-right-column-2', 'movable', 16, 9, 1, 1)
+    // setRect('movable-right-column-3', 'movable', 16, 11, 1, 1)
+    // setRect('movable-right-column-4', 'movable', 16, 12, 1, 1)
+    // setRect('movable-right-column-5', 'movable', 16, 13, 1, 1)
+    // setRect('movable-bottom-center', 'movable', 14, 14, 1, 1)
 
     // Rotatable
     const rotatableShapes = [
@@ -83,5 +88,5 @@ export function initLevel10() {
     }
 
     // Target
-    setRect('shape-target-1', 'target', 6, 10, 1, 1)
+    setRect('shape-target-1', 'target', 22, 10, 1, 1)
 }

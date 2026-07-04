@@ -10,7 +10,7 @@ import { initLevel9 } from './level-9'
 import { initLevel3 } from './level-3'
 
 export const levels: Record<string, () => void> = {
-    level1: initLevel9,
+    level1: initLevel1,
     level2: initLevel2,
     level3: initLevel3,
     level4: initLevel4,

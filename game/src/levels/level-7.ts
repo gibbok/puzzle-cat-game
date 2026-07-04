@@ -55,4 +55,3 @@ export function initLevel7() {
     // Target
     setRect('shape-target-1', 'target', 27, 9, 1, 1)
 }
-7

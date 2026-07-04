@@ -44,6 +44,8 @@ export function initLevel9() {
     setRect('static-8', 'static', 0, 8, 9, 4)
     setRect('static-9', 'static', 20, 8, 10, 4)
     setRect('static-10', 'static', 0, 12, 30, 8)
+    setRect('static-11', 'static', 0, 5, 1, 2)
+    setRect('static-12', 'static', 29, 5, 1, 2)
 
     // Movable
     setRect('movable-1', 'movable', 10, 4, 1, 1)
@@ -92,5 +94,5 @@ export function initLevel9() {
     setRect('movable-44', 'movable', 19, 11, 1, 1)
 
     // Target
-    setRect('shape-target-1', 'target', 28, 5, 1, 1)
+    setRect('shape-target-1', 'target', 27, 5, 1, 1)
 }

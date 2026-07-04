@@ -45,6 +45,8 @@ export function initLevel8() {
     setRect('static-9', 'static', 23, 10, 7, 5)
     setRect('static-5', 'static', 15, 5, 2, 2)
     setRect('static-8', 'static', 13, 9, 6, 6)
+    setRect('static-10', 'static', 0, 7, 1, 2)
+    setRect('static-12', 'static', 29, 7, 1, 3)
 
     // Movable
     setRect('movable-1', 'movable', 13, 3, 1, 1)

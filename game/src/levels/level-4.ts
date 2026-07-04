@@ -35,15 +35,15 @@ export function initLevel4() {
     setRect(config.heroId, 'static', heroGridX, heroGridY, 1, 1)
 
     //  Static
-    setRect('shape-1', 'static', 0, 0, 12, 5)
-    setRect('shape-2', 'static', 18, 0, 12, 5)
-    setRect('shape-3', 'static', 12, 0, 6, 1)
-    setRect('shape-4', 'static', 21, 5, 11, 9)
-    setRect('shape-5', 'static', 0, 5, 8, 9)
-    setRect('shape-6', 'static', 0, 14, 11, 6)
-    setRect('shape-7', 'static', 18, 14, 12, 6)
+    setRect('static-1', 'static', 0, 0, 12, 5)
+    setRect('static-3', 'static', 18, 0, 12, 5)
+    setRect('static-2', 'static', 12, 0, 6, 1)
+    setRect('static-5', 'static', 21, 5, 11, 9)
+    setRect('static-4', 'static', 0, 5, 8, 9)
+    setRect('static-6', 'static', 0, 14, 11, 6)
+    setRect('static-7', 'static', 18, 14, 12, 6)
 
-    spatialComponents.set('shape-8', {
+    spatialComponents.set('static-8', {
         x: config.gridSize * 11,
         y: config.gridSize * 19,
         type: 'static',

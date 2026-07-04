@@ -35,9 +35,9 @@ export function initLevel10() {
     setRect(config.heroId, 'static', heroGridX, heroGridY, 1, 1)
 
     // Static
-    setRect('shape-1', 'static', 0, 0, 9, 9)
+    setRect('static-1', 'static', 0, 0, 9, 9)
 
-    spatialComponents.set('shape-2', {
+    spatialComponents.set('static-4', {
         x: config.gridSize * 0,
         y: config.gridSize * 9,
         type: 'static',
@@ -59,9 +59,9 @@ export function initLevel10() {
         ],
     })
 
-    setRect('shape-3', 'static', 20, 0, 10, 9)
+    setRect('static-3', 'static', 20, 0, 10, 9)
 
-    spatialComponents.set('shape-4', {
+    spatialComponents.set('static-5', {
         x: config.gridSize * 20,
         y: config.gridSize * 9,
         type: 'static',
@@ -83,8 +83,8 @@ export function initLevel10() {
         ],
     })
 
-    setRect('shape-5', 'static', 9, 0, 11, 5)
-    setRect('shape-6', 'static', 9, 15, 11, 5)
+    setRect('static-2', 'static', 9, 0, 11, 5)
+    setRect('static-6', 'static', 9, 15, 11, 5)
 
     Array(5)
         .fill(true)
@@ -93,7 +93,7 @@ export function initLevel10() {
                 .fill(true)
                 .map((_, indexY) => {
                     setRect(
-                        `movable-${indexX}-${indexY}`,
+                        `movable-${indexY * 5 + indexX + 1}`,
                         'movable',
                         10 + indexX * 2,
                         5 + indexY,

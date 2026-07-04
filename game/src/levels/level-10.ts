@@ -40,38 +40,30 @@ export function initLevel10() {
     setRect('wall-bottom', 'static', 0, 15, 30, 5)
     setRect('wall-left', 'static', 0, 6, 1, 9)
     setRect('wall-right', 'static', 29, 6, 1, 9)
-
-    setRect('center-left-wall', 'static', 11, 6, 1, 3)
-    setRect('center-left-wall-low', 'static', 11, 12, 1, 3)
-
+    setRect('center-left-wall', 'static', 12, 6, 1, 3)
+    setRect('center-left-wall-low', 'static', 12, 12, 1, 3)
     setRect('center-right-wall', 'static', 17, 6, 1, 3)
     setRect('center-right-wall-2', 'static', 17, 12, 1, 3)
+    setRect('center-right-wall-3', 'static', 14, 6, 1, 1)
+    setRect('center-right-wall-4', 'static', 14, 14, 1, 1)
 
     // Movable
-    setRect('movable-top-center', 'movable', 11, 9, 1, 1)
-    setRect('movable-top-center-2', 'movable', 11, 10, 1, 1)
-    setRect('movable-top-center-3', 'movable', 11, 11, 1, 1)
-
+    setRect('movable-top-center', 'movable', 12, 9, 1, 1)
+    setRect('movable-top-center-2', 'movable', 12, 10, 1, 1)
+    setRect('movable-top-center-3', 'movable', 12, 11, 1, 1)
     setRect('movable-top-center-4', 'movable', 17, 9, 1, 3)
-
-    // setRect('movable-right-column-1', 'movable', 16, 8, 1, 1)
-    // setRect('movable-right-column-2', 'movable', 16, 9, 1, 1)
-    // setRect('movable-right-column-3', 'movable', 16, 11, 1, 1)
-    // setRect('movable-right-column-4', 'movable', 16, 12, 1, 1)
-    // setRect('movable-right-column-5', 'movable', 16, 13, 1, 1)
-    // setRect('movable-bottom-center', 'movable', 14, 14, 1, 1)
 
     // Rotatable
     const rotatableShapes = [
         {
             id: 'shape-l-upper',
-            orientation: 2,
+            orientation: 3,
             pivotGridX: 14,
             pivotGridY: 9,
         },
         {
             id: 'shape-l-lower',
-            orientation: 1,
+            orientation: 0,
             pivotGridX: 14,
             pivotGridY: 11,
         },

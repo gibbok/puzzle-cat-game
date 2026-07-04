@@ -37,12 +37,12 @@ export function initLevel2() {
     setRect(config.heroId, 'static', heroGridX, heroGridY, 1, 1)
 
     //  Static
-    setRect('shape-1', 'static', 0, 0, 30, 5)
-    setRect('shape-2', 'static', 0, 15, 30, 5)
-    setRect('shape-3', 'static', 16, 11, 14, 4)
-    setRect('shape-4', 'static', 16, 5, 14, 5)
+    setRect('static-1', 'static', 0, 0, 30, 5)
+    setRect('static-7', 'static', 0, 15, 30, 5)
+    setRect('static-5', 'static', 16, 11, 14, 4)
+    setRect('static-3', 'static', 16, 5, 14, 5)
 
-    spatialComponents.set('shape-5', {
+    spatialComponents.set('static-2', {
         x: config.gridSize * 0,
         y: config.gridSize * 5,
         type: 'static',
@@ -64,17 +64,17 @@ export function initLevel2() {
         ],
     })
 
-    setRect('shape-6', 'static', 10, 13, 6, 2)
-    setRect('shape-7', 'static', 29, 10, 1, 1)
+    setRect('static-6', 'static', 10, 13, 6, 2)
+    setRect('static-4', 'static', 29, 10, 1, 1)
 
     // Rotable
-    rotationComponents.set('shape-l-rotatable', {
+    rotationComponents.set('movable-2', {
         orientation: 2,
         pivotGridX: 15,
         pivotGridY: 9,
         armLength: 3,
     })
-    syncRotatableLSpatial('shape-l-rotatable')
+    syncRotatableLSpatial('movable-2')
 
     // Movable
     setRect(`movable-1`, 'movable', 10, 7, 3, 3)
@@ -84,13 +84,13 @@ export function initLevel2() {
 
     /*
     // --- Rotatable Shape L ---
-    rotationComponents.set('shape-l-rotatable', {
+    rotationComponents.set('movable-2', {
         orientation: 0,
         pivotGridX: 10,
         pivotGridY: 10,
         armLength: 3,
     })
-    syncRotatableLSpatial('shape-l-rotatable')
+    syncRotatableLSpatial('movable-2')
 
     // --- Rotation Blocker ---
     spatialComponents.set('rotation-blocker-1', {

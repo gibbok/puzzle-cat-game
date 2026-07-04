@@ -34,14 +34,14 @@ export function initLevel6() {
     setRect(config.heroId, 'static', heroGridX, heroGridY, 1, 1)
 
     // Static
-    setRect('shape-1', 'static', 0, 0, 31, 5)
-    setRect('shape-2', 'static', 0, 6, 2, 11)
-    setRect('shape-3', 'static', 16, 4, 14, 4)
-    setRect('shape-4', 'static', 16, 8, 3, 6)
-    setRect('shape-5', 'static', 21, 11, 9, 6)
-    setRect('shape-6', 'static', 0, 16, 30, 4)
-    setRect('shape-7', 'static', 0, 5, 1, 1)
-    setRect('shape-8', 'static', 29, 8, 1, 3)
+    setRect('static-1', 'static', 0, 0, 31, 5)
+    setRect('static-4', 'static', 0, 6, 2, 11)
+    setRect('static-2', 'static', 16, 4, 14, 4)
+    setRect('static-5', 'static', 16, 8, 3, 6)
+    setRect('static-7', 'static', 21, 11, 9, 6)
+    setRect('static-8', 'static', 0, 16, 30, 4)
+    setRect('static-3', 'static', 0, 5, 1, 1)
+    setRect('static-6', 'static', 29, 8, 1, 3)
 
     // Movable
     setRect('movable-1', 'movable', 2, 6, 4, 2)

@@ -13,6 +13,7 @@ import {
 } from './components'
 import {
     createSpatialFromCells,
+    type GridCell,
     getRotatableLCellCenters,
     getRotatableLCells,
 } from './rotatable-l'
@@ -138,6 +139,34 @@ function canPlaceSpatial(
     return true
 }
 
+function getBoundingCells(cells: GridCell[]): GridCell[] {
+    const minGridX = Math.min(...cells.map((cell) => cell.gridX))
+    const maxGridX = Math.max(...cells.map((cell) => cell.gridX))
+    const minGridY = Math.min(...cells.map((cell) => cell.gridY))
+    const maxGridY = Math.max(...cells.map((cell) => cell.gridY))
+    const boundingCells: GridCell[] = []
+
+    for (let gridY = minGridY; gridY <= maxGridY; gridY++) {
+        for (let gridX = minGridX; gridX <= maxGridX; gridX++) {
+            boundingCells.push({ gridX, gridY })
+        }
+    }
+
+    return boundingCells
+}
+
+function createRotationClearanceSpatial(
+    rotation: Rotation,
+    nextRotation: Rotation
+): SpatialComponent {
+    return createSpatialFromCells(
+        getBoundingCells([
+            ...getRotatableLCells(rotation),
+            ...getRotatableLCells(nextRotation),
+        ])
+    )
+}
+
 function tryRotateMovableItem(
     entity: Id,
     playerEntity: Id,
@@ -182,8 +211,19 @@ function tryRotateMovableItem(
     }
 
     const nextSpatial = createSpatialFromCells(getRotatableLCells(nextRotation))
+    const clearanceSpatial = createRotationClearanceSpatial(
+        rotation,
+        nextRotation
+    )
 
     if (!canPlaceSpatial(entity, playerEntity, nextSpatial)) {
+        return {
+            success: false,
+            playerTargetGrid: null,
+        }
+    }
+
+    if (!canPlaceSpatial(entity, playerEntity, clearanceSpatial)) {
         return {
             success: false,
             playerTargetGrid: null,

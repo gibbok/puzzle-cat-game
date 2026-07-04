@@ -34,24 +34,31 @@ export function initLevel1() {
     setRect(config.heroId, 'static', heroGridX, heroGridY, 1, 1)
 
     //  Static
-    setRect('shape-1', 'static', 0, 0, 30, 8)
-    setRect('shape-2', 'static', 0, 11, 30, 9)
-    setRect('shape-3', 'static', 0, 8, 1, 3)
-    setRect('shape-4', 'static', 29, 8, 1, 3)
+    setRect('static-1', 'static', 0, 0, 30, 8)
+    setRect('static-10', 'static', 0, 11, 30, 9)
+    setRect('static-2', 'static', 0, 8, 1, 3)
+    setRect('static-5', 'static', 29, 8, 1, 3)
 
     // Blocks
-    setRect('block-1', 'static', 19, 10, 1, 1)
-    setRect('block-2', 'static', 9, 10, 1, 1)
-    setRect('block-3', 'static', 9, 8, 1, 1)
-    setRect('block-4', 'static', 19, 8, 1, 1)
-    setRect('block-5', 'static', 23, 9, 1, 1)
-    setRect('block-6', 'static', 5, 9, 1, 1)
+    setRect('static-9', 'static', 19, 10, 1, 1)
+    setRect('static-8', 'static', 9, 10, 1, 1)
+    setRect('static-3', 'static', 9, 8, 1, 1)
+    setRect('static-4', 'static', 19, 8, 1, 1)
+    setRect('static-7', 'static', 23, 9, 1, 1)
+    setRect('static-6', 'static', 5, 9, 1, 1)
 
     // Movable
     Array(3)
         .fill(true)
         .map((_, indexY) => {
-            setRect(`movable-${indexY}`, 'movable', 13, 8 + indexY * 1, 3, 1)
+            setRect(
+                `movable-${indexY + 1}`,
+                'movable',
+                13,
+                8 + indexY * 1,
+                3,
+                1
+            )
         })
 
     // Target

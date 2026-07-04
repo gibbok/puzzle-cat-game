@@ -51,6 +51,37 @@ export function renderShapePart(
     )
 }
 
+export function renderShapePartIdLabels(
+    context: CanvasRenderingContext2D,
+    entity: Id,
+    spatial: SpatialComponent,
+    shape: SpatialComponent['shapes'][number]
+) {
+    const tilesX = shape.width / config.gridSize
+    const tilesY = shape.height / config.gridSize
+
+    context.save()
+    context.font = '8px sans-serif'
+    context.textAlign = 'left'
+    context.textBaseline = 'top'
+    context.lineWidth = 2
+
+    for (let x = 0; x < tilesX; x++) {
+        for (let y = 0; y < tilesY; y++) {
+            const drawX = spatial.x + shape.relX + x * config.gridSize + 2
+            const drawY = spatial.y + shape.relY + y * config.gridSize + 2
+            const maxWidth = config.gridSize - 4
+
+            context.strokeStyle = 'rgba(0, 0, 0, 0.85)'
+            context.strokeText(entity, drawX, drawY, maxWidth)
+            context.fillStyle = 'white'
+            context.fillText(entity, drawX, drawY, maxWidth)
+        }
+    }
+
+    context.restore()
+}
+
 export function renderAnimatedRotatableL(
     context: CanvasRenderingContext2D,
     entity: Id

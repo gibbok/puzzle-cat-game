@@ -36,23 +36,24 @@ export function initLevel10() {
     setRect(config.heroId, 'static', heroGridX, heroGridY, 1, 1)
 
     // Static
-    setRect('wall-top', 'static', 0, 0, 30, 6)
-    setRect('wall-bottom', 'static', 0, 15, 30, 5)
-    setRect('wall-left', 'static', 0, 6, 1, 9)
-    setRect('wall-right', 'static', 29, 6, 1, 9)
-    setRect('center-left-wall', 'static', 12, 6, 1, 3)
-    setRect('center-left-wall-low', 'static', 12, 12, 1, 3)
-    setRect('center-right-wall', 'static', 17, 6, 1, 3)
-    setRect('center-right-wall-2', 'static', 17, 12, 1, 3)
+    setRect('1', 'static', 0, 0, 30, 6)
+    setRect('2', 'static', 0, 15, 30, 5)
+    setRect('3', 'static', 0, 6, 1, 9)
+    setRect('4', 'static', 29, 6, 1, 9)
+    setRect('5', 'static', 12, 6, 1, 3)
+    setRect('6', 'static', 12, 12, 1, 3)
+    setRect('7', 'static', 17, 6, 1, 3)
+    setRect('8', 'static', 17, 12, 1, 3)
 
     // Movable
-    setRect('movable-top-center', 'movable', 12, 9, 1, 1)
-    setRect('movable-top-center-2', 'movable', 12, 10, 1, 1)
-    setRect('movable-top-center-3', 'movable', 12, 11, 1, 1)
-    setRect('movable-top-center-4', 'movable', 17, 9, 1, 3)
-    setRect('center-right-wall-3', 'movable', 14, 6, 1, 1)
-    setRect('center-right-wall-4', 'movable', 14, 14, 1, 1)
+    setRect('9', 'movable', 12, 9, 1, 1)
+    setRect('10', 'movable', 12, 10, 1, 1)
+    setRect('11', 'movable', 12, 11, 1, 1)
+    setRect('12', 'movable', 17, 9, 1, 3)
+    setRect('13', 'movable', 14, 7, 1, 5)
+    setRect('14', 'movable', 14, 13, 1, 2)
+    setRect('16', 'movable', 15, 9, 1, 5)
 
     // Target
-    setRect('shape-target-1', 'target', 22, 10, 1, 1)
+    setRect('15', 'target', 22, 10, 1, 1)
 }

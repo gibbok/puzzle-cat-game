@@ -71,6 +71,42 @@ flowchart TD
 
 The simulation uses grid coordinates for movement decisions and interpolated pixel positions for rendering. The frame loop runs continuously.
 
+### Collision detection at a glance
+
+Movement is proposed one tile at a time. The game checks the destination before starting the animation.
+
+```mermaid
+flowchart LR
+    Input[Proposed move] --> Bounds{Inside board?}
+    Bounds -->|No| Reject[Reject]
+    Bounds -->|Yes| Outer{Bounding boxes overlap?}
+    Outer -->|Yes| Inner{Occupied rectangles overlap?}
+    Inner -->|Yes| Rule[Apply wall / cargo / hazard / target rules]
+    Outer -->|No| Next[Continue entity scan]
+    Inner -->|No| Next
+    Next -->|No blockers| Accept[Accept movement]
+    Rule -->|Valid| Accept
+    Rule -->|Blocked| Reject
+```
+
+The game distinguishes the enclosing rectangle from actual occupied space:
+
+```text
+L-shaped cargo (outer box)     Hero in empty corner
++-------+                      +-------+
+| P # # |                      | P # # |
+| # . . |                      | # . H |
+| # . . |                      | # . . |
++-------+                      +-------+
+  P = pivot, # = solid, . = empty, H = hero
+```
+
+The outer boxes overlap, but the hero does not touch any solid rectangle: the move is allowed if no other entity blocks it. Adjacent edges are not collisions.
+
+Ordinary cargo must have a clear one-tile destination. Rotatable cargo additionally requires a tangential push, a valid final shape, a clear rectangular approximation of its turning area and a valid hero destination. The game animates accepted moves rather than performing continuous physics simulation.
+
+See [Part 2: collision geometry and algorithms](technical-reference.md#42-collision-geometry-broad-and-narrow-phases) for the AABB formula, worked examples, cargo and rotation rules, complexity and limitations.
+
 ## 4. Player journey
 
 ```mermaid

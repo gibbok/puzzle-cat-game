@@ -613,7 +613,17 @@ export function gridMovementSystem(deltaSeconds: number) {
         const targetPixelY = grid.targetGridY * config.gridSize
 
         // Move towards the target without overshooting
-        const distance = grid.speed * step
+        const pushingArm =
+            playerTags.has(entity) && rotationAnimationComponents.size > 0
+        const speed = pushingArm
+            ? Math.max(
+                  Math.abs(grid.targetGridX - grid.gridX),
+                  Math.abs(grid.targetGridY - grid.gridY)
+              ) *
+              config.gridSize *
+              config.rotationAnimationSpeed
+            : grid.speed
+        const distance = speed * step
         if (spatial.x < targetPixelX) {
             spatial.x = Math.min(spatial.x + distance, targetPixelX)
         } else if (spatial.x > targetPixelX) {

@@ -1,7 +1,6 @@
 import { loadedAssets } from './assets'
 import { config } from './config'
 import { rotationAnimationComponents, rotationComponents } from './components'
-import { getRotatableLCells } from './rotatable-l'
 
 const tiles = {
     floor: 0,
@@ -56,27 +55,39 @@ export function renderRotatable(ctx: CanvasRenderingContext2D, entity: string) {
     if (!rotation) return false
     const animation = rotationAnimationComponents.get(entity)
     const size = config.gridSize
-    const cells = getRotatableLCells({
-        ...rotation,
-        orientation: animation?.fromOrientation ?? rotation.orientation,
-    })
+    let turns: number = rotation.orientation
+    if (animation) {
+        const t = animation.progress
+        turns =
+            animation.fromOrientation +
+            animation.direction * t * t * (3 - 2 * t)
+    }
+    const angle = (turns * Math.PI) / 2
+    const atlas = loadedAssets.turntable
     ctx.save()
     ctx.translate(
         (rotation.pivotGridX + 0.5) * size,
-        (rotation.pivotGridY + 0.5) * size
+        (rotation.pivotGridY + 0.5) * size - 2
     )
-    if (animation)
-        ctx.rotate((animation.direction * animation.progress * Math.PI) / 2)
-    for (const cell of cells) {
-        const dx = cell.gridX - rotation.pivotGridX
-        const dy = cell.gridY - rotation.pivotGridY
-        drawTile(
-            ctx,
-            dx === 0 && dy === 0 ? 'pivot' : 'arm',
-            (dx - 0.5) * size,
-            (dy - 0.5) * size
-        )
+    // The underside projects toward the viewer at every angle.
+    for (let depth = 4; depth >= 0; depth--) {
+        ctx.save()
+        ctx.translate(0, depth)
+        ctx.rotate(angle)
+        const sourceX = depth ? 32 : 0
+        for (let arm = 0; arm < 2; arm++) {
+            ctx.drawImage(atlas, sourceX, 0, 16, 24, 0, -12, 16, 24)
+            for (let cell = 1; cell < rotation.armLength; cell++) {
+                const x = (cell - 0.5) * size
+                ctx.drawImage(atlas, sourceX, 0, 32, 24, x, -12, size, 24)
+            }
+            ctx.fillStyle = depth ? '#31313c' : '#796458'
+            ctx.fillRect((rotation.armLength - 0.5) * size - 4, -12, 4, 24)
+            ctx.rotate(Math.PI / 2)
+        }
+        ctx.restore()
     }
+    ctx.drawImage(atlas, 64, 0, 28, 28, -14, -14, 28, 28)
     ctx.restore()
     return true
 }

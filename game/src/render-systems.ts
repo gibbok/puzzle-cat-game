@@ -40,6 +40,16 @@ export function shapeRenderSystem(ctx: CanvasRenderingContext2D) {
 export function gameStateRenderSystem(ctx: CanvasRenderingContext2D) {
     const state = gameStateComponents.get(config.gameStateId)
     if (!state || state.status === 'play') return
+    if (state.status === 'splash') {
+        ctx.drawImage(
+            loadedAssets.title,
+            0,
+            0,
+            config.canvasWidth,
+            config.canvasHeight
+        )
+        return
+    }
     ctx.fillStyle = '#171e29'
     ctx.fillRect(0, 0, config.canvasWidth, config.canvasHeight)
     if (loadedAssets.quay) ctx.drawImage(loadedAssets.quay, 0, 0, 960, 510)
@@ -52,7 +62,6 @@ export function gameStateRenderSystem(ctx: CanvasRenderingContext2D) {
     ctx.fillStyle = '#75e4cb'
     ctx.fillText('N I G H T   Q U A Y', 76, 180)
     const titles = {
-        splash: 'PUZZLE BOY',
         loading: 'LOADING',
         win: 'YARD CLEAR',
         end: 'GAME OVER',
@@ -74,11 +83,7 @@ export function gameStateRenderSystem(ctx: CanvasRenderingContext2D) {
         ctx.fillRect(76, 380, 230, 50)
         ctx.font = 'bold 20px monospace'
         ctx.fillStyle = '#171e29'
-        ctx.fillText(
-            state.status === 'splash' ? 'SPACE  ▸  START' : 'SPACE  ▸  REPLAY',
-            98,
-            412
-        )
+        ctx.fillText('SPACE  ▸  REPLAY', 98, 412)
     }
     drawTile(ctx, 'target', 818, 175, 64)
     drawTile(ctx, 'movable', 792, 318, 96)

@@ -4,7 +4,7 @@ A pixel-art puzzle game set in Night Quay. Guide the courier cat through ten lev
 
 **[Play Puzzle Cat online](https://gibbok.github.io/puzzle-cat-game/)**
 
-[![Puzzle Cat — Night Quay title screen](docs/images/puzzle-cat-demo.webp)](https://gibbok.github.io/puzzle-cat-game/)
+[![Puzzle Cat — Night Quay title screen](docs/images/puzzle-cat-demo.png)](https://gibbok.github.io/puzzle-cat-game/)
 
 ## Technical documentation
 

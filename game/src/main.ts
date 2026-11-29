@@ -15,6 +15,7 @@ import {
     shapeRenderSystem,
     transitionRenderSystem,
 } from './render-systems'
+import { levels } from './levels/levels'
 import './style.css'
 
 const maxDeltaSeconds = 0.1
@@ -61,7 +62,13 @@ function init(context: CanvasRenderingContext2D, canvas: HTMLCanvasElement) {
             console.log('laoding ' + count + '  of ' + total)
         },
         () => {
-            console.log('completed loading')
+            if (import.meta.env.DEV) {
+                const level = new URLSearchParams(window.location.search).get(
+                    'level'
+                )
+                if (level && /^[1-9][0-9]*$/.test(level))
+                    levels[`level${level}`]?.()
+            }
         }
     )
     window.requestAnimationFrame((timestamp) => gameLoop(context, timestamp))

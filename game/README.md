@@ -1,4 +1,10 @@
-# Game Puzzle Boy
+# Puzzle Cat
+
+## Preview a level
+
+Run `npm run dev` from this directory, then add `?level=2` to the dev server
+URL to open level 2 directly. Use any level number from 1 to 10. Missing or
+invalid values open the splash screen. The production build ignores the parameter.
 
 ## Movement speed
 

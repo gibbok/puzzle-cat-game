@@ -41,7 +41,6 @@ export function loadAssets(
 
                 // Check if everything is done
                 if (assetsLoadedCount === totalAssets) {
-                    onComplete()
                     gameStateComponents.set(config.gameStateId, {
                         status: 'splash',
                         totalTarget: 0,
@@ -50,6 +49,7 @@ export function loadAssets(
                         totalAssetsLoaded: assetsLoadedCount,
                         totalAssetsToBeLoaded: totalAssets,
                     })
+                    onComplete()
                 }
             }
 

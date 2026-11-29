@@ -14,6 +14,8 @@ const tiles = {
     pivot: 7,
     vent: 8,
     wornFloor: 9,
+    heroLeftStep: 10,
+    heroRightStep: 11,
 }
 export type Tile = keyof typeof tiles
 

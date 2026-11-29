@@ -3,6 +3,7 @@ import { loadedAssets } from './assets'
 import { config } from './config'
 import {
     gameStateComponents,
+    gridComponents,
     spatialComponents,
     transitionComponents,
 } from './components'
@@ -35,7 +36,15 @@ export function shapeRenderSystem(ctx: CanvasRenderingContext2D) {
             drawShape(ctx, spatial, spatial.type)
     }
     const hero = spatialComponents.get(config.heroId)
-    if (hero) drawShape(ctx, hero, 'hero')
+    if (!hero) return
+    const grid = gridComponents.get(config.heroId)
+    let pose: Tile = 'hero'
+    if (grid?.isMoving) {
+        // Alternate the leading paw on consecutive tiles, in every direction.
+        const leftStep = (grid.gridX + grid.gridY) % 2 === 0
+        pose = leftStep ? 'heroLeftStep' : 'heroRightStep'
+    }
+    drawShape(ctx, hero, pose)
 }
 
 export function gameStateRenderSystem(ctx: CanvasRenderingContext2D) {

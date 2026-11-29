@@ -98,43 +98,176 @@ sequenceDiagram
 
 Delta time is measured in seconds, clamped to 0.1; the first frame uses zero. At a speed of 300 px/s, one 32 px step takes about 107 ms. The clamp limits large jumps after a stalled frame rather than catching up all lost simulation time.
 
-### Input and collision decisions
+### 4.1 Input and collision pipeline
 
-`keyboard.ts` maps WASD and arrows to direction flags; key repeat events are ignored, but holding a key permits repeated moves on successive completed steps. Direction priority is up, down, left, right. The grid input system skips a moving hero and blocks directional input during an active fade.
+The collision system in [ecs.ts](../game/src/ecs.ts) is a discrete, grid-driven movement validator, not a physics engine. It answers two questions separately: **do these shapes overlap?** and **what should happen if they do?** Geometry is independent of gameplay type.
+
+`keyboard.ts` maps WASD and arrows to direction flags. Key repeat events are ignored, but holding a key permits repeated moves on successive completed steps. Direction priority is up, down, left, right. The grid input system skips a moving hero, requires the hero's grid/spatial components and game state, and blocks directional input during an active fade.
 
 ```mermaid
 flowchart TD
-    A["Idle hero + direction"] --> B{Inside canvas?}
-    B -->|No| Stop[No move]
-    B -->|Yes| C{Collision type}
-    C -->|None| Move[Set hero target]
-    C -->|Static| Stop
-    C -->|Hole| End[Defeat + fall effect + fade]
-    C -->|Target| Collect[Remove target and increment counter]
-    Collect --> Move
-    C -->|Movable| D{Has rotation component?}
-    D -->|No| E{Push destination clear?}
-    D -->|Yes| F{Rotation and hero destination valid?}
-    E -->|No| Stop
-    F -->|No| Stop
-    E -->|Yes| Push[Set cargo and hero targets]
-    F -->|Yes| Rotate[Commit new orientation and animate]
+    A["Idle hero + direction"] --> B["Propose one cardinal tile"]
+    B --> C{Entire hero inside canvas?}
+    C -->|No| Stop[No move]
+    C -->|Yes| D["evaluateMovement: scan spatial entities"]
+    D --> E{Actual shape overlap?}
+    E -->|No| Next[Continue scan]
+    Next --> D
+    E -->|Yes| T{Spatial type}
+    T -->|Static| Stop
+    T -->|Hole| Fall["Move into hole + defeat"]
+    T -->|Target| Collect["Remove target, increment count, move"]
+    T -->|Movable| R{Has rotation component?}
+    R -->|No| P{Cargo destination clear?}
+    P -->|No| Stop
+    P -->|Yes| Q["Queue cargo target; continue scan"]
+    Q --> D
+    R -->|Yes| V{Rotation and hero destination valid?}
+    V -->|No| Stop
+    V -->|Yes| Rotate["Commit orientation and animate"]
+    D -->|Scan exhausted| Move["Set hero and queued cargo targets"]
 ```
 
-`detectCollision()` first checks the outer axis-aligned bounding boxes (AABB), then every pair of inner shape rectangles. Strict inequalities mean touching edges are not overlap. This supports compound pieces without treating their empty corners as occupied.
+The proposed tile is calculated from the hero's settled grid coordinates. `isWithinBounds()` converts its coordinates into pixels and checks the **full bounding box** against the 960 × 640 canvas, including width and height. For a one-tile hero, valid origins are x = 0–29 and y = 0–19. No diagonal move is generated.
 
-`canPushMovableItem()` checks the entire destination bounding rectangle against canvas bounds, then checks actual shape overlap against every other spatial entity except the mover and hero. Cargo may be pushed one tile; chain pushing into another item, hole or target is not supported. The grid component for cargo is created lazily with the hero's speed. Accepted cargo and hero movements advance together. Movement clamps each axis at the target and snaps on arrival.
+### 4.2 Collision geometry: broad and narrow phases
 
-Targets are removed and counted at move acceptance, before visual movement completes. `gameStateSystem()` then checks whether the count equals the level's total and advances or wins; it does not wait for arrival animation.
+The shared [SpatialComponent](../game/src/types.ts) represents both a bounding rectangle and the actual occupied rectangles:
 
-### L-shaped rotation
+| Field | Meaning |
+| --- | --- |
+| `x, y` | World-space pixel origin of the enclosing box |
+| `width, height` | Size of the enclosing box in pixels |
+| `shapes[]` | Occupied axis-aligned rectangles, each with `relX, relY, width, height` |
+| `type` | Gameplay classification, not part of the geometric overlap test |
 
-[rotatable-l.ts](../game/src/rotatable-l.ts) builds an L from a pivot and two perpendicular arms; arm length includes the pivot. Orientation 0 extends right and down, 1 down and left, 2 left and up, 3 up and right.
+`setRect()` creates a single inner rectangle at relative offset (0, 0). Compound pieces can contain several rectangles or one 32 × 32 rectangle per occupied grid cell. This is how the L-shaped piece represents empty corners without making them solid. Sprite pixels, transparency and the canvas renderer do not participate in detection.
+
+#### AABB primitive
+
+`detectAABBOverlap(ax, ay, aw, ah, bx, by, bw, bh)` returns true only when the intervals overlap with positive area on both axes:
+
+```ts
+return ax < bx + bw &&
+       ax + aw > bx &&
+       ay < by + bh &&
+       ay + ah > by
+```
+
+The strict comparisons are significant: touching an edge or corner is **not** a collision. Adjacent grid-aligned pieces can therefore rest next to each other without blocking movement. The formula assumes positive rectangle dimensions.
+
+#### Two-stage shape comparison
+
+`detectCollision(posA, shapeA, shapeB)` evaluates A at a proposed world position, while B remains at its current spatial position. It does not mutate either object.
 
 ```mermaid
 flowchart TD
-    A[Push against L arm] --> B{Tangential and not pivot?}
-    B -->|No| X[Reject]
+    A["Proposed A position + current B"] --> B{Outer AABBs overlap?}
+    B -->|No| N[Return false]
+    B -->|Yes| C["Iterate every inner rectangle pair"]
+    C --> D["Add each relative offset to its world origin"]
+    D --> E{Inner AABBs overlap?}
+    E -->|Yes| Y[Return true immediately]
+    E -->|No, pairs remain| C
+    E -->|No, last pair| N
+```
+
+1. **Broad phase (per entity pair):** compare the enclosing boxes; return false immediately if disjoint.
+2. **Narrow phase:** for each pair of inner rectangles, translate the local offsets into world coordinates and apply the same AABB primitive.
+3. Return true at the first positive overlap, otherwise false after all pairs have been checked.
+
+There is no global broad-phase index: the outer box is a cheap rejection test inside a linear entity scan.
+
+#### Worked example: an empty L-shaped corner
+
+A 3 × 3 tile L in orientation 0 has five occupied cells. The outer box covers all nine cells, but the four empty cells are traversable unless another entity occupies them.
+
+```text
+    x →  5 6 7 8
+y = 5    P # # .
+y = 6    # . H .
+y = 7    # . . .
+         └───┘
+         L bounding box spans x=5..7, y=5..7
+
+P = pivot   # = occupied arm   H = proposed hero   . = empty
+```
+
+| Proposed hero tile | Outer overlap | Inner overlap | Collision |
+| --- | --- | --- | --- |
+| (7, 6), the empty corner | Yes | No | No |
+| (7, 5), on the arm | Yes | Yes | Yes |
+| (8, 5), adjacent to the arm | No | Not evaluated | No |
+
+At (7, 6), the hero's pixel box is (224, 192, 32, 32), while the L's outer box is (160, 160, 96, 96). The outer boxes overlap, but no occupied L cell overlaps the hero. This is the false positive eliminated by the narrow phase.
+
+### 4.3 Gameplay resolution and cargo pushing
+
+`evaluateMovement()` scans `spatialComponents` in Map iteration order, skipping the hero itself. It compares the proposed hero shape with each entity's current spatial geometry, then dispatches according to the first relevant overlap:
+
+| Overlapping type | Hero movement | Other state change |
+| --- | --- | --- |
+| None | Accept | None |
+| `static` | Reject | None |
+| `hole` | Accept movement into hazard despite blocked result | Set status to `end`, play fall effect, start fade |
+| `target` | Accept | Delete target, increment counter, play collect effect |
+| `movable` without rotation | Accept only if push is valid | Queue cargo destination |
+| `movable` with rotation | Accept only if rotation is valid | Commit orientation and create animation |
+
+Static, hole, target and rotation outcomes return immediately; successful ordinary pushes accumulate in a map and the scan continues. This is not a general contact-priority solver. Level authors should avoid overlapping entities that would make Map insertion order determine the outcome.
+
+#### Push validation
+
+`canPushMovableItem()` checks the same one-tile displacement as the hero:
+
+```mermaid
+flowchart TD
+    A[Contact ordinary cargo] --> B["Get or lazily create Grid component"]
+    B --> C["Cargo target = current grid + hero displacement"]
+    C --> D{Entire cargo inside canvas?}
+    D -->|No| F[Reject]
+    D -->|Yes| E["Scan all other spatial entities except hero and cargo"]
+    E --> G{Destination overlaps any actual shape?}
+    G -->|Yes| F
+    G -->|No| H["Return cargo target; queue movement"]
+    H --> I["On accepted input: set hero and cargo isMoving"]
+```
+
+- Cargo uses its entire bounding box for the board check, and its actual inner rectangles for overlap checks.
+- Every other spatial type blocks a cargo destination, including holes and targets. Cargo cannot collect a target or fall into a hole; chain pushing into another cargo is not supported.
+- The hero and the cargo itself are excluded from that cargo's destination scan.
+- Lazy creation of a cargo grid uses rounded spatial coordinates and the hero's speed. Even a rejected first push can create this component; it does not move the cargo.
+- Once accepted, hero and cargo target coordinates are set together. The input system does not mark queued cargo as moving on a blocked outcome.
+
+Example (one-dimensional slice):
+
+```text
+Before:   [H][C][ ][W]
+Push 1:   [ ][H][C][W]  accepted
+Push 2:   [ ][H][C][W]  rejected: cargo would overlap W
+```
+
+Targets are removed and counted at move acceptance, before visual movement completes. `gameStateSystem()` may therefore advance or win in the same frame; it does not wait for arrival animation.
+
+### 4.4 L-shaped rotation
+
+[rotatable-l.ts](../game/src/rotatable-l.ts) builds an L from a fixed pivot and two perpendicular arms; arm length L includes the pivot, giving 2L − 1 occupied cells for L ≥ 1.
+
+```text
+Orientation 0   Orientation 1   Orientation 2   Orientation 3
+P # #           # # P           . . #           # . .
+# . .           . . #           . . #           # . .
+# . .           . . #           # # P           P # #
+```
+
+Positive orientation increments rotate clockwise in screen coordinates (positive y points down). `createSpatialFromCells()` derives the world-space bounding box and a local tile rectangle for each occupied cell.
+
+```mermaid
+flowchart TD
+    A[Push against L arm] --> Z{Already animating?}
+    Z -->|Yes| X[Reject]
+    Z -->|No| B{Tangential and not pivot?}
+    B -->|No| X
     B -->|Yes| C["Compute next orientation modulo 4"]
     C --> D{Final shape fits?}
     D -->|No| X
@@ -146,10 +279,83 @@ flowchart TD
     G --> H[Animate quarter turn and hero displacement]
 ```
 
-- Direction is derived from the contacted arm and tangent of the push; radial/pivot pushes are rejected.
-- The clearance test uses the full bounding rectangle of the old and new occupied cells. This is intentionally conservative, not exact swept-shape collision detection.
-- The hero clearance routine samples rotated cell centers at 13 points (0 through 12) during the quarter turn. If the destination contact tile overlaps the final L, the hero may move an extra tile in the push direction. The final destination must fit and avoid other entities.
-- Logical orientation and collision geometry are committed immediately. The renderer interpolates the visual angle with smoothstep easing; progress advances at 2.5/s (about 400 ms). Hero movement speed is adjusted during rotation to synchronize displacement.
+#### 1. Determine direction
+
+`getRotationDirection()` subtracts the pivot coordinates from the contact tile. Pivot pushes and radial pushes (along the contacted arm) are rejected. Only pushes perpendicular to a horizontal or vertical arm can turn it. For valid cardinal tangential pushes, the direction is equivalent to the sign of the 2D cross product of the pivot-to-contact vector and the push vector:
+
+```ts
+// Equivalent explanation of the implemented direction branches:
+const cross = relativeGridX * deltaGridY - relativeGridY * deltaGridX
+const direction = Math.sign(cross) // +1 clockwise, -1 counterclockwise
+const nextOrientation = (orientation + direction + 4) % 4
+```
+
+For example, pushing down on the right arm of orientation 0 produces orientation 1. Pushing along that right arm produces no rotation.
+
+#### 2. Validate the final shape and clearance
+
+`tryRotateMovableItem()` builds the new occupied cells and calls `canPlaceSpatial()`. It then constructs a second spatial shape by filling **every tile** in the bounding rectangle of the combined old and new occupied cells, and checks that rectangle as well. Both checks exclude the rotating entity and hero, but reject overlap with any other spatial entity or out-of-bounds placement.
+
+For arm length 3, a clockwise turn from orientation 0 to 1 creates this clearance rectangle (centered horizontally on the pivot):
+
+```text
+Old (0)   New (1)   Clearance (5 × 3)
+..P##     ##P..     ccPcc
+..#..     ..#..     ccccc
+..#..     ..#..     ccccc
+```
+
+The clearance test can reject an obstacle in a cell occupied by neither endpoint. It is a deliberately restrictive approximation of the swept region, **not** an exact swept-volume test: intermediate rotated corners or outer arm extremities can extend beyond the endpoint bounding rectangle. Do not treat it as a mathematical guarantee of continuous collision-free rotation.
+
+#### 3. Resolve hero clearance
+
+`getHeroTargetAfterRotatingL()` calculates the current hero center, pivot center and old L cell centers in pixels. It samples 13 angles (0 through 12 inclusive, spaced 7.5° apart) across the signed quarter turn. Each source center is rotated with the usual 2D sine/cosine transform. A sample is flagged if both absolute coordinate differences from the stationary hero center are less than 16 px.
+
+This is a center-based approximation, not an oriented-rectangle intersection test. The actual extra-step rule is narrower: the proposed hero destination starts at the contact tile; if that tile overlaps the final L, the hero target advances one more tile in the original push direction. The sampled hit flag alone does **not** alter the destination or reject a turn in the current implementation.
+
+The resulting hero destination must be inside the board, must not overlap the final L and must not overlap any other spatial entity. This includes holes and targets, which therefore block that rotation destination rather than triggering their ordinary movement behavior. The full hero trajectory is not tested continuously.
+
+#### 4. Commit and animate
+
+Only after all checks pass, the system stores a `RotationAnimation` (old/new orientation, signed direction, progress 0, speed 2.5/s), changes the logical orientation and replaces the spatial geometry with the new occupied cells. The renderer interpolates the angle with smoothstep easing for the approximately 400 ms quarter turn. The hero's movement speed is adjusted to synchronize its one- or two-tile displacement with the rotation.
+
+### 4.5 Simulation timing, complexity and trade-offs
+
+Collision checks occur when directional input proposes a new move, not on every interpolated pixel step. `gridMovementSystem()` advances positions toward accepted target tiles, clamps each axis at the target, then snaps and updates settled grid coordinates. It does not re-run collision detection during movement. `rotationAnimationSystem()` advances progress and removes completed animations. The collision geometry of a rotating L is already in its final orientation during the visual animation.
+
+Let N be the number of spatial entities, a and b the inner rectangle counts of a compared pair, and L the turntable arm length:
+
+| Operation | Cost / behavior |
+| --- | --- |
+| One AABB comparison | O(1), four scalar comparisons |
+| One `detectCollision()` | O(1) if outer boxes miss; worst-case O(a × b) |
+| Hero scan | Linear in N outer checks, plus inner-pair checks for overlapping boxes |
+| One cargo validation | Another linear entity scan with the same pairwise costs |
+| Rotation | Three placement/hero scans (if reached); final L has 2L − 1 rectangles, clearance has O(L²) rectangles |
+| Hero center sampling | At most 13 × (2L − 1) center comparisons; may stop early |
+
+The outer bounds provide cheap early exits; no spatial hash, quadtree, tile occupancy cache, physics integration, continuous collision detection or collision-event queue is implemented. `collisionComponents` exists but is unused. This favors a small, understandable runtime for 30 × 20 puzzle boards. A tile occupancy index could reduce candidate scans if levels become much denser, but is not part of the current code.
+
+#### Suggested regression scenarios
+
+These are proposed checks, not existing automated tests.
+
+| Scenario | Expected result |
+| --- | --- |
+| Boxes share an edge or corner | No geometric overlap |
+| Boxes overlap but only in a compound shape's empty corner | No geometric overlap |
+| Any occupied inner rectangles overlap | Collision |
+| Hero/cargo destination extends beyond a canvas edge | Reject |
+| Cargo destination overlaps wall, cargo, hole or target | Reject push; no cargo displacement |
+| Hero enters an ordinary target / hole | Collect / defeat respectively |
+| Push against pivot or along an arm | Reject rotation |
+| Tangential push with clear geometry and valid hero target | Rotate exactly 90° |
+| Obstacle inside rotation clearance, outside final L | Reject rotation |
+| Contact tile remains occupied by final L | Try one additional tile; reject if invalid |
+| Only a sampled center hits current hero; contact tile is clear | No extra displacement from that flag alone |
+| Hold a key during movement / rotation | No new hero move until current movement completes |
+
+See [Part 1](architecture.md#collision-detection-at-a-glance) for the high-level model.
 
 ## 5. Level lifecycle and authoring
 

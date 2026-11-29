@@ -1,3 +1,4 @@
+import { playEffect } from './audio'
 import { config } from './config'
 import { levels } from './levels/levels'
 import { keysPressed } from './keyboard'
@@ -554,11 +555,13 @@ export function gridInputSystem() {
             } = evaluateMovement(entity, grid, nextGridX, nextGridY)
 
             if (collectedTargetId) {
+                playEffect('collect')
                 gameState.collectedTarget++
                 spatialComponents.delete(collectedTargetId)
             }
 
             if (enteredHole) {
+                playEffect('fall')
                 grid.targetGridX = nextGridX
                 grid.targetGridY = nextGridY
                 grid.isMoving = true
@@ -568,6 +571,14 @@ export function gridInputSystem() {
                     startFadeInTransition()
                 }
             } else if (!isBlocked) {
+                if (!collectedTargetId)
+                    playEffect(
+                        playerTargetGrid
+                            ? 'rotate'
+                            : pushedMovables.size
+                              ? 'push'
+                              : 'step'
+                    )
                 grid.targetGridX = playerTargetGrid?.targetGridX ?? nextGridX
                 grid.targetGridY = playerTargetGrid?.targetGridY ?? nextGridY
                 grid.isMoving = true

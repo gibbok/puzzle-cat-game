@@ -1,3 +1,5 @@
+import { initAudio, updateMusic } from './audio'
+import { gameStateComponents } from './components'
 import { assetsToLoad, loadAssets } from './assets'
 import { config } from './config'
 import { drawBackground } from './draw'
@@ -25,6 +27,7 @@ function update(context: CanvasRenderingContext2D, deltaSeconds: number) {
     rotationAnimationSystem(deltaSeconds)
     gameStateSystem()
     transitionSystem(deltaSeconds)
+    updateMusic(gameStateComponents.get(config.gameStateId)?.status === 'play')
 
     drawBackground(context)
     shapeRenderSystem(context)
@@ -50,6 +53,7 @@ function init(context: CanvasRenderingContext2D, canvas: HTMLCanvasElement) {
     canvas.width = config.canvasWidth
     canvas.height = config.canvasHeight
     context.imageSmoothingEnabled = false
+    initAudio(document.querySelector<HTMLButtonElement>('#sound')!)
     loadAssets(
         assetsToLoad,
         (count, total) => {

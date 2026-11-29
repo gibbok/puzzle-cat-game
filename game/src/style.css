@@ -6,8 +6,21 @@ body {
     background: #0e121b;
 }
 canvas {
-    width: min(960px, 100vw, 150svh);
+    width: min(960px, 100vw, calc(150svh - 36px));
     height: auto;
     display: block;
     image-rendering: pixelated;
+}
+#app {
+    display: grid;
+    gap: 3px;
+}
+#sound {
+    justify-self: end;
+    padding: 3px 7px;
+    border: 1px solid #58627a;
+    background: #151728;
+    color: #b2efcd;
+    font: 12px monospace;
+    cursor: pointer;
 }

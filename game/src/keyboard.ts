@@ -33,6 +33,7 @@ const keyMap: Record<string, string> = {
 }
 
 window.addEventListener('keydown', (e) => {
+    if (e.target instanceof HTMLButtonElement && e.code === 'Space') return
     if (e.repeat) {
         return
     }

@@ -2,6 +2,14 @@ import { loadedAssets } from './assets'
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
 
+// Horizontal cloud bands in the moonlit sky, in title-art pixels.
+const clouds = [
+    [326, 73, 37],
+    [392, 83, 41],
+    [342, 91, 22],
+    [307, 94, 71],
+]
+
 export function drawSplash(ctx: CanvasRenderingContext2D, time: number) {
     const { title, courierIdle } = loadedAssets
     ctx.save()
@@ -10,6 +18,17 @@ export function drawSplash(ctx: CanvasRenderingContext2D, time: number) {
         ctx.canvas.height / title.naturalHeight
     )
     ctx.drawImage(title, 0, 0)
+
+    ctx.fillStyle = '#394860'
+    const cloudTime = reducedMotion.matches ? time / 2 : time
+    const travel = reducedMotion.matches ? 3 : 8
+    clouds.forEach(([x, y, width], layer) => {
+        const drift = Math.round(
+            travel * Math.sin(cloudTime / (2600 + layer * 400) + layer)
+        )
+        ctx.fillRect(x + drift, y, width, 2)
+        ctx.fillRect(x + drift + 9, y - 1, Math.floor(width / 2), 1)
+    })
 
     const tick = Math.floor(time / (reducedMotion.matches ? 350 : 135))
     const frame = tick % 12

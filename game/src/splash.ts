@@ -13,16 +13,35 @@ const clouds = [
 export function drawHarborScene(
     ctx: CanvasRenderingContext2D,
     time: number,
-    scene: 'splash' | 'win'
+    scene: 'splash' | 'win' | 'end'
 ) {
     const { title, victory, courierIdle } = loadedAssets
-    const artwork = scene === 'win' ? victory : title
+    const artwork = { splash: title, win: victory, end: loadedAssets.defeat }[
+        scene
+    ]
     ctx.save()
     ctx.scale(
         ctx.canvas.width / artwork.naturalWidth,
         ctx.canvas.height / artwork.naturalHeight
     )
     ctx.drawImage(artwork, 0, 0)
+
+    if (scene === 'end') {
+        const frame = reducedMotion.matches ? 3 : Math.floor(time / 145) % 10
+        ctx.drawImage(
+            loadedAssets.cryingCat,
+            frame * 32,
+            0,
+            32,
+            32,
+            176,
+            137,
+            128,
+            128
+        )
+        ctx.restore()
+        return
+    }
 
     ctx.fillStyle = '#394860'
     const cloudTime = reducedMotion.matches ? time / 2 : time

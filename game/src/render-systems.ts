@@ -64,7 +64,7 @@ export function shapeRenderSystem(ctx: CanvasRenderingContext2D) {
 export function gameStateRenderSystem(ctx: CanvasRenderingContext2D) {
     const state = gameStateComponents.get(config.gameStateId)
     if (!state || state.status === 'play') return
-    if (state.status === 'splash' || state.status === 'win') {
+    if (state.status !== 'loading') {
         drawHarborScene(ctx, performance.now(), state.status)
         return
     }
@@ -79,29 +79,12 @@ export function gameStateRenderSystem(ctx: CanvasRenderingContext2D) {
     ctx.font = 'bold 20px monospace'
     ctx.fillStyle = '#75e4cb'
     ctx.fillText('N I G H T   Q U A Y', 76, 180)
-    const titles = {
-        loading: 'LOADING',
-        end: 'GAME OVER',
-    }
     ctx.fillStyle = '#f1e6c9'
     ctx.font = 'bold 80px monospace'
-    ctx.fillText(titles[state.status], 70, 275)
+    ctx.fillText('LOADING', 70, 275)
     ctx.fillStyle = '#aeb9be'
     ctx.font = '20px monospace'
-    ctx.fillText(
-        state.status === 'loading'
-            ? 'Preparing the yard…'
-            : 'WASD / Arrows to move   ·   R to restart',
-        76,
-        330
-    )
-    if (state.status !== 'loading') {
-        ctx.fillStyle = '#d8fa83'
-        ctx.fillRect(76, 380, 230, 50)
-        ctx.font = 'bold 20px monospace'
-        ctx.fillStyle = '#171e29'
-        ctx.fillText('SPACE  ▸  REPLAY', 98, 412)
-    }
+    ctx.fillText('Preparing the yard…', 76, 330)
     drawTile(ctx, 'target', 818, 175, 64)
     drawTile(ctx, 'movable', 792, 318, 96)
     drawTile(ctx, 'movable', 792, 414, 96)

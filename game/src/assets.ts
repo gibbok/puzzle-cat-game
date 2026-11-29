@@ -4,6 +4,7 @@ import { gameStateComponents } from './components'
 export const assetsToLoad = {
     turntable: new URL('./assets/turntable.png', import.meta.url).href,
     courierIdle: new URL('./assets/courier-idle.png', import.meta.url).href,
+    victory: new URL('./assets/night-quay-win.png', import.meta.url).href,
     title: new URL('./assets/night-quay-title.png', import.meta.url).href,
     quay: new URL('./assets/quay.png', import.meta.url).href,
     freightYard: new URL('./assets/freight-yard.png', import.meta.url).href,

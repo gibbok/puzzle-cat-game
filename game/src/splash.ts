@@ -10,14 +10,19 @@ const clouds = [
     [307, 94, 71],
 ]
 
-export function drawSplash(ctx: CanvasRenderingContext2D, time: number) {
-    const { title, courierIdle } = loadedAssets
+export function drawHarborScene(
+    ctx: CanvasRenderingContext2D,
+    time: number,
+    scene: 'splash' | 'win'
+) {
+    const { title, victory, courierIdle } = loadedAssets
+    const artwork = scene === 'win' ? victory : title
     ctx.save()
     ctx.scale(
-        ctx.canvas.width / title.naturalWidth,
-        ctx.canvas.height / title.naturalHeight
+        ctx.canvas.width / artwork.naturalWidth,
+        ctx.canvas.height / artwork.naturalHeight
     )
-    ctx.drawImage(title, 0, 0)
+    ctx.drawImage(artwork, 0, 0)
 
     ctx.fillStyle = '#394860'
     const cloudTime = reducedMotion.matches ? time / 2 : time
@@ -36,10 +41,10 @@ export function drawSplash(ctx: CanvasRenderingContext2D, time: number) {
 
     // Displace thin slices of the painted water, leaving the pier and prompt still.
     for (let y = 181; y < 293; y += 4) {
-        const left = y >= 242 && y <= 270 ? 315 : 151
+        const left = scene === 'splash' && y >= 242 && y <= 270 ? 315 : 151
         const drift = Math.round(3 * Math.sin(y * 0.24 + tick * 0.45))
         ctx.drawImage(
-            title,
+            artwork,
             left + drift,
             y,
             476 - left,

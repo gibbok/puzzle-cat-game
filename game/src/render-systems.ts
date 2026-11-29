@@ -1,4 +1,4 @@
-import { drawSplash } from './splash'
+import { drawHarborScene } from './splash'
 import { loadedAssets } from './assets'
 import { config } from './config'
 import {
@@ -64,8 +64,8 @@ export function shapeRenderSystem(ctx: CanvasRenderingContext2D) {
 export function gameStateRenderSystem(ctx: CanvasRenderingContext2D) {
     const state = gameStateComponents.get(config.gameStateId)
     if (!state || state.status === 'play') return
-    if (state.status === 'splash') {
-        drawSplash(ctx, performance.now())
+    if (state.status === 'splash' || state.status === 'win') {
+        drawHarborScene(ctx, performance.now(), state.status)
         return
     }
     ctx.fillStyle = '#171e29'
@@ -81,7 +81,6 @@ export function gameStateRenderSystem(ctx: CanvasRenderingContext2D) {
     ctx.fillText('N I G H T   Q U A Y', 76, 180)
     const titles = {
         loading: 'LOADING',
-        win: 'YARD CLEAR',
         end: 'GAME OVER',
     }
     ctx.fillStyle = '#f1e6c9'

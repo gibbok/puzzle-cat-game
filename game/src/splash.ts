@@ -1,0 +1,48 @@
+import { loadedAssets } from './assets'
+
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+
+export function drawSplash(ctx: CanvasRenderingContext2D, time: number) {
+    const { title, courierIdle } = loadedAssets
+    ctx.save()
+    ctx.scale(
+        ctx.canvas.width / title.naturalWidth,
+        ctx.canvas.height / title.naturalHeight
+    )
+    ctx.drawImage(title, 0, 0)
+
+    const tick = Math.floor(time / (reducedMotion.matches ? 350 : 135))
+    const frame = tick % 12
+    ctx.drawImage(courierIdle, frame * 40, 0, 40, 36, 72, 181, 80, 72)
+
+    // Displace thin slices of the painted water, leaving the pier and prompt still.
+    for (let y = 181; y < 293; y += 4) {
+        const left = y >= 242 && y <= 270 ? 315 : 151
+        const drift = Math.round(3 * Math.sin(y * 0.24 + tick * 0.45))
+        ctx.drawImage(
+            title,
+            left + drift,
+            y,
+            476 - left,
+            2,
+            left,
+            y,
+            476 - left,
+            2
+        )
+    }
+
+    // Stagger short crests along the moon's widening reflection.
+    for (let i = 0; i < 14; i++) {
+        const phase = (tick + i * 5) % 18
+        const light = Math.sin((phase * Math.PI) / 18)
+        const x = 383 + Math.round(Math.sin(i * 7) * (6 + i * 1.8)) + phase - 9
+        const y = 184 + i * 8
+        ctx.globalAlpha = light * 0.78
+        ctx.fillStyle = '#e4c59f'
+        ctx.fillRect(x, y, 2 + Math.round(light * (6 + i / 2)), 1)
+        ctx.fillStyle = '#8ea4a9'
+        ctx.fillRect(x - 4, y + 2, 3 + Math.round(light * 5), 1)
+    }
+    ctx.restore()
+}

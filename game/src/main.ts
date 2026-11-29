@@ -27,7 +27,8 @@ function update(context: CanvasRenderingContext2D, deltaSeconds: number) {
     rotationAnimationSystem(deltaSeconds)
     gameStateSystem()
     transitionSystem(deltaSeconds)
-    updateMusic(gameStateComponents.get(config.gameStateId)?.status === 'play')
+    const status = gameStateComponents.get(config.gameStateId)?.status
+    updateMusic(status === 'splash' || status === 'play')
 
     drawBackground(context)
     shapeRenderSystem(context)

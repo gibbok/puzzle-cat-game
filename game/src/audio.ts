@@ -83,7 +83,8 @@ export function initAudio(button: HTMLButtonElement) {
         if (event.code === 'KeyM') toggle()
         else unlock()
     })
-    window.addEventListener('pointerdown', unlock)
+    window.addEventListener('click', unlock)
+    unlock()
 }
 
 function tone(

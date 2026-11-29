@@ -1,3 +1,4 @@
+import { drawSplash } from './splash'
 import { loadedAssets } from './assets'
 import { config } from './config'
 import {
@@ -41,13 +42,7 @@ export function gameStateRenderSystem(ctx: CanvasRenderingContext2D) {
     const state = gameStateComponents.get(config.gameStateId)
     if (!state || state.status === 'play') return
     if (state.status === 'splash') {
-        ctx.drawImage(
-            loadedAssets.title,
-            0,
-            0,
-            config.canvasWidth,
-            config.canvasHeight
-        )
+        drawSplash(ctx, performance.now())
         return
     }
     ctx.fillStyle = '#171e29'

@@ -2,7 +2,14 @@ import { config } from './config'
 import { gameStateComponents } from './components'
 
 export const assetsToLoad = {
-    spriteBlocks: './src/assets/spritesheet.png', // Placeholder image
+    turntable: new URL('./assets/turntable.png', import.meta.url).href,
+    courierIdle: new URL('./assets/courier-idle.png', import.meta.url).href,
+    defeat: new URL('./assets/night-quay-end.png', import.meta.url).href,
+    cryingCat: new URL('./assets/courier-cry.png', import.meta.url).href,
+    victory: new URL('./assets/night-quay-win.png', import.meta.url).href,
+    title: new URL('./assets/night-quay-title.png', import.meta.url).href,
+    quay: new URL('./assets/quay.png', import.meta.url).href,
+    freightYard: new URL('./assets/freight-yard.png', import.meta.url).href,
 }
 
 export const loadedAssets: Record<string, HTMLImageElement> = {}
@@ -37,7 +44,6 @@ export function loadAssets(
 
                 // Check if everything is done
                 if (assetsLoadedCount === totalAssets) {
-                    onComplete()
                     gameStateComponents.set(config.gameStateId, {
                         status: 'splash',
                         totalTarget: 0,
@@ -46,6 +52,7 @@ export function loadAssets(
                         totalAssetsLoaded: assetsLoadedCount,
                         totalAssetsToBeLoaded: totalAssets,
                     })
+                    onComplete()
                 }
             }
 

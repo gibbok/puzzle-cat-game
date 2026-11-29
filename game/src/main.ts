@@ -1,6 +1,8 @@
+import { initAudio, updateMusic } from './audio'
+import { gameStateComponents } from './components'
 import { assetsToLoad, loadAssets } from './assets'
 import { config } from './config'
-import { drawBackground, drawGrid } from './draw'
+import { drawBackground } from './draw'
 import {
     gridInputSystem,
     gridMovementSystem,
@@ -13,6 +15,7 @@ import {
     shapeRenderSystem,
     transitionRenderSystem,
 } from './render-systems'
+import { levels } from './levels/levels'
 import './style.css'
 
 const maxDeltaSeconds = 0.1
@@ -25,9 +28,10 @@ function update(context: CanvasRenderingContext2D, deltaSeconds: number) {
     rotationAnimationSystem(deltaSeconds)
     gameStateSystem()
     transitionSystem(deltaSeconds)
+    const status = gameStateComponents.get(config.gameStateId)?.status
+    updateMusic(status === 'splash' || status === 'play')
 
     drawBackground(context)
-    drawGrid(context)
     shapeRenderSystem(context)
     gameStateRenderSystem(context)
     transitionRenderSystem(context)
@@ -50,13 +54,21 @@ function gameLoop(context: CanvasRenderingContext2D, timestamp: number) {
 function init(context: CanvasRenderingContext2D, canvas: HTMLCanvasElement) {
     canvas.width = config.canvasWidth
     canvas.height = config.canvasHeight
+    context.imageSmoothingEnabled = false
+    initAudio(document.querySelector<HTMLButtonElement>('#sound')!)
     loadAssets(
         assetsToLoad,
         (count, total) => {
             console.log('laoding ' + count + '  of ' + total)
         },
         () => {
-            console.log('completed loading')
+            if (import.meta.env.DEV) {
+                const level = new URLSearchParams(window.location.search).get(
+                    'level'
+                )
+                if (level && /^[1-9][0-9]*$/.test(level))
+                    levels[`level${level}`]?.()
+            }
         }
     )
     window.requestAnimationFrame((timestamp) => gameLoop(context, timestamp))

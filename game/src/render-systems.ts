@@ -11,6 +11,15 @@ import { drawTile, renderRotatable } from './render'
 import type { Tile } from './render'
 import type { SpatialComponent } from './types'
 
+const crateShades: Tile[] = [
+    'movable',
+    'honeyCrate',
+    'clayCrate',
+    'peachCrate',
+    'bronzeCrate',
+    'amberCrate',
+]
+
 function drawShape(
     ctx: CanvasRenderingContext2D,
     spatial: SpatialComponent,
@@ -32,8 +41,13 @@ function drawShape(
 
 export function shapeRenderSystem(ctx: CanvasRenderingContext2D) {
     for (const [id, spatial] of spatialComponents) {
-        if (id !== config.heroId && !renderRotatable(ctx, id))
-            drawShape(ctx, spatial, spatial.type)
+        if (id === config.heroId || renderRotatable(ctx, id)) continue
+        let tile: Tile = spatial.type
+        if (spatial.type === 'movable') {
+            const serial = Number(id.split('-').at(-1))
+            tile = crateShades[(serial - 1) % crateShades.length] ?? 'movable'
+        }
+        drawShape(ctx, spatial, tile)
     }
     const hero = spatialComponents.get(config.heroId)
     if (!hero) return

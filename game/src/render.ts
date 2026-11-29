@@ -16,6 +16,11 @@ const tiles = {
     wornFloor: 9,
     heroLeftStep: 10,
     heroRightStep: 11,
+    honeyCrate: 12,
+    clayCrate: 13,
+    peachCrate: 14,
+    bronzeCrate: 15,
+    amberCrate: 16,
 }
 export type Tile = keyof typeof tiles
 

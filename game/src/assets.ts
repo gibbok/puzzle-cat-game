@@ -2,7 +2,7 @@ import { config } from './config'
 import { gameStateComponents } from './components'
 
 export const assetsToLoad = {
-    spriteBlocks: './src/assets/spritesheet.png', // Placeholder image
+    freightYard: new URL('./assets/freight-yard.png', import.meta.url).href,
 }
 
 export const loadedAssets: Record<string, HTMLImageElement> = {}

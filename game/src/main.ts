@@ -1,6 +1,6 @@
 import { assetsToLoad, loadAssets } from './assets'
 import { config } from './config'
-import { drawBackground, drawGrid } from './draw'
+import { drawBackground } from './draw'
 import {
     gridInputSystem,
     gridMovementSystem,
@@ -27,7 +27,6 @@ function update(context: CanvasRenderingContext2D, deltaSeconds: number) {
     transitionSystem(deltaSeconds)
 
     drawBackground(context)
-    drawGrid(context)
     shapeRenderSystem(context)
     gameStateRenderSystem(context)
     transitionRenderSystem(context)
@@ -50,6 +49,7 @@ function gameLoop(context: CanvasRenderingContext2D, timestamp: number) {
 function init(context: CanvasRenderingContext2D, canvas: HTMLCanvasElement) {
     canvas.width = config.canvasWidth
     canvas.height = config.canvasHeight
+    context.imageSmoothingEnabled = false
     loadAssets(
         assetsToLoad,
         (count, total) => {

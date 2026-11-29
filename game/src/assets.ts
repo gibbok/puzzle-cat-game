@@ -2,6 +2,7 @@ import { config } from './config'
 import { gameStateComponents } from './components'
 
 export const assetsToLoad = {
+    quay: new URL('./assets/quay.png', import.meta.url).href,
     freightYard: new URL('./assets/freight-yard.png', import.meta.url).href,
 }
 

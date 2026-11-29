@@ -12,6 +12,8 @@ const tiles = {
     hero: 5,
     arm: 6,
     pivot: 7,
+    vent: 8,
+    wornFloor: 9,
 }
 export type Tile = keyof typeof tiles
 
@@ -23,13 +25,18 @@ export function drawTile(
     size = config.gridSize
 ) {
     const image = loadedAssets.freightYard
+    const column = Math.floor(x / config.gridSize)
+    const row = Math.floor(y / config.gridSize)
+    if (tile === 'static' && (column + row * 3) % 7 === 0) tile = 'vent'
+    if (tile === 'floor' && (column * 7 + row * 3) % 11 === 0)
+        tile = 'wornFloor'
     if (image)
         ctx.drawImage(
             image,
-            tiles[tile] * 16,
+            tiles[tile] * 32,
             0,
-            16,
-            16,
+            32,
+            32,
             Math.round(x),
             Math.round(y),
             size,

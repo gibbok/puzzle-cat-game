@@ -1,3 +1,4 @@
+import { loadedAssets } from './assets'
 import { config } from './config'
 import {
     gameStateComponents,
@@ -41,10 +42,15 @@ export function gameStateRenderSystem(ctx: CanvasRenderingContext2D) {
     if (!state || state.status === 'play') return
     ctx.fillStyle = '#171e29'
     ctx.fillRect(0, 0, config.canvasWidth, config.canvasHeight)
+    if (loadedAssets.quay) ctx.drawImage(loadedAssets.quay, 0, 0, 960, 510)
+    ctx.fillStyle = '#151728'
+    ctx.fillRect(58, 143, 550, 312)
+    ctx.fillStyle = '#ec8953'
+    ctx.fillRect(58, 143, 54, 4)
     ctx.textAlign = 'left'
     ctx.font = 'bold 20px monospace'
     ctx.fillStyle = '#75e4cb'
-    ctx.fillText('F R E I G H T   Y A R D', 76, 180)
+    ctx.fillText('N I G H T   Q U A Y', 76, 180)
     const titles = {
         splash: 'PUZZLE BOY',
         loading: 'LOADING',
@@ -74,9 +80,10 @@ export function gameStateRenderSystem(ctx: CanvasRenderingContext2D) {
             412
         )
     }
-    drawTile(ctx, 'movable', 736, 224, 100)
-    drawTile(ctx, 'movable', 782, 320, 100)
-    drawTile(ctx, 'hero', 656, 272, 148)
+    drawTile(ctx, 'target', 818, 175, 64)
+    drawTile(ctx, 'movable', 792, 318, 96)
+    drawTile(ctx, 'movable', 792, 414, 96)
+    drawTile(ctx, 'hero', 650, 350, 160)
     for (let i = 0; i < 10; i++) drawTile(ctx, 'static', i * 96, 510, 96)
 }
 

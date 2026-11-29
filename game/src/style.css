@@ -3,7 +3,18 @@ body {
     min-height: 100svh;
     display: grid;
     place-content: center;
-    background: #0e121b;
+    background: linear-gradient(#0e121b 45%, #192331);
+    position: relative;
+    isolation: isolate;
+}
+body::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: url('./assets/quayside.png') repeat-x center bottom / 1536px 224px;
+    image-rendering: pixelated;
 }
 canvas {
     width: min(960px, 100vw, calc(150svh - 36px));
